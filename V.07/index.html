@@ -1148,11 +1148,133 @@
         </div>
     </div>
 
-    <!-- Loading Screen Overlay -->
+    <!-- Adaptive Loading Screen Overlay (#1 Kontekstual + #4 Transisi Selesai) -->
+    <style>
+        #loading-overlay {
+            background: radial-gradient(circle at 50% 42%, rgba(15, 23, 42, 0.56), rgba(15, 23, 42, 0.78));
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            opacity: 0;
+            transition: opacity 0.24s ease;
+        }
+        #loading-overlay.is-visible {
+            opacity: 1;
+        }
+        #loading-card {
+            background: rgba(255, 255, 255, 0.96);
+            box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.65) inset;
+            transform: translateY(10px) scale(0.96);
+            opacity: 0;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+        }
+        #loading-overlay.is-visible #loading-card {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+        #loading-overlay.is-leaving #loading-card {
+            transform: translateY(-6px) scale(0.97);
+            opacity: 0;
+        }
+        @keyframes sipabOrbit {
+            to { transform: rotate(360deg); }
+        }
+        @keyframes sipabOrbitRev {
+            to { transform: rotate(-360deg); }
+        }
+        @keyframes sipabScanBeam {
+            0%, 100% { transform: translateY(0px); opacity: 0.85; }
+            50% { transform: translateY(34px); opacity: 1; }
+        }
+        @keyframes sipabFloatUp {
+            0% { transform: translateY(6px); opacity: 0; }
+            40% { opacity: 1; }
+            100% { transform: translateY(-10px); opacity: 0; }
+        }
+        @keyframes sipabPulseSoft {
+            0%, 100% { transform: scale(1); opacity: 0.55; }
+            50% { transform: scale(1.12); opacity: 0.9; }
+        }
+        @keyframes sipabShimmerBar {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        @keyframes sipabPopSuccess {
+            0% { transform: scale(0.65); opacity: 0; }
+            65% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes sipabDrawCircle {
+            from { stroke-dashoffset: 166; }
+            to { stroke-dashoffset: 0; }
+        }
+        @keyframes sipabDrawCheck {
+            from { stroke-dashoffset: 48; }
+            to { stroke-dashoffset: 0; }
+        }
+        .sipab-orbit { transform-origin: 40px 40px; animation: sipabOrbit 2.2s linear infinite; }
+        .sipab-orbit-rev { transform-origin: 40px 40px; animation: sipabOrbitRev 3.2s linear infinite; }
+        .sipab-scan { animation: sipabScanBeam 1.9s ease-in-out infinite; }
+        .sipab-float-1 { animation: sipabFloatUp 1.6s ease-in-out infinite; }
+        .sipab-float-2 { animation: sipabFloatUp 1.6s ease-in-out 0.45s infinite; }
+        .sipab-float-3 { animation: sipabFloatUp 1.6s ease-in-out 0.9s infinite; }
+        .sipab-pulse-ring { transform-origin: 40px 40px; animation: sipabPulseSoft 2s ease-in-out infinite; }
+        .sipab-progress-shimmer {
+            background-size: 200% 100%;
+            animation: sipabShimmerBar 1.8s linear infinite;
+            transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .sipab-success-pop { animation: sipabPopSuccess 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .sipab-check-circle {
+            stroke-dasharray: 166;
+            stroke-dashoffset: 166;
+            animation: sipabDrawCircle 0.38s ease-out forwards;
+        }
+        .sipab-check-mark {
+            stroke-dasharray: 48;
+            stroke-dashoffset: 48;
+            animation: sipabDrawCheck 0.28s 0.16s ease-out forwards;
+        }
+    </style>
     <div id="loading-overlay"
-        class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[999] hidden flex-col items-center justify-center text-white font-bold gap-4">
-        <div class="w-12 h-12 border-4 border-t-teal-500 border-slate-600 rounded-full animate-spin"></div>
-        <p id="loading-text" class="text-xs uppercase tracking-widest font-mono">Sinkronisasi Basis Data Cloud...</p>
+        class="fixed inset-0 z-[999] hidden items-center justify-center p-4">
+        <div id="loading-card" class="relative w-full max-w-[360px] rounded-2xl overflow-hidden text-slate-800">
+            <div id="loading-accent-bar" class="h-1.5 w-full bg-gradient-to-r from-teal-500 via-emerald-500 to-cyan-500"></div>
+            <div class="p-6 flex flex-col items-center text-center">
+                <div class="w-full flex items-center justify-between mb-3">
+                    <span id="loading-badge"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-teal-50 text-teal-700 border border-teal-200/80">
+                        <span class="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse"></span>
+                        SINKRONISASI CLOUD
+                    </span>
+                    <span id="loading-timer"
+                        class="text-[11px] font-mono font-bold text-slate-400 tabular-nums">0,0 dtk</span>
+                </div>
+
+                <!-- Animasi Ilustrasi Kontekstual / Centang Selesai -->
+                <div id="loading-visual" class="w-20 h-20 flex items-center justify-center my-1"></div>
+
+                <!-- Judul Utama & Tahapan Aktif -->
+                <p id="loading-text" class="mt-2 text-[13px] font-extrabold text-slate-800 leading-snug">
+                    Sinkronisasi Basis Data Cloud...
+                </p>
+                <p id="loading-step-text" class="mt-1 text-[11px] font-medium text-slate-500 min-h-[16px]">
+                    Menghubungkan ke server Google Sheets...
+                </p>
+
+                <!-- Progress Bar Halus -->
+                <div class="w-full mt-4">
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
+                        <div id="loading-progress-fill"
+                            class="h-full rounded-full sipab-progress-shimmer"
+                            style="width:12%;background-image:linear-gradient(90deg,#0d9488,#10b981,#14b8a6,#0d9488);"></div>
+                    </div>
+                    <div class="mt-2 flex items-center justify-between gap-2">
+                        <div id="loading-steps-dots" class="flex items-center gap-1.5"></div>
+                        <span id="loading-pct" class="text-[10px] font-mono font-bold text-slate-500 tabular-nums">12%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Custom Toast Notification Container -->
@@ -1198,6 +1320,186 @@
                 <button id="btn-confirm-proceed"
                     class="px-4 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded text-xs font-bold shadow-sm">Hapus
                     Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Master Data Pop-Up Form Modal (dipakai seluruh 8 tab Master Data Terpadu) -->
+    <style>
+        #modal-master-form,
+        #modal-confirm-regen-pdf {
+            font-family: 'Source Sans 3', 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        #mf-card {
+            background: #ffffff !important;
+            border: 1px solid rgba(203, 213, 225, 0.9) !important;
+            box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.35) !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+        #mf-body {
+            background: #ffffff;
+        }
+        #mf-body > [id^="form-container-"] {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border-radius: 0 !important;
+        }
+        #mf-body > [id^="form-container-"] > p[id^="form-title-"] {
+            display: none !important;
+        }
+        #mf-body > [id^="form-container-"] > .grid {
+            display: grid !important;
+            grid-template-columns: 1fr !important;
+            gap: 1rem !important;
+        }
+        @media (min-width: 640px) {
+            #mf-body > [id^="form-container-"] > .grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+            /* Cegah kolom ganjil menggantung sendirian dengan membuatnya penuh 2 kolom */
+            #mf-body > [id^="form-container-"]:not(#form-container-supplier) > .grid > div:last-child:nth-child(odd) {
+                grid-column: 1 / -1 !important;
+            }
+            #mf-body > #form-container-supplier > .grid > .md\:col-span-2 {
+                grid-column: 1 / -1 !important;
+            }
+        }
+        #mf-body > [id^="form-container-"] label {
+            display: block;
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.03em;
+            color: #334155 !important;
+            margin-bottom: 0.35rem !important;
+        }
+        #mf-body > [id^="form-container-"] input:not([type="file"]):not([type="hidden"]),
+        #mf-body > [id^="form-container-"] select {
+            width: 100%;
+            padding: 0.55rem 0.75rem !important;
+            border: 1.5px solid #cbd5e1 !important;
+            border-radius: 0.5rem !important;
+            font-size: 0.8125rem !important;
+            color: #0f172a !important;
+            background-color: #ffffff !important;
+            outline: none !important;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
+        }
+        #mf-body > [id^="form-container-"] input[readonly] {
+            background-color: #f1f5f9 !important;
+            border-color: #e2e8f0 !important;
+            color: #475569 !important;
+            cursor: default;
+        }
+        #mf-body > [id^="form-container-"] input:not([readonly]):not([type="file"]):not([type="hidden"]):focus,
+        #mf-body > [id^="form-container-"] select:focus {
+            border-color: #2563eb !important;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
+        }
+        #mf-body > [id^="form-container-"] input[type="file"] {
+            padding: 0.45rem 0.65rem !important;
+            border: 1.5px dashed #cbd5e1 !important;
+            border-radius: 0.5rem !important;
+            background-color: #f8fafc !important;
+            font-size: 0.75rem !important;
+            color: #475569 !important;
+        }
+        #mf-body > [id^="form-container-"] > .flex.justify-end {
+            margin-top: 1.25rem !important;
+            padding-top: 1rem !important;
+            border-top: 1px solid #e2e8f0 !important;
+            gap: 0.625rem !important;
+        }
+        #mf-body > [id^="form-container-"] > .flex.justify-end > button:first-child {
+            padding: 0.5rem 1.1rem !important;
+            border-radius: 0.5rem !important;
+            font-size: 0.8rem !important;
+            font-weight: 600 !important;
+            background-color: #f1f5f9 !important;
+            color: #475569 !important;
+            border: 1px solid #e2e8f0 !important;
+            transition: background-color 0.15s ease !important;
+        }
+        #mf-body > [id^="form-container-"] > .flex.justify-end > button:first-child:hover {
+            background-color: #e2e8f0 !important;
+            color: #1e293b !important;
+        }
+        #mf-body > [id^="form-container-"] > .flex.justify-end > button:last-child {
+            padding: 0.5rem 1.25rem !important;
+            border-radius: 0.5rem !important;
+            font-size: 0.8rem !important;
+            font-weight: 700 !important;
+            background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%) !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25) !important;
+            transition: filter 0.15s ease, transform 0.15s ease !important;
+        }
+        #mf-body > [id^="form-container-"] > .flex.justify-end > button:last-child:hover {
+            filter: brightness(1.08);
+        }
+        #mf-body > #form-container-tahun > .flex.justify-end > button:last-child {
+            background: linear-gradient(135deg, #b45309 0%, #d97706 100%) !important;
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25) !important;
+        }
+    </style>
+    <div id="modal-master-form" onclick="if (event.target === this) closeMasterFormModal()"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center z-[90] p-3 sm:p-4 font-sans">
+        <div id="mf-card" class="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div id="mf-header"
+                style="background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);"
+                class="text-white px-5 py-4 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-sm shrink-0">
+                        <i id="mf-icon" class="fa-solid fa-database"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <h3 id="mf-title" class="font-bold text-sm tracking-wide leading-tight text-white">Tambah Master Data</h3>
+                        <p id="mf-subtitle" class="text-[11px] text-blue-100/90 mt-0.5 truncate">Lengkapi formulir isian di bawah ini lalu klik Simpan</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeMasterFormModal()"
+                    class="text-white/80 hover:text-white w-8 h-8 rounded-lg hover:bg-white/15 flex items-center justify-center transition-colors shrink-0" title="Tutup">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+            <div id="mf-body" class="p-5 sm:p-6 overflow-y-auto custom-scrollbar text-xs flex-1"></div>
+        </div>
+    </div>
+
+    <!-- Custom PDF-Protected Action Confirmation Modal (Buat Ulang / Edit / Hapus) -->
+    <div id="modal-confirm-regen-pdf"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center z-[100] p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
+            <div class="p-5 space-y-3.5">
+                <div class="flex items-center gap-3">
+                    <div id="regen-pdf-icon-wrap" class="w-10 h-10 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0">
+                        <i id="regen-pdf-icon" class="fa-solid fa-file-pdf text-lg text-amber-600"></i>
+                    </div>
+                    <div>
+                        <h4 id="regen-pdf-title" class="font-bold text-slate-800 text-sm">File PDF Sudah Tersedia</h4>
+                        <p id="regen-pdf-doc-label" class="text-[11px] font-semibold text-slate-500 mt-0.5"></p>
+                    </div>
+                </div>
+                <p id="regen-pdf-message" class="text-xs text-slate-600 leading-relaxed">
+                    Apakah Anda yakin akan membuat ulang file PDF ini? File PDF lama di Google Drive akan digantikan dengan versi baru sesuai data terbaru.
+                </p>
+                <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" id="btn-regen-pdf-cancel"
+                        class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition-colors">
+                        Batal
+                    </button>
+                    <button type="button" id="btn-regen-pdf-open"
+                        class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-sm inline-flex items-center gap-1.5 transition-colors">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> <span id="btn-regen-pdf-open-label">Buka PDF Lama</span>
+                    </button>
+                    <button type="button" id="btn-regen-pdf-proceed"
+                        class="px-4 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold shadow-sm inline-flex items-center gap-1.5 transition-colors">
+                        <i id="btn-regen-pdf-proceed-icon" class="fa-solid fa-rotate text-[10px]"></i> <span id="btn-regen-pdf-proceed-label">Ya, Buat Ulang</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -5647,6 +5949,9 @@
         }
 
         function showToast(message, type = 'success') {
+            if ((type === 'error' || type === 'warning') && typeof dismissLoadingImmediately === 'function') {
+                dismissLoadingImmediately();
+            }
             const container = document.getElementById('toast-container');
             if (!container) return;
 
@@ -5742,18 +6047,286 @@
             });
         }
 
+        const _loadingCtrl = {
+            active: false,
+            completing: false,
+            startTs: 0,
+            progress: 0,
+            stepIdx: 0,
+            steps: [],
+            tickInterval: null,
+            deferTimer: null,
+            hideTimer: null
+        };
+
+        function _detectLoadingProfile(text) {
+            const t = String(text || '').toLowerCase();
+            if (/pdf|google docs|laporan|excel|rekap|bast/.test(t) && !/menyimpan/.test(t)) {
+                return {
+                    mode: 'pdf',
+                    badge: 'GENERATOR DOKUMEN',
+                    badgeCls: 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
+                    dotCls: 'bg-indigo-500',
+                    accentCls: 'from-indigo-500 via-blue-500 to-cyan-500',
+                    barBg: 'linear-gradient(90deg,#4f46e5,#2563eb,#06b6d4,#4f46e5)',
+                    steps: [
+                        'Menyiapkan template & format dokumen...',
+                        'Mengisi rincian kegiatan, nominal & pajak...',
+                        'Merender berkas di server Google Cloud...',
+                        'Menyelesaikan tautan arsip Google Drive...'
+                    ],
+                    stepMs: 2400
+                };
+            }
+            if (/hapus|delete|mereset|mengunci|membuka kunci/.test(t)) {
+                return {
+                    mode: 'delete',
+                    badge: /hapus|delete/.test(t) ? 'PEMBARUAN ARSIP' : 'KEAMANAN SISTEM',
+                    badgeCls: 'bg-amber-50 text-amber-700 border-amber-200/80',
+                    dotCls: 'bg-amber-500',
+                    accentCls: 'from-amber-500 via-orange-500 to-rose-500',
+                    barBg: 'linear-gradient(90deg,#d97706,#f59e0b,#ea580c,#d97706)',
+                    steps: [
+                        'Memverifikasi izin akses & status tahun...',
+                        'Memperbarui catatan di Google Sheets...',
+                        'Menyelesaikan perubahan database...'
+                    ],
+                    stepMs: 1600
+                };
+            }
+            if (/simpan|memperbarui|unggah|impor|import/.test(t)) {
+                return {
+                    mode: 'save',
+                    badge: 'SIMPAN KE CLOUD',
+                    badgeCls: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+                    dotCls: 'bg-emerald-500',
+                    accentCls: 'from-emerald-500 via-teal-500 to-cyan-500',
+                    barBg: 'linear-gradient(90deg,#059669,#10b981,#14b8a6,#059669)',
+                    steps: [
+                        'Memvalidasi kelengkapan data masukan...',
+                        'Menulis data aman ke Google Sheets...',
+                        'Memastikan sinkronisasi arsip cloud...'
+                    ],
+                    stepMs: 1500
+                };
+            }
+            return {
+                mode: 'sync',
+                badge: 'SINKRONISASI CLOUD',
+                badgeCls: 'bg-teal-50 text-teal-700 border-teal-200/80',
+                dotCls: 'bg-teal-500',
+                accentCls: 'from-teal-500 via-emerald-500 to-cyan-500',
+                barBg: 'linear-gradient(90deg,#0d9488,#10b981,#14b8a6,#0d9488)',
+                steps: [
+                    'Menghubungkan ke Google Spreadsheet...',
+                    'Memuat data kegiatan, pengadaan & BAST...',
+                    'Menyiapkan tampilan dashboard SIPAB...'
+                ],
+                stepMs: 1600
+            };
+        }
+
+        function _getLoadingSvg(mode) {
+            if (mode === 'done') {
+                return `
+                    <svg viewBox="0 0 80 80" class="w-20 h-20 sipab-success-pop" fill="none">
+                        <circle cx="40" cy="40" r="34" fill="#ecfdf5"/>
+                        <circle cx="40" cy="40" r="26" stroke="#10b981" stroke-width="4" stroke-linecap="round" class="sipab-check-circle"/>
+                        <path d="M28 41.5L36.5 50L53 32.5" stroke="#059669" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" class="sipab-check-mark"/>
+                    </svg>`;
+            }
+            if (mode === 'pdf') {
+                return `
+                    <svg viewBox="0 0 80 80" class="w-20 h-20" fill="none">
+                        <circle cx="40" cy="40" r="34" fill="#eef2ff" class="sipab-pulse-ring"/>
+                        <rect x="21" y="14" width="38" height="50" rx="6" fill="#ffffff" stroke="#6366f1" stroke-width="2.5"/>
+                        <path d="M47 14V24H59" stroke="#6366f1" stroke-width="2.2" stroke-linejoin="round"/>
+                        <rect x="27" y="28" width="22" height="3.5" rx="1.75" fill="#c7d2fe"/>
+                        <rect x="27" y="36" width="26" height="3.5" rx="1.75" fill="#a5b4fc"/>
+                        <rect x="27" y="44" width="18" height="3.5" rx="1.75" fill="#c7d2fe"/>
+                        <rect x="27" y="52" width="24" height="3.5" rx="1.75" fill="#e0e7ff"/>
+                        <g class="sipab-scan">
+                            <rect x="17" y="21" width="46" height="3.5" rx="1.75" fill="#4f46e5"/>
+                            <rect x="19" y="24.5" width="42" height="8" fill="url(#sipabPdfGlow)" opacity="0.35"/>
+                        </g>
+                        <defs>
+                            <linearGradient id="sipabPdfGlow" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#4f46e5"/>
+                                <stop offset="100%" stop-color="#4f46e5" stop-opacity="0"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>`;
+            }
+            if (mode === 'save') {
+                return `
+                    <svg viewBox="0 0 80 80" class="w-20 h-20" fill="none">
+                        <circle cx="40" cy="40" r="34" fill="#ecfdf5" class="sipab-pulse-ring"/>
+                        <circle cx="40" cy="40" r="30" stroke="#a7f3d0" stroke-width="2" stroke-dasharray="14 8" class="sipab-orbit"/>
+                        <path d="M27 50H54C58.4 50 62 46.6 62 42.3C62 38.4 59 35.2 55.2 34.7C53.9 27.9 47.9 23 40.7 23C33.1 23 26.8 28.9 26.1 36.4C22.1 37.1 19 40.5 19 44.6C19 47.6 22.6 50 27 50Z" fill="#ffffff" stroke="#059669" stroke-width="2.5" stroke-linejoin="round"/>
+                        <path d="M40 44V32M40 32L35.5 36.5M40 32L44.5 36.5" stroke="#10b981" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" class="sipab-float-1"/>
+                        <circle cx="32" cy="45" r="2" fill="#34d399" class="sipab-float-2"/>
+                        <circle cx="49" cy="44" r="2" fill="#10b981" class="sipab-float-3"/>
+                    </svg>`;
+            }
+            if (mode === 'delete') {
+                return `
+                    <svg viewBox="0 0 80 80" class="w-20 h-20" fill="none">
+                        <circle cx="40" cy="40" r="34" fill="#fffbeb" class="sipab-pulse-ring"/>
+                        <circle cx="40" cy="40" r="28" stroke="#fcd34d" stroke-width="3" stroke-dasharray="20 12" class="sipab-orbit"/>
+                        <circle cx="40" cy="40" r="21" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="12 10" class="sipab-orbit-rev"/>
+                        <rect x="31" y="29" width="18" height="22" rx="4" fill="#ffffff" stroke="#d97706" stroke-width="2.4"/>
+                        <path d="M35 36H45M35 41H45M35 46H41" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
+                    </svg>`;
+            }
+            return `
+                <svg viewBox="0 0 80 80" class="w-20 h-20" fill="none">
+                    <circle cx="40" cy="40" r="34" fill="#f0fdfa" class="sipab-pulse-ring"/>
+                    <circle cx="40" cy="40" r="29" stroke="#14b8a6" stroke-width="3" stroke-linecap="round" stroke-dasharray="46 36" class="sipab-orbit"/>
+                    <circle cx="40" cy="40" r="21" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="28 24" class="sipab-orbit-rev"/>
+                    <ellipse cx="40" cy="34" rx="10" ry="4" fill="#ffffff" stroke="#0f766e" stroke-width="2.2"/>
+                    <path d="M30 34V45C30 47.2 34.5 49 40 49C45.5 49 50 47.2 50 45V34" fill="#ffffff" stroke="#0f766e" stroke-width="2.2"/>
+                    <path d="M30 39.5C30 41.7 34.5 43.5 40 43.5C45.5 43.5 50 41.7 50 39.5" stroke="#14b8a6" stroke-width="2"/>
+                </svg>`;
+        }
+
+        function _renderLoadingStepDots(total, activeIdx, allDone) {
+            const box = document.getElementById('loading-steps-dots');
+            if (!box) return;
+            let html = '';
+            for (let i = 0; i < total; i++) {
+                if (allDone || i < activeIdx) {
+                    html += '<span class="w-4 h-1.5 rounded-full bg-emerald-500 transition-all duration-300"></span>';
+                } else if (i === activeIdx) {
+                    html += '<span class="w-6 h-1.5 rounded-full bg-teal-600 animate-pulse transition-all duration-300"></span>';
+                } else {
+                    html += '<span class="w-2 h-1.5 rounded-full bg-slate-200 transition-all duration-300"></span>';
+                }
+            }
+            box.innerHTML = html;
+        }
+
+        function _clearLoadingTimers() {
+            if (_loadingCtrl.tickInterval) { clearInterval(_loadingCtrl.tickInterval); _loadingCtrl.tickInterval = null; }
+            if (_loadingCtrl.deferTimer) { clearTimeout(_loadingCtrl.deferTimer); _loadingCtrl.deferTimer = null; }
+            if (_loadingCtrl.hideTimer) { clearTimeout(_loadingCtrl.hideTimer); _loadingCtrl.hideTimer = null; }
+        }
+
+        function dismissLoadingImmediately() {
+            const overlay = document.getElementById('loading-overlay');
+            _clearLoadingTimers();
+            _loadingCtrl.active = false;
+            _loadingCtrl.completing = false;
+            if (!overlay) return;
+            overlay.classList.remove('is-visible', 'is-leaving', 'flex');
+            overlay.classList.add('hidden');
+        }
+
         function showLoading(show, text = 'Menghubungkan ke Google Drive...') {
             const overlay = document.getElementById('loading-overlay');
-            const overlayText = document.getElementById('loading-text');
             if (!overlay) return;
+
+            const overlayText = document.getElementById('loading-text');
+            const stepText = document.getElementById('loading-step-text');
+            const badgeEl = document.getElementById('loading-badge');
+            const accentBar = document.getElementById('loading-accent-bar');
+            const visualEl = document.getElementById('loading-visual');
+            const fillEl = document.getElementById('loading-progress-fill');
+            const pctEl = document.getElementById('loading-pct');
+            const timerEl = document.getElementById('loading-timer');
+
             if (show) {
+                _clearLoadingTimers();
+                const profile = _detectLoadingProfile(text);
+                _loadingCtrl.active = true;
+                _loadingCtrl.completing = false;
+                _loadingCtrl.startTs = Date.now();
+                _loadingCtrl.progress = 12;
+                _loadingCtrl.stepIdx = 0;
+                _loadingCtrl.steps = profile.steps;
+
                 if (overlayText) overlayText.textContent = text;
-                overlay.classList.remove('hidden');
+                if (stepText) stepText.textContent = profile.steps[0] || '';
+                if (badgeEl) {
+                    badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider border ' + profile.badgeCls;
+                    badgeEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${profile.dotCls} animate-pulse"></span>${profile.badge}`;
+                }
+                if (accentBar) accentBar.className = 'h-1.5 w-full bg-gradient-to-r ' + profile.accentCls;
+                if (visualEl) visualEl.innerHTML = _getLoadingSvg(profile.mode);
+                if (fillEl) {
+                    fillEl.style.backgroundImage = profile.barBg;
+                    fillEl.style.width = '12%';
+                }
+                if (pctEl) pctEl.textContent = '12%';
+                if (timerEl) timerEl.textContent = '0,0 dtk';
+                _renderLoadingStepDots(profile.steps.length, 0, false);
+
+                overlay.classList.remove('hidden', 'is-leaving');
                 overlay.classList.add('flex');
-            } else {
-                overlay.classList.add('hidden');
-                overlay.classList.remove('flex');
+                requestAnimationFrame(() => overlay.classList.add('is-visible'));
+
+                _loadingCtrl.tickInterval = setInterval(() => {
+                    if (!_loadingCtrl.active || _loadingCtrl.completing) return;
+                    const elapsedMs = Date.now() - _loadingCtrl.startTs;
+                    const secStr = (elapsedMs / 1000).toFixed(1).replace('.', ',');
+                    if (timerEl) timerEl.textContent = secStr + ' dtk';
+
+                    // Kurva progres asimtotik halus (mendekati 92% agar tidak tampak macet)
+                    const remaining = Math.max(0, 92 - _loadingCtrl.progress);
+                    _loadingCtrl.progress = Math.min(92, _loadingCtrl.progress + Math.max(0.45, remaining * 0.045));
+                    const pctRound = Math.round(_loadingCtrl.progress);
+                    if (fillEl) fillEl.style.width = pctRound + '%';
+                    if (pctEl) pctEl.textContent = pctRound + '%';
+
+                    const nextIdx = Math.min(profile.steps.length - 1, Math.floor(elapsedMs / profile.stepMs));
+                    if (nextIdx !== _loadingCtrl.stepIdx) {
+                        _loadingCtrl.stepIdx = nextIdx;
+                        if (stepText) stepText.textContent = profile.steps[nextIdx];
+                        _renderLoadingStepDots(profile.steps.length, nextIdx, false);
+                    }
+                }, 140);
+                return;
             }
+
+            // show === false: jika overlay belum pernah aktif, abaikan
+            if (!_loadingCtrl.active) {
+                dismissLoadingImmediately();
+                return;
+            }
+
+            // Tunda singkat 24ms agar jika langsung disambung showLoading(true) / error toast tidak berkedip
+            if (_loadingCtrl.deferTimer) clearTimeout(_loadingCtrl.deferTimer);
+            _loadingCtrl.deferTimer = setTimeout(() => {
+                if (!_loadingCtrl.active) return;
+                _loadingCtrl.completing = true;
+                if (_loadingCtrl.tickInterval) { clearInterval(_loadingCtrl.tickInterval); _loadingCtrl.tickInterval = null; }
+
+                const elapsedSec = Math.max(0.1, (Date.now() - _loadingCtrl.startTs) / 1000);
+                const secStr = elapsedSec.toFixed(1).replace('.', ',');
+
+                if (badgeEl) {
+                    badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider border bg-emerald-50 text-emerald-700 border-emerald-200/80';
+                    badgeEl.innerHTML = '<i class="fa-solid fa-check text-[9px]"></i>SELESAI';
+                }
+                if (accentBar) accentBar.className = 'h-1.5 w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-400';
+                if (visualEl) visualEl.innerHTML = _getLoadingSvg('done');
+                if (overlayText) overlayText.textContent = 'Proses Selesai!';
+                if (stepText) stepText.textContent = `Tuntas dalam ${secStr} detik`;
+                if (timerEl) timerEl.textContent = secStr + ' dtk';
+                if (fillEl) {
+                    fillEl.style.backgroundImage = 'linear-gradient(90deg,#10b981,#059669,#10b981)';
+                    fillEl.style.width = '100%';
+                }
+                if (pctEl) pctEl.textContent = '100%';
+                _renderLoadingStepDots((_loadingCtrl.steps || []).length || 3, 99, true);
+
+                _loadingCtrl.hideTimer = setTimeout(() => {
+                    overlay.classList.add('is-leaving');
+                    overlay.classList.remove('is-visible');
+                    _loadingCtrl.hideTimer = setTimeout(() => {
+                        dismissLoadingImmediately();
+                    }, 240);
+                }, 480);
+            }, 24);
         }
 
         function toggleSidebar() {
@@ -6435,6 +7008,8 @@
                     const topModal = openModals[openModals.length - 1];
                     if (topModal.id === 'modal-pdf-viewer' && typeof closePdfViewer === 'function') {
                         closePdfViewer();
+                    } else if (topModal.id === 'modal-master-form' && typeof closeMasterFormModal === 'function') {
+                        closeMasterFormModal();
                     } else {
                         closeModal(topModal.id);
                     }
@@ -6921,52 +7496,144 @@
             document.getElementById('badge-bast').textContent = appState.basts.length;
         }
 
+        let _activeMasterFormType = null;
+
+        const MASTER_FORM_META = {
+            kegiatan: { label: 'Data Kegiatan', icon: 'fa-folder-open', headerBg: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)', maxW: 'max-w-2xl', subtitle: 'Catat nama kegiatan, pagu anggaran, sumber dana & pelaksana' },
+            pejabat: { label: 'Data Pejabat', icon: 'fa-user-tie', headerBg: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)', maxW: 'max-w-lg', subtitle: 'Data pejabat resmi penanda tangan dokumen pemerintahan desa' },
+            pelaksana: { label: 'Pelaksana Kegiatan (PKA)', icon: 'fa-user-check', headerBg: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)', maxW: 'max-w-2xl', subtitle: 'Perangkat desa (Kasi/Kaur) pelaksana kegiatan anggaran' },
+            tpk: { label: 'Struktur TPK (3 Orang)', icon: 'fa-people-group', headerBg: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)', maxW: 'max-w-2xl', subtitle: 'Susunan Ketua, Sekretaris, dan Anggota Tim Pengelola Kegiatan' },
+            supplier: { label: 'Data Supplier / Rekanan', icon: 'fa-store', headerBg: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)', maxW: 'max-w-3xl', subtitle: 'Informasi penyedia barang/toko, rekening bank & kop surat' },
+            barang: { label: 'Data Barang', icon: 'fa-cubes', headerBg: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)', maxW: 'max-w-2xl', subtitle: 'Daftar standar barang, satuan pembelian & harga satuan' },
+            users: { label: 'Pengguna & Hak Akses', icon: 'fa-user-shield', headerBg: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)', maxW: 'max-w-2xl', subtitle: 'Kelola akun login, kata sandi, dan peran akses aplikasi' },
+            tahun: { label: 'Tahun Anggaran', icon: 'fa-calendar-plus', headerBg: 'linear-gradient(135deg, #b45309 0%, #d97706 100%)', maxW: 'max-w-lg', subtitle: 'Tambah tahun anggaran baru atau ubah status kunci arsip' }
+        };
+
+        function openMasterFormModal(type, isEdit) {
+            const container = document.getElementById(`form-container-${type}`);
+            const modalBody = document.getElementById('mf-body');
+            if (!container || !modalBody) return;
+
+            // Sembunyikan form master lain yang mungkin berada di dalam modal body
+            Array.from(modalBody.children).forEach(ch => {
+                if (ch.id !== `form-container-${type}`) ch.classList.add('hidden');
+            });
+
+            if (container.parentElement !== modalBody) {
+                modalBody.appendChild(container);
+            }
+            container.classList.remove('hidden');
+            _activeMasterFormType = type;
+
+            const meta = MASTER_FORM_META[type] || { label: type.toUpperCase(), icon: 'fa-database', headerBg: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)', maxW: 'max-w-2xl', subtitle: 'Lengkapi data isian berikut lalu klik Simpan' };
+            const cardEl = document.getElementById('mf-card');
+            const headerEl = document.getElementById('mf-header');
+            const iconEl = document.getElementById('mf-icon');
+            const titleEl = document.getElementById('mf-title');
+            const subEl = document.getElementById('mf-subtitle');
+
+            if (cardEl) cardEl.className = `bg-white rounded-2xl w-full ${meta.maxW} max-h-[90vh] flex flex-col overflow-hidden`;
+            if (headerEl) headerEl.style.background = meta.headerBg;
+            if (iconEl) iconEl.className = `fa-solid ${meta.icon}`;
+            if (titleEl) titleEl.textContent = (isEdit ? 'Edit ' : 'Tambah ') + meta.label;
+            if (subEl) subEl.textContent = meta.subtitle;
+
+            openModal('modal-master-form');
+
+            // Fokuskan input pertama yang bisa diisi
+            setTimeout(() => {
+                const firstInput = container.querySelector('input:not([type="hidden"]):not([readonly]):not([type="file"]), select');
+                if (firstInput) firstInput.focus();
+            }, 90);
+        }
+
+        function closeMasterFormModal() {
+            const activeType = _activeMasterFormType;
+            _activeMasterFormType = null;
+            closeModal('modal-master-form');
+            if (activeType) {
+                setTimeout(() => {
+                    if (_activeMasterFormType !== activeType) {
+                        const c = document.getElementById(`form-container-${activeType}`);
+                        if (c) c.classList.add('hidden');
+                    }
+                }, 190);
+            }
+        }
+
         function toggleMasterForm(type) {
+            const modalEl = document.getElementById('modal-master-form');
+            const isSameOpen = modalEl && !modalEl.classList.contains('hidden') && _activeMasterFormType === type;
+            if (isSameOpen) {
+                closeMasterFormModal();
+                return;
+            }
+
             const perms = getCurrentUserPermissions();
             const isAllowed = (type === 'users' || type === 'tahun') ? perms.canManageUsers : (perms.masterAllowed && perms.masterAllowed.includes(type));
             if (currentUser && !isAllowed) {
                 showToast(`Peran ${perms.label} tidak memiliki hak menambah data master ${type}.`, 'error');
                 return;
             }
+            if (type === 'kegiatan' && isActiveYearLocked()) {
+                showToast('Tahun Anggaran ' + currentActiveYear + ' sedang DIKUNCI (Mode Arsip). Tidak dapat menambah kegiatan.', 'warning');
+                return;
+            }
 
             const container = document.getElementById(`form-container-${type}`);
             if (!container) return;
-            container.classList.toggle('hidden');
-            if (!container.classList.contains('hidden')) {
-                document.getElementById(`form-title-${type}`).textContent = type === 'tahun' ? 'Perekaman Tahun Anggaran Baru' : `Perekaman ${type.toUpperCase()} Baru`;
-                document.getElementById(`m-${type}-id`).value = '';
-                const inputs = container.querySelectorAll('input, select');
-                inputs.forEach(input => {
-                    if (input.id !== `m-${type}-kode` && input.id !== 'm-kegiatan-tahun') {
-                        input.value = '';
-                    }
-                });
 
-                const kodeInput = document.getElementById(`m-${type}-kode`);
-                if (kodeInput) {
-                    let prefix = type === 'kegiatan' ? 'KEG-' : type === 'pejabat' ? 'PEJ-' : type === 'pelaksana' ? 'PKA-' : type === 'tpk' ? 'TPK-' : type === 'supplier' ? 'SPL-' : 'BRG-';
-                    let currentLen = (appState[type] || []).length + 1;
-                    kodeInput.value = prefix + String(currentLen).padStart(2, '0');
-                }
+            const titleInside = document.getElementById(`form-title-${type}`);
+            if (titleInside) titleInside.textContent = type === 'tahun' ? 'Perekaman Tahun Anggaran Baru' : `Perekaman ${type.toUpperCase()} Baru`;
+            const idInput = document.getElementById(`m-${type}-id`);
+            if (idInput) idInput.value = '';
 
-                if (type === 'kegiatan') {
-                    populateSelectOptions('m-kegiatan-pelaksana', appState.pelaksana, 'id', 'nama', '-- Pilih Pelaksana --');
-                    resetSumberDanaKegiatanUI();
-                } else if (type === 'barang') {
-                    populateSelectOptions('m-barang-supplier', appState.supplier, 'id', 'nama', '-- Pilih Supplier --');
-                } else if (type === 'supplier') {
-                    document.getElementById('m-supplier-kop').value = '';
-                    document.getElementById('m-supplier-kop-data').value = '';
-                    document.getElementById('m-supplier-kop-preview').classList.add('hidden');
-                } else if (type === 'tahun') {
-                    const existingYrs = (appState.tahun_anggaran || []).map(t => Number(t.tahun)).filter(y => y >= 2000 && y <= 2100);
-                    const maxYr = existingYrs.length > 0 ? Math.max.apply(null, existingYrs) : (currentActiveYear || new Date().getFullYear());
-                    const nextYr = maxYr + 1;
-                    document.getElementById('m-tahun-tahun').value = nextYr;
-                    document.getElementById('m-tahun-keterangan').value = 'APBDes Tahun Anggaran ' + nextYr;
-                    document.getElementById('m-tahun-status').value = 'aktif';
+            const inputs = container.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                if (input.id !== `m-${type}-kode` && input.id !== 'm-kegiatan-tahun') {
+                    input.value = '';
                 }
+            });
+
+            const kodeInput = document.getElementById(`m-${type}-kode`);
+            if (kodeInput) {
+                let prefix = type === 'kegiatan' ? 'KEG-' : type === 'pejabat' ? 'PEJ-' : type === 'pelaksana' ? 'PKA-' : type === 'tpk' ? 'TPK-' : type === 'supplier' ? 'SPL-' : 'BRG-';
+                let currentLen = (appState[type] || []).length + 1;
+                kodeInput.value = prefix + String(currentLen).padStart(2, '0');
             }
+
+            if (type === 'kegiatan') {
+                populateSelectOptions('m-kegiatan-pelaksana', appState.pelaksana, 'id', 'nama', '-- Pilih Pelaksana --');
+                resetSumberDanaKegiatanUI();
+                const kegYrEl = document.getElementById('m-kegiatan-tahun');
+                if (kegYrEl) kegYrEl.value = currentActiveYear || new Date().getFullYear();
+            } else if (type === 'pejabat') {
+                const jabEl = document.getElementById('m-pejabat-jabatan');
+                if (jabEl && !jabEl.value) jabEl.value = 'Kepala Desa';
+            } else if (type === 'pelaksana') {
+                const jabPelEl = document.getElementById('m-pelaksana-jabatan');
+                if (jabPelEl && !jabPelEl.value) jabPelEl.value = 'Kasi Kesejahteraan';
+            } else if (type === 'barang') {
+                populateSelectOptions('m-barang-supplier', appState.supplier, 'id', 'nama', '-- Pilih Supplier --');
+            } else if (type === 'supplier') {
+                document.getElementById('m-supplier-kop').value = '';
+                document.getElementById('m-supplier-kop-data').value = '';
+                document.getElementById('m-supplier-kop-preview').classList.add('hidden');
+            } else if (type === 'users') {
+                const roleEl = document.getElementById('m-users-role');
+                const statusEl = document.getElementById('m-users-status');
+                if (roleEl && !roleEl.value) roleEl.value = 'Operator SPJ Desa';
+                if (statusEl && !statusEl.value) statusEl.value = 'aktif';
+            } else if (type === 'tahun') {
+                const existingYrs = (appState.tahun_anggaran || []).map(t => Number(t.tahun)).filter(y => y >= 2000 && y <= 2100);
+                const maxYr = existingYrs.length > 0 ? Math.max.apply(null, existingYrs) : (currentActiveYear || new Date().getFullYear());
+                const nextYr = maxYr + 1;
+                document.getElementById('m-tahun-tahun').value = nextYr;
+                document.getElementById('m-tahun-keterangan').value = 'APBDes Tahun Anggaran ' + nextYr;
+                document.getElementById('m-tahun-status').value = 'aktif';
+            }
+
+            openMasterFormModal(type, false);
         }
 
         // --- Helper Sumber Dana Kegiatan (Pilihan Standar / Ketik Manual) ---
@@ -7063,18 +7730,26 @@
             }
         }
 
-        function editMaster(type, id) {
+        function editMaster(type, id, skipConfirm) {
             const perms = getCurrentUserPermissions();
             if (currentUser && (!perms.masterAllowed || !perms.masterAllowed.includes(type))) {
                 showToast(`Peran ${perms.label} tidak memiliki hak mengedit master data ${type}.`, 'error');
                 return;
             }
+            if (type === 'kegiatan' && isActiveYearLocked()) {
+                showToast('Tahun Anggaran ' + currentActiveYear + ' sedang DIKUNCI (Mode Arsip). Tidak dapat mengedit kegiatan.', 'warning');
+                return;
+            }
 
-            const list = appState[type];
+            const list = appState[type] || [];
             const match = list.find(x => x.id === id);
             if (!match) return;
 
-            toggleMasterForm(type);
+            if (!skipConfirm) {
+                confirmMasterAction('edit', type, match, () => editMaster(type, id, true));
+                return;
+            }
+
             document.getElementById(`form-title-${type}`).textContent = `Edit Data ${type.toUpperCase()}`;
             document.getElementById(`m-${type}-id`).value = match.id;
             document.getElementById(`m-${type}-kode`).value = match.kode;
@@ -7125,6 +7800,8 @@
                 document.getElementById('m-barang-satuan').value = match.satuan;
                 document.getElementById('m-barang-harga').value = match.harga;
             }
+
+            openMasterFormModal(type, true);
         }
 
         function saveMasterKegiatan() {
@@ -7284,11 +7961,7 @@
                         showToast(res.message || 'Gagal menyimpan data.', 'error');
                         return;
                     }
-                    const formType = sheetName === 'tahun_anggaran' ? 'tahun' : sheetName;
-                    const formCont = document.getElementById('form-container-' + formType);
-                    if (formCont && !formCont.classList.contains('hidden')) {
-                        toggleMasterForm(formType);
-                    }
+                    closeMasterFormModal();
                     refreshCloudData();
                 })
                 .withFailureHandler(function (err) {
@@ -7588,7 +8261,7 @@
             submitMasterCloud('tahun_anggaran', schemas.tahun_anggaran, payload);
         }
 
-        function editMasterTahun(id) {
+        function editMasterTahun(id, skipConfirm) {
             const perms = getCurrentUserPermissions();
             if (currentUser && !perms.canManageUsers) {
                 showToast('Hanya Admin / Kaur Keuangan yang dapat mengelola Master Tahun Anggaran.', 'error');
@@ -7596,15 +8269,18 @@
             }
             const item = (appState.tahun_anggaran || []).find(x => String(x.id) === String(id));
             if (!item) return;
-            const container = document.getElementById('form-container-tahun');
-            if (container && container.classList.contains('hidden')) {
-                container.classList.remove('hidden');
+
+            if (!skipConfirm) {
+                confirmMasterAction('edit', 'tahun', item, () => editMasterTahun(id, true));
+                return;
             }
+
             document.getElementById('form-title-tahun').textContent = 'Perbarui Data Tahun Anggaran';
             document.getElementById('m-tahun-id').value = item.id;
             document.getElementById('m-tahun-tahun').value = item.tahun;
             document.getElementById('m-tahun-keterangan').value = item.keterangan || '';
             document.getElementById('m-tahun-status').value = item.status || 'aktif';
+            openMasterFormModal('tahun', true);
         }
 
         function toggleLockTahun(id) {
@@ -7730,7 +8406,7 @@
             submitMasterCloud('users', schemas.users, payload);
         }
 
-        function editMasterUser(id) {
+        function editMasterUser(id, skipConfirm) {
             const perms = getCurrentUserPermissions();
             if (currentUser && !perms.canManageUsers) {
                 showToast('Hanya Admin / Kaur Keuangan yang memiliki hak kelola data pengguna.', 'error');
@@ -7739,10 +8415,12 @@
 
             const u = (appState.users || []).find(x => x.id === id);
             if (!u) return;
-            const container = document.getElementById('form-container-users');
-            if (container.classList.contains('hidden')) {
-                container.classList.remove('hidden');
+
+            if (!skipConfirm) {
+                confirmMasterAction('edit', 'users', u, () => editMasterUser(id, true));
+                return;
             }
+
             document.getElementById('form-title-users').textContent = 'Perbarui Data Pengguna & Sandi';
             document.getElementById('m-users-id').value = u.id;
             document.getElementById('m-users-username').value = u.username || '';
@@ -7750,6 +8428,7 @@
             document.getElementById('m-users-nama').value = u.nama || '';
             document.getElementById('m-users-role').value = u.role || 'Operator SPJ Desa';
             document.getElementById('m-users-status').value = u.status || 'aktif';
+            openMasterFormModal('users', true);
         }
 
         function getDocSequenceForYear(list, dateFields, targetYear) {
@@ -8091,31 +8770,29 @@
                                        value="${bidDateVal}">
                             </div>
                             <div>
-                                <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Estimasi Pengiriman</label>
-                                <div class="flex items-center gap-1">
-                                    <input type="number" 
-                                           id="bid-delivery-${supIdx}" 
-                                           class="w-14 border border-slate-300 rounded p-1 text-xs text-center font-bold text-slate-800 bg-white" 
-                                           value="${deliveryVal}" 
-                                           min="1" required>
-                                    <span class="text-[10px] text-slate-500 font-medium">Hari</span>
-                                </div>
+                                <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Estimasi Pengiriman (Hari)</label>
+                                <input type="number" 
+                                       id="bid-delivery-${supIdx}" 
+                                       class="w-full border border-slate-300 rounded p-1.5 text-[11px] font-semibold text-slate-800 bg-white" 
+                                       value="${deliveryVal}" 
+                                       min="1">
                             </div>
                         </div>
-                        <div class="text-right flex flex-col justify-end pt-1 border-t border-dashed border-slate-200">
-                            <span class="text-[9px] font-bold text-slate-400 uppercase">Total Penawaran Toko</span>
-                            <span id="bid-total-display-${supIdx}" class="text-sm font-black text-lte-blue font-mono">Rp 0</span>
+                        <div class="pt-2 border-t border-slate-200 flex items-center justify-between">
+                            <span class="text-[10px] font-bold text-slate-500 uppercase">Total Penawaran</span>
+                            <span id="bid-total-display-${supIdx}" class="text-sm font-black font-mono text-emerald-700">Rp 0</span>
                         </div>
                     </div>
                 `;
-                calculateSupplierTotalBid(supIdx);
             });
+
+            currentLelangSuppliers.forEach((_, supIdx) => calculateSupplierTotalBid(supIdx));
 
             document.getElementById('lelang-step-1').classList.add('hidden');
             document.getElementById('lelang-step-2').classList.remove('hidden');
             document.getElementById('lelang-step-3').classList.add('hidden');
             document.getElementById('ind-step1').className = "flex items-center gap-1.5 text-slate-400";
-            document.getElementById('ind-step2').className = "flex items-center gap-1.5 text-lte-blue";
+            document.getElementById('ind-step2').className = "flex items-center gap-1.5 text-lte-blue font-bold";
             document.getElementById('ind-step3').className = "flex items-center gap-1.5 text-slate-400";
         }
 
@@ -8123,11 +8800,12 @@
             const inputs = document.querySelectorAll(`.bid-price-input-${supIdx}`);
             let total = 0;
             inputs.forEach(input => {
-                const itemPrice = Number(input.value) || 0;
+                const price = Number(input.value) || 0;
                 const qty = Number(input.dataset.qty) || 1;
-                total += (itemPrice * qty);
+                total += price * qty;
             });
-            document.getElementById(`bid-total-display-${supIdx}`).textContent = formatRupiah(total);
+            const el = document.getElementById(`bid-total-display-${supIdx}`);
+            if (el) el.textContent = formatRupiah(total);
         }
 
         function goToStep3() {
@@ -8532,7 +9210,7 @@
             });
         }
 
-        function editLelang(id) {
+        function editLelang(id, skipPdfWarning) {
             const perms = getCurrentUserPermissions();
             if (currentUser && !perms.canEditLelang) {
                 showToast(`Peran ${perms.label} tidak memiliki hak untuk mengedit paket lelang.`, 'error');
@@ -8541,6 +9219,11 @@
 
             const item = appState.auctions.find(x => x.id === id);
             if (!item) return;
+
+            if (!skipPdfWarning && item.pdfUrl && String(item.pdfUrl).trim() !== '') {
+                confirmPdfProtectedAction('edit', item, () => editLelang(id, true));
+                return;
+            }
 
             goToStep1();
 
@@ -8997,7 +9680,7 @@
                 .saveItem('procurements', schemas.procurements, payload, userRole);
         }
 
-        function editSpjBarang(id) {
+        function editSpjBarang(id, skipPdfWarning) {
             const perms = getCurrentUserPermissions();
             if (currentUser && !perms.canEditSpjBarang) {
                 showToast(`Peran ${perms.label} tidak memiliki hak untuk mengedit SPJ Pengadaan Barang.`, 'error');
@@ -9007,6 +9690,11 @@
             const item = appState.procurements.find(x => x.id === id);
             if (!item) {
                 showToast('Data rekaman SPJ tidak ditemukan!', 'error');
+                return;
+            }
+
+            if (!skipPdfWarning && item.pdfUrl && String(item.pdfUrl).trim() !== '') {
+                confirmPdfProtectedAction('edit', item, () => editSpjBarang(id, true));
                 return;
             }
 
@@ -9944,7 +10632,7 @@
             });
         }
 
-        function editSpjPekerja(id) {
+        function editSpjPekerja(id, skipPdfWarning) {
             const perms = getCurrentUserPermissions();
             if (currentUser && !perms.canEditSpjPekerja) {
                 showToast(`Peran ${perms.label} tidak memiliki hak untuk mengedit daftar upah pekerja.`, 'error');
@@ -9953,6 +10641,11 @@
 
             const item = appState.workers.find(x => x.id === id);
             if (!item) return;
+
+            if (!skipPdfWarning && item.pdfUrl && String(item.pdfUrl).trim() !== '') {
+                confirmPdfProtectedAction('edit', item, () => editSpjPekerja(id, true));
+                return;
+            }
 
             document.getElementById('spj-pekerja-edit-id').value = item.id;
             document.getElementById('spj-pekerja-no').value = item.no || '';
@@ -10368,7 +11061,7 @@
                 .saveItem('basts', schemas.basts, payload, userRole);
         }
 
-        function editBast(id) {
+        function editBast(id, skipPdfWarning) {
             const perms = getCurrentUserPermissions();
             if (currentUser && !perms.canEditBast) {
                 showToast(`Peran ${perms.label} tidak memiliki hak untuk mengedit dokumen BAST.`, 'error');
@@ -10377,6 +11070,11 @@
 
             const item = appState.basts.find(x => x.id === id);
             if (!item) return;
+
+            if (!skipPdfWarning && item.pdfUrl && String(item.pdfUrl).trim() !== '') {
+                confirmPdfProtectedAction('edit', item, () => editBast(id, true));
+                return;
+            }
 
             document.getElementById('bast-edit-id').value = item.id;
 
@@ -10431,6 +11129,184 @@
             openModal('modal-bast');
         }
 
+        function confirmPdfProtectedAction(actionType, item, onProceed) {
+            const titleEl = document.getElementById('regen-pdf-title');
+            const msgEl = document.getElementById('regen-pdf-message');
+            const labelEl = document.getElementById('regen-pdf-doc-label');
+            const iconWrap = document.getElementById('regen-pdf-icon-wrap');
+            const iconEl = document.getElementById('regen-pdf-icon');
+            const btnCancel = document.getElementById('btn-regen-pdf-cancel');
+            const btnOpen = document.getElementById('btn-regen-pdf-open');
+            const btnOpenLbl = document.getElementById('btn-regen-pdf-open-label');
+            const btnProceed = document.getElementById('btn-regen-pdf-proceed');
+            const btnProceedIcon = document.getElementById('btn-regen-pdf-proceed-icon');
+            const btnProceedLbl = document.getElementById('btn-regen-pdf-proceed-label');
+
+            const docTitle = (item && (item.no || item.nama || item.kegiatan || item.proyek)) || 'Dokumen SPJ';
+            if (labelEl) labelEl.textContent = docTitle;
+
+            const configs = {
+                regen: {
+                    title: 'File PDF Sudah Tersedia',
+                    message: 'Apakah Anda yakin akan membuat ulang file PDF ini? File PDF lama di Google Drive akan digantikan dengan versi baru sesuai data terbaru.',
+                    iconWrapCls: 'w-10 h-10 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0',
+                    iconCls: 'fa-solid fa-file-pdf text-lg text-amber-600',
+                    openLabel: 'Buka PDF Lama',
+                    proceedLabel: 'Ya, Buat Ulang',
+                    proceedIcon: 'fa-solid fa-rotate text-[10px]',
+                    proceedCls: 'px-4 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold shadow-sm inline-flex items-center gap-1.5 transition-colors'
+                },
+                edit: {
+                    title: 'Dokumen PDF Sudah Diterbitkan',
+                    message: 'Data ini sudah memiliki file PDF resmi di Google Drive. Apakah Anda yakin ingin mengedit data ini? Setelah perubahan disimpan, silakan buat ulang file PDF agar dokumen tetap sinkron.',
+                    iconWrapCls: 'w-10 h-10 rounded-full bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0',
+                    iconCls: 'fa-solid fa-pen-to-square text-lg text-blue-600',
+                    openLabel: 'Buka PDF',
+                    proceedLabel: 'Ya, Tetap Edit',
+                    proceedIcon: 'fa-solid fa-pen text-[10px]',
+                    proceedCls: 'px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-sm inline-flex items-center gap-1.5 transition-colors'
+                },
+                delete: {
+                    title: 'Peringatan: Data Memiliki File PDF',
+                    message: 'Data ini sudah memiliki file PDF resmi di Google Drive. Apakah Anda yakin ingin menghapus data ini secara permanen beserta file PDF-nya dari Google Drive?',
+                    iconWrapCls: 'w-10 h-10 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center shrink-0',
+                    iconCls: 'fa-solid fa-triangle-exclamation text-lg text-rose-600',
+                    openLabel: 'Buka PDF',
+                    proceedLabel: 'Ya, Hapus Permanen',
+                    proceedIcon: 'fa-solid fa-trash-can text-[10px]',
+                    proceedCls: 'px-4 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold shadow-sm inline-flex items-center gap-1.5 transition-colors'
+                }
+            };
+            const cfg = configs[actionType] || configs.regen;
+
+            if (titleEl) titleEl.textContent = cfg.title;
+            if (msgEl) msgEl.textContent = cfg.message;
+            if (iconWrap) iconWrap.className = cfg.iconWrapCls;
+            if (iconEl) iconEl.className = cfg.iconCls;
+            if (btnOpenLbl) btnOpenLbl.textContent = cfg.openLabel;
+            if (btnProceed) btnProceed.className = cfg.proceedCls;
+            if (btnProceedIcon) btnProceedIcon.className = cfg.proceedIcon;
+            if (btnProceedLbl) btnProceedLbl.textContent = cfg.proceedLabel;
+
+            if (btnCancel) {
+                btnCancel.onclick = () => closeModal('modal-confirm-regen-pdf');
+            }
+            if (btnOpen) {
+                if (item && item.pdfUrl && String(item.pdfUrl).trim() !== '') {
+                    btnOpen.classList.remove('hidden');
+                    btnOpen.classList.add('inline-flex');
+                    btnOpen.onclick = () => {
+                        closeModal('modal-confirm-regen-pdf');
+                        openPdfInNewTab(item.pdfUrl);
+                    };
+                } else {
+                    btnOpen.classList.add('hidden');
+                    btnOpen.classList.remove('inline-flex');
+                }
+            }
+            if (btnProceed) {
+                btnProceed.onclick = () => {
+                    closeModal('modal-confirm-regen-pdf');
+                    if (typeof onProceed === 'function') onProceed();
+                };
+            }
+            openModal('modal-confirm-regen-pdf');
+        }
+
+        function confirmMasterAction(actionType, masterType, item, onProceed) {
+            const normType = masterType === 'tahun_anggaran' ? 'tahun' : masterType;
+            const meta = MASTER_FORM_META[normType] || { label: String(masterType || 'Master Data').toUpperCase() };
+
+            let docLabel = '';
+            if (item) {
+                if (normType === 'tahun') {
+                    docLabel = `TA ${item.tahun}${item.keterangan ? ' • ' + item.keterangan : ''}`;
+                } else if (normType === 'users') {
+                    docLabel = `${item.username || ''}${item.nama ? ' • ' + item.nama : ''}`;
+                } else {
+                    docLabel = [item.kode, item.nama].filter(Boolean).join(' • ') || item.id || '';
+                }
+            }
+
+            const titleEl = document.getElementById('regen-pdf-title');
+            const msgEl = document.getElementById('regen-pdf-message');
+            const labelEl = document.getElementById('regen-pdf-doc-label');
+            const iconWrap = document.getElementById('regen-pdf-icon-wrap');
+            const iconEl = document.getElementById('regen-pdf-icon');
+            const btnCancel = document.getElementById('btn-regen-pdf-cancel');
+            const btnOpen = document.getElementById('btn-regen-pdf-open');
+            const btnProceed = document.getElementById('btn-regen-pdf-proceed');
+            const btnProceedIcon = document.getElementById('btn-regen-pdf-proceed-icon');
+            const btnProceedLbl = document.getElementById('btn-regen-pdf-proceed-label');
+
+            const isDel = actionType === 'delete';
+            if (titleEl) titleEl.textContent = isDel ? `Konfirmasi Hapus ${meta.label}` : `Konfirmasi Edit ${meta.label}`;
+            if (labelEl) labelEl.textContent = docLabel;
+            if (msgEl) {
+                msgEl.textContent = isDel
+                    ? `Apakah Anda yakin ingin menghapus data "${docLabel || meta.label}" secara permanen dari Master Data Terpadu? Penghapusan dapat memengaruhi referensi transaksi SPJ/BAST yang terkait.`
+                    : `Apakah Anda yakin ingin mengedit data "${docLabel || meta.label}" pada Master Data Terpadu? Perubahan data master dapat memengaruhi transaksi atau dokumen SPJ yang terhubung.`;
+            }
+            if (iconWrap) {
+                iconWrap.className = isDel
+                    ? 'w-10 h-10 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center shrink-0'
+                    : 'w-10 h-10 rounded-full bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0';
+            }
+            if (iconEl) {
+                iconEl.className = isDel
+                    ? 'fa-solid fa-triangle-exclamation text-lg text-rose-600'
+                    : 'fa-solid fa-pen-to-square text-lg text-blue-600';
+            }
+            if (btnOpen) {
+                btnOpen.classList.add('hidden');
+                btnOpen.classList.remove('inline-flex');
+            }
+            if (btnProceed) {
+                btnProceed.className = isDel
+                    ? 'px-4 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold shadow-sm inline-flex items-center gap-1.5 transition-colors'
+                    : 'px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-sm inline-flex items-center gap-1.5 transition-colors';
+            }
+            if (btnProceedIcon) btnProceedIcon.className = isDel ? 'fa-solid fa-trash-can text-[10px]' : 'fa-solid fa-pen text-[10px]';
+            if (btnProceedLbl) btnProceedLbl.textContent = isDel ? 'Ya, Hapus Permanen' : 'Ya, Lanjut Edit';
+
+            if (btnCancel) btnCancel.onclick = () => closeModal('modal-confirm-regen-pdf');
+            if (btnProceed) {
+                btnProceed.onclick = () => {
+                    closeModal('modal-confirm-regen-pdf');
+                    if (typeof onProceed === 'function') onProceed();
+                };
+            }
+            openModal('modal-confirm-regen-pdf');
+        }
+
+        function executeConfirmedDelete() {
+            if (!deleteContext) return;
+            const perms = getCurrentUserPermissions();
+            if (currentUser && !perms.canDelete) {
+                showToast('Hanya Admin / Kaur Keuangan yang memiliki izin menghapus data.', 'error');
+                return;
+            }
+
+            const { stateKey, id } = deleteContext;
+            const userRole = currentUser ? (currentUser.role || '') : '';
+            showLoading(true, 'Menghapus data di Google Sheets...');
+            google.script.run
+                .withSuccessHandler(function (res) {
+                    if (res && res.success === false) {
+                        showLoading(false);
+                        showToast(res.message || 'Gagal menghapus: Akses ditolak server.', 'error');
+                    } else {
+                        refreshCloudData();
+                        showToast('Data berhasil dihapus dari cloud.');
+                    }
+                })
+                .withFailureHandler(function (err) {
+                    showLoading(false);
+                    showToast('Gagal menghapus: ' + err.toString(), 'error');
+                })
+                .deleteItem(stateKey, id, userRole);
+        }
+
         function deleteItem(stateKey, id, renderKey) {
             const perms = getCurrentUserPermissions();
             if (currentUser && !perms.canDelete) {
@@ -10439,6 +11315,25 @@
             }
 
             deleteContext = { stateKey, id, renderKey };
+
+            // Jika data memiliki file PDF resmi (Lelang / SPJ Barang / SPJ Pekerja / BAST), tampilkan peringatan khusus PDF
+            const pdfSheets = ['auctions', 'procurements', 'workers', 'basts'];
+            if (pdfSheets.includes(stateKey)) {
+                const existingItem = (appState[stateKey] || []).find(x => x.id === id);
+                if (existingItem && existingItem.pdfUrl && String(existingItem.pdfUrl).trim() !== '') {
+                    confirmPdfProtectedAction('delete', existingItem, executeConfirmedDelete);
+                    return;
+                }
+            }
+
+            // Jika data berasal dari Master Data Terpadu, tampilkan peringatan konfirmasi spesifik item master
+            const masterSheets = ['kegiatan', 'pejabat', 'pelaksana', 'tpk', 'supplier', 'barang', 'users', 'tahun_anggaran'];
+            if (masterSheets.includes(stateKey)) {
+                const existingMaster = (appState[stateKey] || []).find(x => String(x.id) === String(id));
+                confirmMasterAction('delete', stateKey, existingMaster, executeConfirmedDelete);
+                return;
+            }
+
             openModal('modal-confirm');
         }
 
@@ -10446,40 +11341,10 @@
         document.getElementById('btn-confirm-cancel').onclick = () => closeModal('modal-confirm');
         document.getElementById('btn-confirm-proceed').onclick = () => {
             closeModal('modal-confirm');
-            if (deleteContext) {
-                const perms = getCurrentUserPermissions();
-                if (currentUser && !perms.canDelete) {
-                    showToast('Hanya Admin / Kaur Keuangan yang memiliki izin menghapus data.', 'error');
-                    return;
-                }
-
-                const { stateKey, id } = deleteContext;
-                const userRole = currentUser ? (currentUser.role || '') : '';
-                showLoading(true, 'Menghapus data di Google Sheets...');
-                google.script.run
-                    .withSuccessHandler(function (res) {
-                        if (res && res.success === false) {
-                            showLoading(false);
-                            showToast(res.message || 'Gagal menghapus: Akses ditolak server.', 'error');
-                        } else {
-                            refreshCloudData();
-                            showToast('Data berhasil dihapus dari cloud.');
-                        }
-                    })
-                    .withFailureHandler(function (err) {
-                        showLoading(false);
-                        showToast('Gagal menghapus: ' + err.toString(), 'error');
-                    })
-                    .deleteItem(stateKey, id, userRole);
-            }
+            executeConfirmedDelete();
         };
 
-        function printCloudPDF(type, id) {
-            const perms = getCurrentUserPermissions();
-            if (currentUser && !perms.canCreatePdf) {
-                showToast(`Peran ${perms.label} hanya memiliki hak melihat (read-only) dan tidak diizinkan membuat dokumen PDF.`, 'error');
-                return;
-            }
+        function executePrintCloudPDF(type, id) {
             const userRole = currentUser ? (currentUser.role || '') : '';
             showLoading(true, 'Google Docs sedang memproses PDF... Mohon tunggu sebentar.');
             google.script.run
@@ -10488,7 +11353,7 @@
                     if (res && res.success) {
                         showToast('Dokumen PDF berhasil diterbitkan ke Google Drive!');
                         refreshCloudData(); // Refresh state untuk mendapatkan tgl & url pdf terbaru
-                        window.open(res.pdfUrl, '_blank');
+                        openPdfInNewTab(res.pdfUrl);
                     } else {
                         showToast('Gagal memproses dokumen: ' + (res ? res.message : 'Respon kosong'), 'error');
                     }
@@ -10500,18 +11365,68 @@
                 .generatePDF(type, id, userRole);
         }
 
-        // ==================== PDF VIEWER MODAL CONTROLLER ====================
+        function printCloudPDF(type, id) {
+            const perms = getCurrentUserPermissions();
+            if (currentUser && !perms.canCreatePdf) {
+                showToast(`Peran ${perms.label} hanya memiliki hak melihat (read-only) dan tidak diizinkan membuat dokumen PDF.`, 'error');
+                return;
+            }
+
+            // Cek apakah file PDF untuk item ini sudah tersedia sebelumnya
+            const stateMap = {
+                'lelang': 'auctions',
+                'spj_barang': 'procurements',
+                'spj_pekerja': 'workers',
+                'bast': 'basts'
+            };
+            const listKey = stateMap[type];
+            const item = listKey ? (appState[listKey] || []).find(x => x.id === id) : null;
+
+            if (item && item.pdfUrl && String(item.pdfUrl).trim() !== '') {
+                confirmPdfProtectedAction('regen', item, () => executePrintCloudPDF(type, id));
+                return;
+            }
+
+            executePrintCloudPDF(type, id);
+        }
+
+        // ==================== PDF DIRECT VIEWER CONTROLLER ====================
+        function getDirectPdfUrl(driveUrl) {
+            if (!driveUrl) return '';
+            const raw = String(driveUrl).trim();
+            const matchFile = raw.match(/\/file\/d\/([a-zA-Z0-9-_]+)/);
+            if (matchFile && matchFile[1]) {
+                return 'https://drive.google.com/file/d/' + matchFile[1] + '/view';
+            }
+            const matchDoc = raw.match(/\/document\/d\/([a-zA-Z0-9-_]+)/);
+            if (matchDoc && matchDoc[1]) {
+                return 'https://docs.google.com/document/d/' + matchDoc[1] + '/preview';
+            }
+            return raw;
+        }
+
         function getEmbedUrl(driveUrl) {
             if (!driveUrl) return '';
-            // Ganti edit/view link dari Google Drive/Docs menjadi Google Docs Viewer Iframe embeddable format
-            const matchDoc = driveUrl.match(/\/document\/d\/([a-zA-Z0-9-_]+)/);
-            const matchFile = driveUrl.match(/\/file\/d\/([a-zA-Z0-9-_]+)/);
-
-            const fileId = (matchDoc && matchDoc[1]) || (matchFile && matchFile[1]);
-            if (fileId) {
-                return 'https://docs.google.com/document/d/' + fileId + '/preview?authuser=0';
+            const raw = String(driveUrl).trim();
+            const matchFile = raw.match(/\/file\/d\/([a-zA-Z0-9-_]+)/);
+            if (matchFile && matchFile[1]) {
+                return 'https://drive.google.com/file/d/' + matchFile[1] + '/preview';
             }
-            return driveUrl;
+            const matchDoc = raw.match(/\/document\/d\/([a-zA-Z0-9-_]+)/);
+            if (matchDoc && matchDoc[1]) {
+                return 'https://docs.google.com/document/d/' + matchDoc[1] + '/preview';
+            }
+            return raw;
+        }
+
+        function openPdfInNewTab(url) {
+            const targetUrl = getDirectPdfUrl(url);
+            if (!targetUrl) return false;
+            const win = window.open(targetUrl, '_blank', 'noopener,noreferrer');
+            if (!win) {
+                triggerBrowserDownload(targetUrl);
+            }
+            return true;
         }
 
         function viewPDF(type, id) {
@@ -10524,10 +11439,7 @@
             };
 
             const listKey = stateMap[type];
-            const item = appState[listKey].find(x => x.id === id);
-
-            const viewerContent = document.getElementById('pdf-viewer-content');
-            const driveBtn = document.getElementById('pdf-drive-btn');
+            const item = (appState[listKey] || []).find(x => x.id === id);
 
             if (!item) {
                 showToast('Terjadi kesalahan, data tidak ditemukan di memori.', 'error');
@@ -10535,45 +11447,20 @@
             }
 
             if (item.pdfUrl) {
-                // PDF telah di-generate, siapkan embed penampil dokumen
-                const embedLink = getEmbedUrl(item.pdfUrl);
-                viewerContent.innerHTML = `
-                    <iframe src="${embedLink}" class="w-full h-full border-0" allow="autoplay"></iframe>
-                `;
-                driveBtn.href = item.pdfUrl;
-                driveBtn.classList.remove('hidden');
-                driveBtn.classList.add('flex');
-            } else {
-                // PDF belum diterbitkan, tampilkan status dokumen belum terbit
-                const perms = getCurrentUserPermissions();
-                const canCreatePdf = perms && perms.canCreatePdf;
-                const actionButtonHtml = canCreatePdf ? `
-                    <button onclick="closePdfViewer(); printCloudPDF('${type}', '${item.id}')" class="mt-5 px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded font-bold text-xs shadow-md transition-all flex items-center gap-2">
-                        <i class="fa-solid fa-cloud-arrow-up"></i> Terbitkan & Kompilasi Sekarang
-                    </button>
-                ` : `
-                    <div class="mt-5 px-4 py-2.5 bg-slate-100 border border-slate-200 rounded-lg text-xs font-semibold text-slate-600 flex items-center gap-2">
-                        <i class="fa-solid fa-circle-info text-blue-600"></i>
-                        <span>Dokumen PDF belum diterbitkan oleh Operator / Kaur Keuangan. Anda hanya memiliki hak melihat.</span>
-                    </div>
-                `;
-
-                viewerContent.innerHTML = `
-                    <div class="flex-grow flex flex-col items-center justify-center p-8 text-center text-slate-700 bg-white">
-                        <div class="p-4 bg-rose-50 text-rose-500 rounded-full mb-4 animate-bounce">
-                            <i class="fa-solid fa-file-pdf text-4xl"></i>
-                        </div>
-                        <h4 class="font-bold text-sm text-slate-800 uppercase tracking-wide">Dokumen PDF Belum Diterbitkan</h4>
-                        <p class="text-xs text-slate-500 mt-2 max-w-md leading-relaxed">
-                            Berkas dokumen penyerahan desa untuk nomor registrasi <strong>${item.no}</strong> ini belum dikompilasi atau diterbitkan ke penyimpanan awan Google Drive Anda.
-                        </p>
-                        ${actionButtonHtml}
-                    </div>
-                `;
-                driveBtn.classList.add('hidden');
+                // Langsung buka dokumen PDF di tab baru (tanpa pop-up modal)
+                openPdfInNewTab(item.pdfUrl);
+                return;
             }
 
-            openModal('modal-pdf-viewer');
+            // Jika PDF belum diterbitkan
+            const perms = getCurrentUserPermissions();
+            const canCreatePdf = perms && perms.canCreatePdf;
+            if (canCreatePdf) {
+                showToast('Dokumen PDF belum tersedia — menerbitkan otomatis ke Google Drive...', 'info');
+                printCloudPDF(type, item.id);
+            } else {
+                showToast('Dokumen PDF belum diterbitkan oleh Operator / Kaur Keuangan.', 'warning');
+            }
         }
 
         function closePdfViewer() {
@@ -10628,26 +11515,10 @@
             triggerBrowserDownload(dlUrl, fullFilename);
 
             if (isPdf) {
-                // Tampilkan di modal penampil PDF bawaan agar pengguna dapat langsung melihat dan mencetak dokumen
-                const viewerContent = document.getElementById('pdf-viewer-content');
-                const driveBtn = document.getElementById('pdf-drive-btn');
-                const dlBtn = document.getElementById('pdf-download-btn');
-                const previewSrc = res.previewUrl || dlUrl;
-
-                viewerContent.innerHTML = `
-                    <iframe src="${previewSrc}" class="w-full h-full border-0" allow="autoplay"></iframe>
-                `;
-                if (driveBtn) {
-                    driveBtn.href = res.pdfUrl || dlUrl;
-                    driveBtn.classList.remove('hidden');
-                    driveBtn.classList.add('flex');
-                }
-                if (dlBtn) {
-                    dlBtn.href = dlUrl;
-                    dlBtn.classList.remove('hidden');
-                    dlBtn.classList.add('flex');
-                }
-                openModal('modal-pdf-viewer');
+                // Langsung buka PDF hasil rekap di tab baru (tanpa pop-up modal)
+                const directTarget = res.pdfUrl || res.previewUrl || dlUrl;
+                openPdfInNewTab(directTarget);
+                showToast('Laporan PDF berhasil dibuat & dibuka di tab baru!', 'success');
             } else {
                 // Tampilkan Modal Hasil Ekspor Excel
                 const header = document.getElementById('export-result-header');
