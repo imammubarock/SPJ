@@ -1,0 +1,1084 @@
+    <!-- MODAL 1: LELANG BARANG (WIZARD FORM MULTI-STEP) -->
+    <div id="modal-lelang"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded shadow-md w-full max-w-4xl overflow-hidden flex flex-col max-h-[95vh]">
+            <div class="bg-lte-blue text-white p-4 flex items-center justify-between">
+                <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-gavel"></i> Sistem Lelang
+                    Barang & Negosiasi - TPK Desa</h3>
+                <button onclick="closeModal('modal-lelang')" class="text-white/80 hover:text-white"><i
+                        class="fa-solid fa-times text-lg"></i></button>
+            </div>
+
+            <!-- Step Indicators -->
+            <div
+                class="bg-slate-100 border-b border-slate-200 px-6 py-3 flex items-center justify-center gap-8 text-xs font-semibold select-none">
+                <div id="ind-step1" class="flex items-center gap-1.5 text-lte-blue"><span
+                        class="w-5 h-5 rounded-full bg-lte-blue text-white flex items-center justify-center text-[10px]">1</span>
+                    Detail Paket & Kebutuhan</div>
+                <div class="h-px w-10 bg-slate-300"></div>
+                <div id="ind-step2" class="flex items-center gap-1.5 text-slate-400"><span
+                        class="w-5 h-5 rounded-full bg-slate-300 text-slate-600 flex items-center justify-center text-[10px]">2</span>
+                    Input Negosiasi Supplier</div>
+                <div class="h-px w-10 bg-slate-300"></div>
+                <div id="ind-step3" class="flex items-center gap-1.5 text-slate-400"><span
+                        class="w-5 h-5 rounded-full bg-slate-300 text-slate-600 flex items-center justify-center text-[10px]">3</span>
+                    Hasil Pengesahan TPK</div>
+            </div>
+
+            <!-- STEP 1 -->
+            <div id="lelang-step-1" class="p-6 space-y-4 overflow-y-auto custom-scrollbar text-xs">
+                <input type="hidden" id="lelang-edit-id">
+
+                <div
+                    class="bg-gradient-to-r from-teal-50 to-blue-50 border-l-4 border-teal-600 p-4 rounded-r text-slate-700 space-y-1.5 shadow-sm">
+                    <h4 class="font-bold text-teal-900 flex items-center gap-1.5 text-xs"><i
+                            class="fa-solid fa-circle-info text-sm text-teal-600"></i> Panduan Pengisian & Aturan
+                        Administrasi Lelang TPK</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px] text-slate-600 leading-relaxed">
+                        <div>
+                            <p class="font-semibold text-slate-800"><i class="fa-solid fa-1 mr-1 text-teal-600"></i>
+                                Ketentuan Umum & Alur Penanggalan:</p>
+                            <ul class="list-disc pl-4 space-y-1 mt-1">
+                                <li><strong>Tanggal Undangan SPP:</strong> Tanggal resmi TPK meluncurkan pengadaan
+                                    barang ke supplier.</li>
+                                <li><strong>Batas Akhir Penawaran:</strong> Tanggal penutupan pengembalian berkas
+                                    penawaran harga oleh supplier.</li>
+                                <li><strong>Minimal 2 Supplier:</strong> Wajib mendaftarkan minimal 2 toko penawar untuk
+                                    syarat perbandingan lelang.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-slate-800"><i class="fa-solid fa-2 mr-1 text-teal-600"></i>
+                                Syarat Sah & Hasil Akhir:</p>
+                            <ul class="list-disc pl-4 space-y-1 mt-1">
+                                <li><strong>Evaluasi Negosiasi:</strong> Harga satuan barang dinilai langsung
+                                    berdasarkan proposal dari masing-masing rekanan.</li>
+                                <li><strong>Tanggal Pengesahan (BAHP):</strong> Waktu penetapan resmi pemenang pengadaan
+                                    oleh pengurus TPK desa.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">No. SPP Tahap 1
+                            (Otomatis)</label>
+                        <input type="text" id="lelang-no" readonly
+                            class="w-full bg-slate-100 border border-lte-border rounded p-2 text-xs font-mono font-bold text-slate-700"
+                            placeholder="Auto-generated...">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Tanggal Surat
+                            SPP</label>
+                        <input type="date" id="lelang-tanggal" required
+                            class="w-full border border-lte-border rounded p-2 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Batas Akhir Penawaran
+                            TPK</label>
+                        <input type="date" id="lelang-deadline" required
+                            class="w-full border border-amber-300 bg-amber-50/20 rounded p-2 text-xs font-semibold text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Nama TPK (Pilih
+                            Struktur)</label>
+                        <select id="lelang-tpk" required
+                            class="w-full border border-lte-border rounded p-2 text-xs"></select>
+                    </div>
+                    <div class="md:col-span-3">
+                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Nama Kegiatan (Master
+                            Data Pagu)</label>
+                        <select id="lelang-nama" required onchange="autoFillLelangKegiatan()"
+                            class="w-full border border-lte-border rounded p-2 text-xs"></select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Tahun / Sumber
+                            Dana</label>
+                        <input type="text" id="lelang-info-pagu" readonly
+                            class="w-full bg-slate-50 border border-lte-border rounded p-2 text-xs"
+                            placeholder="Auto terisi...">
+                    </div>
+                    <div id="lelang-budget-warning-container" class="hidden md:col-span-4">
+                        <div id="lelang-budget-warning"></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+                    <div class="md:col-span-1 bg-slate-50 p-3 rounded border border-slate-200">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[11px] font-extrabold text-slate-700 uppercase"><i
+                                    class="fa-solid fa-store text-blue-500 mr-1"></i> Supplier Penawar</span>
+                            <button type="button" onclick="addLelangSupplierRow()"
+                                class="bg-blue-100 hover:bg-blue-200 text-lte-blue font-bold text-[10px] px-2 py-1 rounded">
+                                <i class="fa-solid fa-plus"></i> Tambah Toko
+                            </button>
+                        </div>
+                        <div id="supplier-container" class="space-y-2"></div>
+                    </div>
+
+                    <div class="md:col-span-2 bg-white rounded border border-lte-border overflow-hidden">
+                        <div class="bg-slate-50 px-3 py-2 border-b border-lte-border flex items-center justify-between">
+                            <span class="text-[11px] font-extrabold text-slate-700 uppercase"><i
+                                    class="fa-solid fa-cart-shopping text-blue-500 mr-1"></i> Kebutuhan Barang</span>
+                            <button type="button" onclick="addLelangItemRow()"
+                                class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-[10px] px-2.5 py-1 rounded">
+                                <i class="fa-solid fa-plus-circle"></i> Tambah Baris
+                            </button>
+                        </div>
+                        <div class="max-h-60 overflow-y-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr
+                                        class="bg-slate-100 border-b border-lte-border text-[9px] font-bold text-slate-500 uppercase">
+                                        <th class="p-2 w-8 text-center">No</th>
+                                        <th class="p-2">Nama Barang (Master)</th>
+                                        <th class="p-2 w-16 text-center">Qty</th>
+                                        <th class="p-2 w-16">Satuan</th>
+                                        <th class="p-2 w-10 text-center"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lelang-items-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-4 border-t border-lte-border">
+                    <button type="button" onclick="closeModal('modal-lelang')"
+                        class="px-4 py-2 font-bold text-slate-500 hover:bg-slate-100 rounded">Batal</button>
+                    <button type="button" onclick="goToStep2()"
+                        class="px-5 py-2 font-bold text-white bg-lte-blue hover:bg-blue-600 rounded shadow-sm flex items-center gap-1.5">
+                        Lanjut ke Negosiasi <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div id="lelang-step-2" class="p-6 space-y-4 overflow-y-auto custom-scrollbar text-xs hidden">
+                <div class="bg-amber-50 border-l-4 border-amber-500 p-3 text-[11px] text-amber-800 rounded">
+                    <p class="font-bold"><i class="fa-solid fa-circle-info mr-1"></i> Tahap Penawaran Harga & Estimasi
+                        Pengiriman</p>
+                </div>
+                <div id="negosiasi-suppliers-grid"
+                    class="grid grid-cols-1 lg:grid-cols-2 gap-4 max-h-[50vh] overflow-y-auto custom-scrollbar p-1">
+                </div>
+                <div class="flex justify-between items-center pt-4 border-t border-lte-border">
+                    <button type="button" onclick="goToStep1()"
+                        class="px-4 py-2 font-bold text-slate-500 hover:bg-slate-100 rounded flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrow-left"></i> Kembali ke Form Barang
+                    </button>
+                    <button type="button" onclick="goToStep3()"
+                        class="px-5 py-2 font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded shadow-sm flex items-center gap-1.5">
+                        Proses & Sahkan Pemenang <i class="fa-solid fa-circle-check"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 3 -->
+            <div id="lelang-step-3" class="p-6 space-y-4 overflow-y-auto custom-scrollbar text-xs hidden">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 p-3.5 rounded border border-slate-200">
+                    <div>
+                        <span class="block text-[10px] font-bold text-slate-500 uppercase mb-1">1. No. SPP Tahap 1
+                            (Selesai)</span>
+                        <div id="summary-lelang-no"
+                            class="text-xs font-mono font-bold text-slate-600 bg-slate-100 border border-slate-200 rounded px-3 py-2 flex items-center gap-2">
+                            <i class="fa-solid fa-envelope-open text-slate-500"></i> -
+                        </div>
+                    </div>
+                    <div>
+                        <span class="block text-[10px] font-bold text-slate-500 uppercase mb-1">2. No. BAHP Tahap 3
+                            (Otomatis Terbit)</span>
+                        <div id="summary-lelang-bahp"
+                            class="text-xs font-mono font-bold text-teal-800 bg-white border border-teal-300 rounded px-3 py-2 flex items-center gap-2">
+                            <i class="fa-solid fa-file-signature text-teal-600"></i> -
+                        </div>
+                    </div>
+                    <div>
+                        <span class="block text-[10px] font-bold text-slate-500 uppercase mb-1">3. Tanggal Pengesahan
+                            Resmi</span>
+                        <input type="date" id="lelang-tgl-sah" required
+                            class="w-full border border-teal-300 rounded p-2 text-xs font-semibold text-slate-800 bg-white">
+                    </div>
+                </div>
+
+                <div class="bg-emerald-50 border-l-4 border-emerald-500 p-4 text-emerald-800 rounded">
+                    <h4 class="font-bold text-sm flex items-center gap-1.5"><i
+                            class="fa-solid fa-trophy text-yellow-500"></i> Keputusan Pengesahan Sistem TPK Resmi</h4>
+                    <p id="winner-rationalization-text" class="mt-1 text-xs leading-relaxed"></p>
+                </div>
+
+                <div id="lelang-value-warning"
+                    class="hidden bg-amber-50 border-l-4 border-amber-500 p-4 text-amber-800 rounded mt-2">
+                    <h4 class="font-bold text-sm flex items-center gap-1.5"><i
+                            class="fa-solid fa-circle-exclamation text-amber-500 text-sm"></i> Peringatan Aturan Nilai
+                        Pengadaan</h4>
+                    <p class="mt-1 text-xs leading-relaxed">
+                        Nilai transaksi lelang pemenang adalah <strong id="lelang-warning-value-display"></strong>
+                        (kurang dari <strong>Rp 10.000.000</strong>). Berdasarkan aturan pengadaan barang/jasa di desa,
+                        nilai transaksi di bawah Rp 10 Juta dapat dilaksanakan melalui pembelian langsung
+                        (nota/kuitansi) tanpa diwajibkan prosedur lelang perbandingan harga. Namun, Anda tetap dapat
+                        melanjutkan penyimpanan berkas lelang ini.
+                    </p>
+                </div>
+                <div class="bg-white rounded border border-lte-border overflow-hidden">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr
+                                class="bg-slate-100 border-b border-lte-border text-[10px] font-bold text-slate-500 uppercase">
+                                <th class="p-3">Nama Supplier</th>
+                                <th class="p-3 text-right">Total Nilai Penawaran (Negosiasi)</th>
+                                <th class="p-3 text-center">Estimasi Pengiriman</th>
+                                <th class="p-3 text-center">Status Keputusan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparison-table-body"></tbody>
+                    </table>
+                </div>
+                <div class="flex justify-between items-center pt-4 border-t border-lte-border">
+                    <button type="button" onclick="goToStep2()"
+                        class="px-4 py-2 font-bold text-slate-500 hover:bg-slate-100 rounded flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrow-left"></i> Kembali ke Negosiasi
+                    </button>
+                    <button type="button" onclick="finalizeLelang()"
+                        class="px-5 py-2 font-bold text-white bg-lte-blue hover:bg-blue-600 rounded shadow-sm flex items-center gap-1.5">
+                        Sahkan & Simpan Hasil Lelang <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: SPJ PENGADAAN BARANG (Multi-Item & 6 Tanggal Aliran) -->
+    <div id="modal-spj-barang"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded shadow-md w-full max-w-4xl overflow-hidden flex flex-col max-h-[95vh]">
+            <div class="bg-lte-green text-white p-4 flex items-center justify-between">
+                <h3 id="modal-spj-barang-title" class="font-bold text-sm flex items-center gap-2"><i
+                        class="fa-solid fa-boxes-packing"></i> Form SPJ
+                    Pengadaan Barang (Multi-Item & Multi-Tanggal)</h3>
+                <button onclick="closeModal('modal-spj-barang')" class="text-white/80 hover:text-white"><i
+                        class="fa-solid fa-times text-lg"></i></button>
+            </div>
+            <form id="form-spj-barang" onsubmit="submitSpjBarang(event)"
+                class="p-6 space-y-4 overflow-y-auto custom-scrollbar text-xs bg-white">
+                <input type="hidden" id="spj-barang-edit-id">
+
+                <div class="bg-slate-50 p-3 rounded border border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Metode Pengadaan
+                            SPJ</label>
+                        <select id="spj-metode-pengadaan" onchange="onSpjMetodeChange()"
+                            class="w-full border border-slate-300 rounded p-1.5 text-xs font-bold text-slate-800 bg-white">
+                            <option value="langsung">Belanja Langsung (Maksimal Rp 10.000.000)</option>
+                            <option value="lelang">Realisasi Hasil Lelang TPK (Wajib untuk > Rp 10.000.000)</option>
+                        </select>
+                    </div>
+                    <div id="container-pilih-lelang" class="hidden">
+                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Pilih Paket Lelang TPK
+                            (Pemenang Sah)</label>
+                        <select id="spj-rujukan-lelang" onchange="onSpjRujukanLelangChange()"
+                            class="w-full border border-slate-300 rounded p-1.5 text-xs font-bold text-blue-700 bg-white"></select>
+                    </div>
+                </div>
+
+                <div id="spj-regulasi-warning"
+                    class="hidden p-3 bg-rose-50 border-l-4 border-rose-500 text-rose-800 text-[11px] rounded flex items-start gap-2.5">
+                    <i class="fa-solid fa-triangle-exclamation text-rose-500 text-sm mt-0.5 animate-pulse"></i>
+                    <div>
+                        <span class="font-extrabold block">PELANGGARAN BATAS BELANJA LANGSUNG!</span>
+                        Total transaksi belanja langsung ke supplier ini bernilai <strong id="warning-total-label">Rp
+                            0</strong>. Berdasarkan aturan hukum keuangan desa, transaksi di atas <strong>Rp
+                            10.000.000</strong> wajib menggunakan metode <strong>Lelang TPK</strong>. Tombol simpan
+                        dinonaktifkan hingga Anda menyesuaikan anggaran atau menggunakan metode Lelang.
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Nomor Dokumen SPJ (Urut
+                            Otomatis)</label>
+                        <input type="text" id="spj-barang-no" readonly
+                            class="w-full bg-slate-50 border border-lte-border rounded p-2 text-xs font-mono font-bold text-slate-700"
+                            placeholder="Auto...">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Pilih Supplier /
+                            Penyedia</label>
+                        <select id="spj-barang-penyedia" required onchange="onSpjSupplierChange()"
+                            class="w-full border border-lte-border rounded p-2 text-xs font-semibold bg-white"></select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Nama Kegiatan
+                            Proyek</label>
+                        <select id="spj-barang-kegiatan" required onchange="onSpjKegiatanChange()"
+                            class="w-full border border-lte-border rounded p-2 text-xs font-semibold bg-white"></select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Pelaksana Kegiatan
+                            (Otomatis)</label>
+                        <input type="text" id="spj-barang-pelaksana" readonly
+                            class="w-full bg-slate-50 border border-lte-border rounded p-2 text-xs text-slate-500 font-semibold"
+                            placeholder="Pilih kegiatan untuk auto-fill...">
+                    </div>
+                    <div id="spj-barang-budget-warning-container" class="hidden sm:col-span-2">
+                        <div id="spj-barang-budget-warning"></div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded border border-lte-border overflow-hidden mt-2">
+                    <div class="bg-slate-50 px-3 py-2 border-b border-lte-border flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold text-slate-700 uppercase"><i
+                                class="fa-solid fa-boxes-stacked text-emerald-600 mr-1"></i> Rincian Belanja Barang
+                            (Multi-Item)</span>
+                        <button type="button" id="btn-add-spj-item" onclick="addSpjItemRow()"
+                            class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-[10px] px-2.5 py-1 rounded">
+                            <i class="fa-solid fa-plus-circle"></i> Tambah Item Barang
+                        </button>
+                    </div>
+                    <div class="max-h-48 overflow-y-auto custom-scrollbar">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr
+                                    class="bg-slate-100 border-b border-lte-border text-[9px] font-bold text-slate-500 uppercase">
+                                    <th class="p-2 w-8 text-center">No</th>
+                                    <th class="p-2">Nama Barang (Sesuai Toko)</th>
+                                    <th class="p-2 w-16 text-center">Qty</th>
+                                    <th class="p-2 w-16 text-center">Satuan</th>
+                                    <th class="p-2 w-24 text-right">Harga Satuan</th>
+                                    <th class="p-2 w-28 text-right">Jumlah</th>
+                                    <th class="p-2 w-10 text-center"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="spj-items-tbody"></tbody>
+                        </table>
+                    </div>
+                    <div
+                        class="bg-slate-50 px-3 py-2 border-t border-lte-border text-right font-bold text-slate-700 flex justify-between items-center text-xs">
+                        <span>TOTAL TAGIHAN BELANJA:</span>
+                        <span id="spj-modal-total" class="font-mono text-lte-green text-sm">Rp 0</span>
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-200 pt-4">
+                    <h4 class="font-bold text-xs uppercase text-slate-700 mb-3 flex items-center gap-1.5">
+                        <i class="fa-solid fa-calendar-days text-emerald-600"></i> Aliran Tanggal Administrasi SPJ (6
+                        Tahap)
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3 rounded border border-slate-200">
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">1. Tanggal
+                                Pemesanan</label>
+                            <input type="date" id="spj-barang-tgl-pesan" required
+                                class="w-full border border-slate-300 rounded p-1.5 text-xs bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">2. Tanggal BA.
+                                Pemeriksaan</label>
+                            <input type="date" id="spj-barang-tgl-periksa" required
+                                class="w-full border border-slate-300 rounded p-1.5 text-xs bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Jam BA.
+                                Pemeriksaan</label>
+                            <input type="time" id="spj-barang-jam-periksa" required
+                                class="w-full border border-slate-300 rounded p-1.5 text-xs bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">3. Tanggal BA.
+                                Penerimaan</label>
+                            <input type="date" id="spj-barang-tgl-terima" required
+                                class="w-full border border-slate-300 rounded p-1.5 text-xs bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">4. Tanggal
+                                Permohonan Pembayaran</label>
+                            <input type="date" id="spj-barang-tgl-mohon" required
+                                class="w-full border border-slate-300 rounded p-1.5 text-xs bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">5. Tanggal
+                                Laporan</label>
+                            <input type="date" id="spj-barang-tgl-laporan" required
+                                class="w-full border border-slate-300 rounded p-1.5 text-xs bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">6. Tanggal Pencairan
+                                (Kuitansi)</label>
+                            <input type="date" id="spj-barang-tgl-cair" required
+                                class="w-full border border-slate-300 rounded p-1.5 text-xs bg-white">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-4 border-t border-lte-border">
+                    <button type="button" onclick="closeModal('modal-spj-barang')"
+                        class="px-4 py-2 font-bold text-slate-500 hover:bg-slate-100 rounded text-xs">Batal</button>
+                    <button type="submit" id="btn-submit-spj-barang"
+                        class="px-5 py-2 font-bold text-white bg-lte-green hover:bg-green-600 rounded text-xs shadow-sm">Simpan
+                        SPJ Barang</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: SPJ PEKERJA (4 PILLAR SYSTEM: INFORMASI, REGISTRASI, ABSENSI, REKAPITULASI) -->
+    <div id="modal-spj-pekerja"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded shadow-md w-full max-w-6xl overflow-hidden flex flex-col h-[95vh]">
+            <div class="bg-lte-yellow text-slate-900 p-4 flex items-center justify-between shadow-sm">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-person-digging text-lg"></i>
+                    <div>
+                        <h3 class="font-bold text-sm">Modul Swakelola Desa: Penyusunan Daftar Upah Pekerja Lapangan</h3>
+                        <p class="text-[10px] text-slate-700 font-medium">Berdasarkan Alur Absensi Absolut Swakelola
+                            Padat Karya Tunai (PKTD)</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-spj-pekerja')" class="text-slate-900/80 hover:text-slate-900"><i
+                        class="fa-solid fa-times text-lg"></i></button>
+            </div>
+
+            <div class="flex-grow p-6 overflow-y-auto custom-scrollbar space-y-6 bg-slate-50 text-xs">
+                <input type="hidden" id="spj-pekerja-edit-id">
+
+                <!-- PILLAR 1: INFORMASI UMUM PROYEK -->
+                <div class="bg-white rounded p-4 shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex items-center gap-2 text-slate-800 border-b border-slate-100 pb-2">
+                        <span
+                            class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs">1</span>
+                        <h4 class="font-bold text-xs uppercase tracking-wider">Informasi Umum Proyek Fisik Swakelola
+                        </h4>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Nomor Surat SPJ
+                                Upah</label>
+                            <input type="text" id="spj-pekerja-no" required
+                                placeholder="Contoh: 027/001/429.523.01/2026"
+                                class="w-full border border-slate-300 rounded p-2 text-xs font-mono font-bold text-slate-700 bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Pilih Kegiatan
+                                Fisik (Belanja SPJ Pengadaan)</label>
+                            <select id="spj-pekerja-proyek" required onchange="onSpjPekerjaProyekChange()"
+                                class="w-full border border-slate-300 rounded p-2 text-xs font-semibold text-slate-700 bg-white">
+                                <!-- Hanya diisi dari Proyek yang telah memiliki SPJ Pengadaan (Barang ada baru dikerjakan) -->
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Mulai Tanggal
+                                Pengerjaan</label>
+                            <input type="date" id="spj-pekerja-tgl-mulai" onchange="renderAbsensiHeader()" required
+                                class="w-full border border-slate-300 rounded p-2 text-xs bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Tanggal Pembayaran
+                                Upah</label>
+                            <input type="date" id="spj-pekerja-tgl-bayar" required
+                                class="w-full border border-slate-300 rounded p-2 text-xs bg-white">
+                        </div>
+                        <div id="spj-pekerja-budget-warning-container" class="hidden md:col-span-4">
+                            <div id="spj-pekerja-budget-warning"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PILLAR 2: REGISTRASI CALON PEKERJA & DEMOGRAFI -->
+                <div class="bg-white rounded p-4 shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex items-center gap-2 text-slate-800 border-b border-slate-100 pb-2">
+                        <span
+                            class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs">2</span>
+                        <h4 class="font-bold text-xs uppercase tracking-wider">Registrasi Calon Pekerja & Status Sosial
+                            Demografi</h4>
+                    </div>
+
+                    <!-- Form Input Calon Pekerja -->
+                    <div id="worker-form-card"
+                        class="grid grid-cols-1 md:grid-cols-12 gap-3 p-3 bg-slate-50 border border-slate-200 rounded transition-all">
+                        <input type="hidden" id="edit-worker-id" value="">
+                        <div class="md:col-span-4">
+                            <label
+                                class="block text-[9px] font-bold uppercase text-slate-500 mb-1 flex items-center justify-between">
+                                <span>Nama Lengkap Pekerja</span>
+                                <span id="badge-edit-worker-indicator"
+                                    class="hidden text-[8px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold uppercase">Mode
+                                    Edit</span>
+                            </label>
+                            <input type="text" id="add-worker-name" placeholder="Tulis nama lengkap sesuai KTP..."
+                                onkeydown="if(event.key==='Enter'){event.preventDefault();registerWorker();}"
+                                class="w-full border border-slate-300 rounded p-1.5 text-xs bg-white">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-[9px] font-bold uppercase text-slate-500 mb-1">Jenis Kelamin
+                                (Gender)</label>
+                            <select id="add-worker-gender"
+                                class="w-full border border-slate-300 rounded p-1.5 text-xs bg-white">
+                                <option value="Laki-laki">Laki-laki</option>
+                                <option value="Perempuan">Perempuan</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="block text-[9px] font-bold uppercase text-slate-500 mb-1">Peran Jabatan
+                                Lapangan</label>
+                            <div class="flex gap-1">
+                                <select id="add-worker-role" onchange="onRoleChange()"
+                                    class="w-1/2 border border-slate-300 rounded p-1.5 text-xs bg-white">
+                                    <option value="Tukang">Tukang</option>
+                                    <option value="Pekerja">Pekerja</option>
+                                    <option value="Lainnya">Tulis Manual...</option>
+                                </select>
+                                <input type="text" id="add-worker-role-custom" disabled placeholder="Sebutkan..."
+                                    onkeydown="if(event.key==='Enter'){event.preventDefault();registerWorker();}"
+                                    class="w-1/2 border border-slate-300 rounded p-1.5 text-xs bg-slate-100">
+                            </div>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-[9px] font-bold uppercase text-slate-500 mb-1">Klasifikasi
+                                Kerawanan Sosial</label>
+                            <select id="add-worker-vulnerability"
+                                class="w-full border border-slate-300 rounded p-1.5 text-xs bg-white">
+                                <option value="Umum">Umum (Mampu)</option>
+                                <option value="RTM">RTM (Rumah Tangga Miskin)</option>
+                                <option value="Rentan / Difabel">Rentan / Difabel</option>
+                                <option value="Penganggur">Penganggur</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-1 flex items-end gap-1">
+                            <button type="button" id="btn-register-worker" onclick="registerWorker()"
+                                class="w-full py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded flex items-center justify-center gap-1 shadow-sm transition-all text-xs"
+                                title="Tambah Pekerja">
+                                <i class="fa-solid fa-user-plus" id="icon-register-worker"></i> <span
+                                    id="text-register-worker">Tambah</span>
+                            </button>
+                            <button type="button" id="btn-cancel-edit-worker" onclick="cancelEditWorker()"
+                                class="hidden py-2 px-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded flex items-center justify-center shadow-sm transition-all text-xs"
+                                title="Batal Edit">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tabel Registrasi -->
+                    <div class="overflow-x-auto custom-scrollbar border border-slate-200 rounded">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr
+                                    class="bg-slate-100 border-b border-slate-200 text-[9px] font-bold text-slate-500 uppercase tracking-wide">
+                                    <th class="p-2.5 w-12 text-center">No</th>
+                                    <th class="p-2.5">Nama Lengkap Calon Pekerja</th>
+                                    <th class="p-2.5">Jenis Kelamin</th>
+                                    <th class="p-2.5">Status Peran Jabatan</th>
+                                    <th class="p-2.5">Klasifikasi Kerawanan</th>
+                                    <th class="p-2.5 w-20 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="worker-registration-tbody" class="divide-y divide-slate-100">
+                                <tr>
+                                    <td colspan="6" class="p-4 text-center text-slate-400 italic font-medium">Belum ada
+                                        pekerja terdaftar. Silakan tambahkan melalui form di atas.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- PILLAR 3: LEMBAR ABSENSI 1 SIKLUS KERJA (KELIPATAN 7 HARI) -->
+                <div class="bg-white rounded p-4 shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between flex-wrap gap-2 border-b border-slate-100 pb-2">
+                        <div class="flex items-center gap-2 text-slate-800">
+                            <span
+                                class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs">3</span>
+                            <h4 class="font-bold text-xs uppercase tracking-wider">Lembar Kehadiran Fisik per Siklus
+                                Kerja</h4>
+                        </div>
+                        <div class="flex items-center gap-4 bg-slate-100 p-1.5 rounded border border-slate-200">
+                            <div class="flex items-center gap-1.5">
+                                <label class="text-[10px] font-bold uppercase text-slate-500">Masa Siklus Kerja:</label>
+                                <select id="spj-pekerja-siklus" onchange="onSiklusChange()"
+                                    class="border border-slate-300 rounded p-1 text-xs font-bold bg-white text-slate-800">
+                                    <option value="1">1 Siklus (Hari 1 s.d. 7)</option>
+                                    <option value="2">2 Siklus (Hari 1 s.d. 14)</option>
+                                    <option value="3">3 Siklus (Hari 1 s.d. 21)</option>
+                                    <option value="4">4 Siklus (Hari 1 s.d. 28)</option>
+                                </select>
+                            </div>
+                            <div class="h-4 w-px bg-slate-300"></div>
+                            <button type="button" onclick="setAllAttendance(1)"
+                                class="text-[9px] bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2 py-1 rounded transition-all flex items-center gap-1">
+                                <i class="fa-solid fa-square-check"></i> Hadir Semua
+                            </button>
+                            <button type="button" onclick="setAllAttendance(0.5)"
+                                class="text-[9px] bg-amber-500 hover:bg-amber-600 text-white font-bold px-2 py-1 rounded transition-all flex items-center gap-1"
+                                title="Set seluruh kehadiran menjadi setengah hari (0,5 OH)">
+                                <i class="fa-solid fa-circle-half-stroke"></i> ½ Hari Semua
+                            </button>
+                            <button type="button" onclick="setAllAttendance(0)"
+                                class="text-[9px] bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-2 py-1 rounded transition-all flex items-center gap-1">
+                                <i class="fa-solid fa-square-minus"></i> Absen Semua
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between flex-wrap gap-2 text-[10px] text-slate-500 bg-amber-50/50 border border-amber-200/70 rounded px-2.5 py-1.5">
+                        <span><i class="fa-solid fa-circle-info text-amber-600 mr-1"></i>Klik kotak kehadiran untuk mengganti status:</span>
+                        <div class="flex items-center gap-2 font-bold">
+                            <span class="inline-flex items-center gap-1"><span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white font-mono text-[9px]">1</span> Penuh (1 OH)</span>
+                            <span class="text-slate-300">→</span>
+                            <span class="inline-flex items-center gap-1"><span class="px-1.5 py-0.5 rounded bg-amber-500 text-white font-mono text-[9px]">½</span> Setengah Hari (0,5 OH)</span>
+                            <span class="text-slate-300">→</span>
+                            <span class="inline-flex items-center gap-1"><span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-500 font-mono text-[9px]">-</span> Absen (0)</span>
+                        </div>
+                    </div>
+
+                    <!-- Panel Scrollable Absensi -->
+                    <div class="overflow-x-auto custom-scrollbar border border-slate-200 rounded">
+                        <table class="w-full text-left border-collapse table-fixed">
+                            <thead>
+                                <tr id="absensi-header-tr"
+                                    class="bg-slate-100 border-b border-slate-200 text-[9px] font-bold text-slate-500 uppercase tracking-wider">
+                                    <!-- Terbentuk dinamis berdasarkan pilihan siklus -->
+                                </tr>
+                            </thead>
+                            <tbody id="absensi-tbody" class="divide-y divide-slate-100">
+                                <tr>
+                                    <td class="p-4 text-center text-slate-400 italic font-medium" colspan="100">Daftar
+                                        absensi kosong. Mohon daftarkan pekerja pada Pilar Kedua terlebih dahulu.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- PILLAR 4: REKAPITULASI & DAFTAR PEMBAYARAN UPAH -->
+                <div class="bg-white rounded p-4 shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex items-center gap-2 text-slate-800 border-b border-slate-100 pb-2">
+                        <span
+                            class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs">4</span>
+                        <h4 class="font-bold text-xs uppercase tracking-wider">Lembar Rekapitulasi Penggajian &
+                            Pembayaran Bersih</h4>
+                    </div>
+
+                    <div class="overflow-x-auto custom-scrollbar border border-slate-200 rounded">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr
+                                    class="bg-slate-100 border-b border-slate-200 text-[9px] font-bold text-slate-500 uppercase tracking-wider">
+                                    <th class="p-3 w-12 text-center">No</th>
+                                    <th class="p-3">Nama Pekerja</th>
+                                    <th class="p-3">Peran Lapangan</th>
+                                    <th class="p-3 text-center">Gender</th>
+                                    <th class="p-3 text-center w-24 bg-amber-50/50">Kehadiran (Hari)</th>
+                                    <th class="p-3 text-right w-36">Tarif Upah Harian (Rp)</th>
+                                    <th class="p-3 text-right w-36 font-semibold">Total Upah Kotor (Rp)</th>
+                                    <th class="p-3 text-center w-32">Kuitansi / Tanda Terima</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rekapitulasi-tbody" class="divide-y divide-slate-100">
+                                <tr>
+                                    <td colspan="8" class="p-4 text-center text-slate-400 italic font-medium">
+                                        Rekapitulasi kosong. Tambahkan pekerja & isi data absensi.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Summary & Tax Section -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 pt-3 border-t border-slate-200">
+                        <div
+                            class="md:col-span-8 p-3 bg-slate-50 rounded border border-slate-200 flex flex-col justify-center space-y-1 text-slate-500 text-[10px]">
+                            <p class="font-bold text-slate-700 uppercase flex items-center gap-1"><i
+                                    class="fa-solid fa-circle-info text-amber-500"></i> Ketentuan Perpajakan PPh 21
+                                Swakelola Desa:</p>
+                            <p>✓ Berdasarkan regulasi pajak daerah, upah harian padat karya tunai yang dibayarkan di
+                                bawah ambang PTKP harian tidak dikenakan potongan pajak (0%). Gunakan isian persentase
+                                di samping jika ada kebijakan perpajakan khusus yang diterapkan desa Anda.</p>
+                        </div>
+                        <div
+                            class="md:col-span-4 bg-slate-100 p-4 rounded border border-slate-200 space-y-2 text-xs font-semibold text-slate-700">
+                            <div class="flex justify-between items-center">
+                                <span>Total Upah Kotor:</span>
+                                <span id="summary-total-kotor" class="font-mono font-bold">Rp 0</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="flex items-center gap-1">Potongan PPh 21 (%):</span>
+                                <input type="number" id="spj-pekerja-pajak-persen"
+                                    oninput="recalcAllSalaryCalculations()" value="0" min="0" max="100"
+                                    class="w-16 border border-slate-300 rounded p-1 text-right font-mono text-slate-800 bg-white">
+                            </div>
+                            <div class="flex justify-between items-center text-rose-600">
+                                <span>Nilai Pajak Terpotong:</span>
+                                <span id="summary-total-pajak" class="font-mono font-bold">Rp 0</span>
+                            </div>
+                            <div class="h-px bg-slate-300 my-1"></div>
+                            <div class="flex justify-between items-center text-emerald-800 font-extrabold text-sm">
+                                <span>Bersih Diterima (Netto):</span>
+                                <span id="summary-total-bersih" class="font-mono">Rp 0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Bar -->
+                <div class="flex justify-end gap-3 pt-4 border-t border-slate-200">
+                    <button type="button" onclick="closeModal('modal-spj-pekerja')"
+                        class="px-4 py-2 font-bold text-slate-500 hover:bg-slate-100 rounded text-xs">Batal</button>
+                    <button type="button" onclick="saveRichWorkerSpj()"
+                        class="px-5 py-2 font-bold text-slate-900 bg-lte-yellow hover:bg-yellow-500 rounded text-xs shadow-sm flex items-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Simpan & Sahkan Daftar Upah
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: BAST -->
+    <div id="modal-bast"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded shadow-md w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-purple-600 text-white p-4 flex items-center justify-between">
+                <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-file-signature"></i> Form
+                    Berita Acara Serah Terima (BAST)</h3>
+                <button onclick="closeModal('modal-bast')" class="text-white/80 hover:text-white"><i
+                        class="fa-solid fa-times text-lg"></i></button>
+            </div>
+            <form id="form-bast" onsubmit="submitBast(event)"
+                class="p-6 space-y-4 overflow-y-auto custom-scrollbar text-xs">
+                <input type="hidden" id="bast-edit-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2 bg-purple-50/50 p-3 rounded border border-purple-200">
+                        <label class="block text-[10px] font-extrabold text-purple-900 uppercase mb-2">Pilih Lingkup
+                            Pekerjaan BAST</label>
+                        <div class="flex flex-wrap gap-4 text-slate-700 font-semibold">
+                            <label
+                                class="inline-flex items-center gap-1.5 cursor-pointer bg-white px-2.5 py-1.5 rounded border border-purple-200 hover:border-purple-400">
+                                <input type="radio" name="bast-jenis" id="bast-jenis-barang" value="barang" checked
+                                    onchange="onBastJenisChange()" class="text-purple-600 focus:ring-purple-500">
+                                <span>1. Pengadaan Barang Saja</span>
+                            </label>
+                            <label
+                                class="inline-flex items-center gap-1.5 cursor-pointer bg-white px-2.5 py-1.5 rounded border border-purple-200 hover:border-purple-400">
+                                <input type="radio" name="bast-jenis" id="bast-jenis-pekerja" value="pekerja"
+                                    onchange="onBastJenisChange()" class="text-purple-600 focus:ring-purple-500">
+                                <span>2. Pekerja Saja (Upah)</span>
+                            </label>
+                            <label
+                                class="inline-flex items-center gap-1.5 cursor-pointer bg-white px-2.5 py-1.5 rounded border border-purple-200 hover:border-purple-400">
+                                <input type="radio" name="bast-jenis" id="bast-jenis-gabungan" value="gabungan"
+                                    onchange="onBastJenisChange()" class="text-purple-600 focus:ring-purple-500">
+                                <span>3. Gabungan (Barang & Pekerja)</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Pilih Kegiatan
+                            Realisasi Belanja</label>
+                        <select id="bast-kegiatan" required onchange="onBastKegiatanChange()"
+                            class="w-full border border-lte-border rounded p-2 text-xs font-semibold text-slate-700 bg-white">
+                            <!-- Diisi dinamis sesuai jenis BAST terpilih -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Nomor Surat
+                            BAST</label>
+                        <input type="text" id="bast-no" required placeholder="Contoh: 027/001/429.523.01/2026"
+                            class="w-full border border-lte-border rounded p-2 text-xs font-mono font-bold text-slate-700 bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Tanggal Berita
+                            Acara</label>
+                        <input type="date" id="bast-tanggal" required
+                            class="w-full border border-lte-border rounded p-2 text-xs bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Pihak Pertama (PKA
+                            Pelaksana - Auto)</label>
+                        <select id="bast-pihak1" required onchange="autoFillBastPihak1()"
+                            class="w-full border border-lte-border rounded p-2 text-xs bg-white"></select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Jabatan & SK Pihak
+                            Pertama</label>
+                        <input type="text" id="bast-jabatan1" readonly
+                            class="w-full bg-slate-50 border border-lte-border rounded p-2 text-xs text-slate-500 font-medium"
+                            placeholder="Auto dari pelaksana...">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Pihak Kedua (Pejabat
+                            PPK - Kades)</label>
+                        <select id="bast-pihak2" required onchange="autoFillBastPihak2()"
+                            class="w-full border border-lte-border rounded p-2 text-xs bg-white"></select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Jabatan Pihak
+                            Kedua</label>
+                        <input type="text" id="bast-jabatan2" readonly
+                            class="w-full bg-slate-50 border border-lte-border rounded p-2 text-xs text-slate-500 font-medium"
+                            placeholder="Auto dari pejabat...">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Uraian / Penjelasan
+                            Serah Terima Pekerjaan</label>
+                        <textarea id="bast-uraian" required rows="2"
+                            placeholder="Deskripsikan pekerjaan fisik/barang yang diserahterimakan..."
+                            class="w-full border border-lte-border rounded p-2 text-xs bg-white"></textarea>
+                    </div>
+                    <div class="sm:col-span-2 bg-slate-50 p-3 rounded border border-slate-200">
+                        <h5
+                            class="font-bold text-[10px] text-slate-700 uppercase mb-2 flex items-center justify-between">
+                            <span>Daftar Barang Belanja (Realized SPJ)</span>
+                            <span id="bast-items-count"
+                                class="bg-purple-100 text-purple-800 text-[9px] px-2 py-0.5 rounded font-black">0
+                                Item</span>
+                        </h5>
+                        <div class="overflow-x-auto max-h-40 custom-scrollbar border border-slate-200 rounded bg-white">
+                            <table class="w-full text-left text-[11px] border-collapse">
+                                <thead>
+                                    <tr
+                                        class="bg-slate-100 border-b border-slate-200 text-[9px] font-bold uppercase tracking-wider text-slate-600">
+                                        <th class="p-2 text-center" style="width: 40px;">No</th>
+                                        <th class="p-2">Nama Barang</th>
+                                        <th class="p-2 text-center" style="width: 60px;">Volume</th>
+                                        <th class="p-2 text-center" style="width: 60px;">Satuan</th>
+                                        <th class="p-2 text-right" style="width: 100px;">Harga (Rp)</th>
+                                        <th class="p-2 text-right" style="width: 100px;">Jumlah (Rp)</th>
+                                        <th class="p-2">Penyedia</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="bast-items-preview-body"
+                                    class="divide-y divide-slate-100 text-slate-600 bg-white">
+                                    <tr>
+                                        <td colspan="7" class="p-3 text-center text-slate-400 italic">Pilih kegiatan
+                                            terlebih dahulu untuk melihat daftar barang belanja.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-3 pt-4 border-t border-lte-border">
+                    <button type="button" onclick="closeModal('modal-bast')"
+                        class="px-4 py-2 font-bold text-slate-500 hover:bg-slate-100 rounded text-xs">Batal</button>
+                    <button type="submit"
+                        class="px-5 py-2 font-bold text-white bg-purple-600 hover:bg-purple-700 rounded text-xs shadow-sm">Simpan
+                        BAST</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- MODAL: IMPOR DATA KEGIATAN DARI SPREADSHEET EKSTERNAL -->
+    <div id="modal-import-kegiatan"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center z-50 p-3 sm:p-4">
+        <div
+            class="bg-white rounded-xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden border border-slate-200">
+            <div class="bg-emerald-700 text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center text-sm">
+                        <i class="fa-solid fa-database"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-bold text-sm tracking-wide">Import Data Kegiatan dari Siskeudes</h3>
+                        <p id="imp-keg-ss-title" class="text-[11px] text-emerald-100">Sinkronisasi Data APBDes Siskeudes</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('modal-import-kegiatan')"
+                    class="text-white/80 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-5 overflow-y-auto custom-scrollbar space-y-4 text-xs flex-1 bg-slate-50/60">
+                <!-- Baris 0: Pemilih Tahun Anggaran Sumber Siskeudes -->
+                <div
+                    class="bg-white p-3 rounded-lg border border-emerald-200 flex flex-wrap items-center justify-between gap-2.5 shadow-sm">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
+                            <i class="fa-solid fa-calendar-days text-emerald-600"></i> Tahun Sumber Siskeudes:
+                        </span>
+                        <select id="imp-keg-year-select" onchange="loadExternalKegiatanData('', this.value)"
+                            class="border border-emerald-300 rounded-md px-2.5 py-1 text-xs font-bold text-emerald-800 bg-emerald-50/60 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="">Memuat tahun Siskeudes...</option>
+                        </select>
+                        <span id="imp-keg-year-info" class="text-[11px] text-slate-500 font-medium"></span>
+                    </div>
+                    <span id="imp-keg-target-badge"
+                        class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                        Impor ke TA SPJ: -
+                    </span>
+                </div>
+
+                <!-- Baris 1: Spreadsheet ID & Pilih Sheet (Disembunyikan agar tampilan bersih) -->
+                <div
+                    class="hidden bg-white p-3.5 rounded-lg border border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                    <div class="md:col-span-5">
+                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">ID Spreadsheet
+                            Sumber</label>
+                        <input type="text" id="imp-keg-ss-id" value="1lQtwes4ScNIZWlX8E2Z4YDogfauo6twWzXulJfx8YAU"
+                            class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs font-mono bg-slate-50">
+                    </div>
+                    <div class="md:col-span-4">
+                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Pilih Sheet /
+                            Tab</label>
+                        <select id="imp-keg-sheet-select" onchange="loadExternalKegiatanData(this.value)"
+                            class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs font-semibold bg-white">
+                            <option value="">Memuat daftar sheet...</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-3 flex gap-2">
+                        <button type="button" onclick="loadExternalKegiatanData()"
+                            class="w-full px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded text-xs flex items-center justify-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-rotate"></i> Muat Data
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Baris 2: Pemetaan Kolom Otomatis -->
+                <div id="imp-keg-mapping-box"
+                    class="hidden bg-white p-3.5 rounded-lg border border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between flex-wrap gap-2 border-b border-slate-100 pb-2">
+                        <span class="text-[11px] font-extrabold text-slate-700 uppercase">
+                            <i class="fa-solid fa-table-columns text-emerald-600 mr-1"></i> Pemetaan Kolom Spreadsheet
+                            (Deteksi Otomatis)
+                        </span>
+                        <span id="imp-keg-row-info" class="text-[10px] font-semibold text-slate-500"></span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Kolom Nama Kegiatan
+                                *</label>
+                            <select id="imp-map-nama" onchange="renderImportKegiatanPreview()"
+                                class="w-full border border-slate-300 rounded p-1.5 text-[11px] bg-white"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Kolom Pagu
+                                (Rp)</label>
+                            <select id="imp-map-pagu" onchange="renderImportKegiatanPreview()"
+                                class="w-full border border-slate-300 rounded p-1.5 text-[11px] bg-white"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Kolom Sumber
+                                Dana</label>
+                            <select id="imp-map-sumber" onchange="renderImportKegiatanPreview()"
+                                class="w-full border border-slate-300 rounded p-1.5 text-[11px] bg-white"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Kolom Pelaksana
+                                (PKA)</label>
+                            <select id="imp-map-pelaksana" onchange="renderImportKegiatanPreview()"
+                                class="w-full border border-slate-300 rounded p-1.5 text-[11px] bg-white"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Kolom Tahun</label>
+                            <select id="imp-map-tahun" onchange="renderImportKegiatanPreview()"
+                                class="w-full border border-slate-300 rounded p-1.5 text-[11px] bg-white"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Kolom Kode
+                                (Opsional)</label>
+                            <select id="imp-map-kode" onchange="renderImportKegiatanPreview()"
+                                class="w-full border border-slate-300 rounded p-1.5 text-[11px] bg-white"></select>
+                        </div>
+                    </div>
+
+                    <!-- Nilai Default jika kolom tidak ada di spreadsheet -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-100">
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Default Sumber Dana
+                                (jika kosong)</label>
+                            <select id="imp-default-sumber" onchange="renderImportKegiatanPreview()"
+                                class="w-full border border-slate-300 rounded p-1.5 text-[11px] bg-slate-50">
+                                <option value="DDS (Dana Desa)">DDS (Dana Desa)</option>
+                                <option value="ADD (Alokasi Dana Desa)">ADD (Alokasi Dana Desa)</option>
+                                <option value="PAD (Pendapatan Asli Desa)">PAD (Pendapatan Asli Desa)</option>
+                                <option value="PBH (Bagi Hasil Pajak & Retribusi)">PBH (Bagi Hasil Pajak & Retribusi)
+                                </option>
+                                <option value="BKK (Bantuan Keuangan Khusus)">BKK (Bantuan Keuangan Khusus)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Default Pelaksana /
+                                PKA (jika kosong)</label>
+                            <select id="imp-default-pelaksana" onchange="renderImportKegiatanPreview()"
+                                class="w-full border border-slate-300 rounded p-1.5 text-[11px] bg-slate-50"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Default Tahun
+                                Anggaran</label>
+                            <input type="number" id="imp-default-tahun" value="2026"
+                                onchange="renderImportKegiatanPreview()"
+                                class="w-full border border-slate-300 rounded p-1.5 text-[11px] font-mono bg-slate-50">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Baris 3: Pencarian & Tabel Pratinjau -->
+                <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
+                    <div
+                        class="px-3.5 py-2.5 bg-slate-100/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <label
+                                class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
+                                <input type="checkbox" id="imp-keg-check-all"
+                                    onchange="toggleSelectAllImportKegiatan(this.checked)"
+                                    class="rounded border-slate-300 text-emerald-600">
+                                Pilih Semua Baru
+                            </label>
+                            <span id="imp-keg-selected-badge"
+                                class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">0
+                                dipilih</span>
+                        </div>
+                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                            <div class="relative flex-1 sm:w-64">
+                                <i
+                                    class="fa-solid fa-magnifying-glass text-slate-400 text-[10px] absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="imp-keg-search" oninput="renderImportKegiatanPreview()"
+                                    placeholder="Cari nama kegiatan..."
+                                    class="w-full pl-7 pr-2.5 py-1 text-xs border border-slate-300 rounded bg-white">
+                            </div>
+                            <button type="button" onclick="loadExternalKegiatanData('', document.getElementById('imp-keg-year-select')?.value || String(currentActiveYear))" title="Muat Ulang Data Siskeudes"
+                                class="px-2.5 py-1 bg-white hover:bg-slate-50 text-emerald-700 border border-emerald-200 rounded text-xs font-bold flex items-center gap-1 shrink-0">
+                                <i class="fa-solid fa-rotate"></i> Muat Ulang
+                            </button>
+                        </div>
+                    </div>
+                    <div class="max-h-[58vh] overflow-y-auto custom-scrollbar">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead class="sticky top-0 z-10">
+                                <tr
+                                    class="bg-slate-100 border-b border-slate-200 text-[10px] text-slate-600 uppercase font-bold">
+                                    <th class="p-2 w-10 text-center">Pilih</th>
+                                    <th class="p-2 w-24">Kode</th>
+                                    <th class="p-2">Nama Kegiatan</th>
+                                    <th class="p-2 text-right">Pagu Anggaran</th>
+                                    <th class="p-2">Sumber Dana</th>
+                                    <th class="p-2">Pelaksana</th>
+                                    <th class="p-2 text-center">Tahun</th>
+                                    <th class="p-2 text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="imp-keg-preview-body" class="divide-y divide-slate-100">
+                                <tr>
+                                    <td colspan="8" class="p-6 text-center text-slate-400 italic">Klik "Muat Data" untuk
+                                        mengambil daftar kegiatan dari Spreadsheet.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-5 py-3.5 bg-white border-t border-slate-200 flex items-center justify-between gap-3">
+                <span class="text-[11px] text-slate-500">Data yang sudah ada (nama &amp; tahun sama) ditandai otomatis
+                    agar tidak duplikat.</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeModal('modal-import-kegiatan')"
+                        class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-lg">Batal</button>
+                    <button type="button" id="btn-submit-import-kegiatan" onclick="submitImportKegiatan()"
+                        class="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-cloud-arrow-down"></i> Tambahkan Kegiatan Terpilih
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>

@@ -1,0 +1,77 @@
+                <!-- ==================== TAB 3: SPJ PEKERJA ==================== -->
+                <section id="tab-spj-pekerja" class="tab-content hidden space-y-4">
+                    <div class="bg-white rounded shadow-sm border border-lte-border border-t-4 border-lte-yellow">
+                        <div
+                            class="px-4 py-3 border-b border-lte-border flex items-center justify-between flex-wrap gap-2 bg-white">
+                            <div>
+                                <h3 class="font-extrabold text-slate-800 text-xs uppercase tracking-wider">Modul Daftar
+                                    Upah & SPJ Pekerja Lapangan (Swakelola Desa)</h3>
+                                <p class="text-[10px] text-slate-400 mt-0.5">Pencatatan kehadiran, demografi kerawanan
+                                    sosial, dan tanda tangan daftar terima upah</p>
+                            </div>
+                            <button id="btn-tambah-spj-pekerja" onclick="openSpjPekerjaModal()"
+                                class="bg-slate-900 hover:bg-slate-800 text-lte-yellow border border-lte-yellow text-[11px] font-bold px-3.5 py-1.5 rounded flex items-center gap-1 transition-all shadow-sm">
+                                <i class="fa-solid fa-plus-circle"></i> Buat Daftar Upah Kerja
+                            </button>
+                        </div>
+                        <!-- Filter & Pencarian SPJ Pekerja -->
+                        <div
+                            class="px-4 py-2.5 bg-slate-50/80 border-b border-lte-border flex items-center justify-between flex-wrap gap-3">
+                            <div class="flex items-center gap-2 flex-wrap flex-1 min-w-[280px]">
+                                <div class="relative min-w-[200px] max-w-xs flex-1">
+                                    <div
+                                        class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-slate-400">
+                                        <i class="fa-solid fa-filter text-[11px] text-yellow-600"></i>
+                                    </div>
+                                    <select id="filter-spj-pekerja-kegiatan" onchange="renderSpjPekerja()"
+                                        class="w-full pl-7 pr-3 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-yellow-500 focus:border-yellow-500 text-slate-700 font-medium">
+                                        <option value="">-- Semua Kegiatan --</option>
+                                    </select>
+                                </div>
+                                <div class="relative min-w-[200px] max-w-sm flex-1">
+                                    <div
+                                        class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-slate-400">
+                                        <i class="fa-solid fa-magnifying-glass text-[11px]"></i>
+                                    </div>
+                                    <input type="text" id="search-spj-pekerja" oninput="renderSpjPekerja()"
+                                        placeholder="Cari No. SPJ, proyek, pelaksana/PKA, pekerja..."
+                                        class="w-full pl-7 pr-7 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-yellow-500 focus:border-yellow-500 text-slate-700 placeholder-slate-400">
+                                    <button type="button" onclick="clearFilterSpjPekerja()" id="btn-clear-spj-pekerja"
+                                        class="hidden absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-rose-500"
+                                        title="Bersihkan Pencarian">
+                                        <i class="fa-solid fa-xmark text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="badge-count-spj-pekerja"
+                                    class="bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded text-[10px] font-bold">
+                                    0 data
+                                </span>
+                                <button type="button" onclick="clearFilterSpjPekerja()"
+                                    class="text-[11px] text-slate-500 hover:text-slate-800 font-semibold flex items-center gap-1 hover:underline">
+                                    <i class="fa-solid fa-rotate-left text-[10px]"></i> Reset
+                                </button>
+                            </div>
+                        </div>
+                        <div class="p-0 overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr
+                                        class="bg-slate-50 border-b border-lte-border text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                                        <th class="p-3">No. SPJ Upah</th>
+                                        <th class="p-3">Pekerjaan Lapangan / Proyek</th>
+                                        <th class="p-3">Masa Kerja & Siklus</th>
+                                        <th class="p-3">Total Hari Kerja</th>
+                                        <th class="p-3 text-right">Kotor (Rp)</th>
+                                        <th class="p-3 text-right">Pajak PPh 21</th>
+                                        <th class="p-3 text-right font-bold">Netto Diterima (Rp)</th>
+                                        <th class="p-3 text-center">Tindakan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-spj-pekerja-body"
+                                    class="divide-y divide-lte-border text-xs text-slate-600 bg-white"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>

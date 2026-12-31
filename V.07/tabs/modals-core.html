@@ -1,0 +1,215 @@
+    <!-- Custom Logout Confirmation Modal -->
+    <div id="modal-logout"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center z-[100] p-4">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-sm overflow-hidden p-5 space-y-4">
+            <div class="flex items-center gap-3 text-rose-600">
+                <i class="fa-solid fa-right-from-bracket text-2xl"></i>
+                <h4 class="font-bold text-slate-800 text-sm">Konfirmasi Keluar</h4>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">Apakah Anda yakin ingin keluar dari aplikasi SIPAB Desa?
+                Anda perlu memasukkan kata sandi kembali untuk mengakses sistem.</p>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button onclick="closeModal('modal-logout')"
+                    class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-xs font-semibold">Batal</button>
+                <button onclick="proceedLogout()"
+                    class="px-4 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded text-xs font-bold shadow-sm">Ya,
+                    Keluar</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Custom Reset 2FA Confirmation Modal -->
+    <div id="modal-reset-2fa"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center z-[100] p-4">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-sm overflow-hidden p-5 space-y-4">
+            <div class="flex items-center gap-3 text-amber-600">
+                <i class="fa-solid fa-shield-halved text-2xl"></i>
+                <h4 class="font-bold text-slate-800 text-sm">Reset Google Authenticator (2FA)</h4>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                Apakah Anda yakin ingin mereset Google Authenticator untuk akun <strong id="reset-2fa-username"
+                    class="text-slate-900 font-mono"></strong>? Pengguna akan diminta memindai QR Code baru pada login
+                berikutnya.
+            </p>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button onclick="closeModal('modal-reset-2fa')"
+                    class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-xs font-semibold">Batal</button>
+                <button onclick="proceedReset2FA()"
+                    class="px-4 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded text-xs font-bold shadow-sm">Ya,
+                    Reset 2FA</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Delete Confirmation Modal -->
+    <div id="modal-confirm"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center z-[100] p-4">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-sm overflow-hidden p-5 space-y-4">
+            <div class="flex items-center gap-3 text-amber-600">
+                <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+                <h4 class="font-bold text-slate-800 text-sm">Konfirmasi Penghapusan</h4>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">Apakah Anda yakin ingin menghapus data operasional ini
+                secara permanen dari Google Sheets Database?</p>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button id="btn-confirm-cancel"
+                    class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-xs font-semibold">Batal</button>
+                <button id="btn-confirm-proceed"
+                    class="px-4 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded text-xs font-bold shadow-sm">Hapus
+                    Data</button>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="modal-master-form" onclick="if (event.target === this) closeMasterFormModal()"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center z-[90] p-3 sm:p-4 font-sans">
+        <div id="mf-card" class="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div id="mf-header"
+                style="background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);"
+                class="text-white px-5 py-4 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-sm shrink-0">
+                        <i id="mf-icon" class="fa-solid fa-database"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <h3 id="mf-title" class="font-bold text-sm tracking-wide leading-tight text-white">Tambah Master Data</h3>
+                        <p id="mf-subtitle" class="text-[11px] text-blue-100/90 mt-0.5 truncate">Lengkapi formulir isian di bawah ini lalu klik Simpan</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeMasterFormModal()"
+                    class="text-white/80 hover:text-white w-8 h-8 rounded-lg hover:bg-white/15 flex items-center justify-center transition-colors shrink-0" title="Tutup">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+            <div id="mf-body" class="p-5 sm:p-6 overflow-y-auto custom-scrollbar text-xs flex-1"></div>
+        </div>
+    </div>
+
+    <!-- Custom PDF-Protected Action Confirmation Modal (Buat Ulang / Edit / Hapus) -->
+    <div id="modal-confirm-regen-pdf"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center z-[100] p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
+            <div class="p-5 space-y-3.5">
+                <div class="flex items-center gap-3">
+                    <div id="regen-pdf-icon-wrap" class="w-10 h-10 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0">
+                        <i id="regen-pdf-icon" class="fa-solid fa-file-pdf text-lg text-amber-600"></i>
+                    </div>
+                    <div>
+                        <h4 id="regen-pdf-title" class="font-bold text-slate-800 text-sm">File PDF Sudah Tersedia</h4>
+                        <p id="regen-pdf-doc-label" class="text-[11px] font-semibold text-slate-500 mt-0.5"></p>
+                    </div>
+                </div>
+                <p id="regen-pdf-message" class="text-xs text-slate-600 leading-relaxed">
+                    Apakah Anda yakin akan membuat ulang file PDF ini? File PDF lama di Google Drive akan digantikan dengan versi baru sesuai data terbaru.
+                </p>
+                <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" id="btn-regen-pdf-cancel"
+                        class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition-colors">
+                        Batal
+                    </button>
+                    <button type="button" id="btn-regen-pdf-open"
+                        class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-sm inline-flex items-center gap-1.5 transition-colors">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> <span id="btn-regen-pdf-open-label">Buka PDF Lama</span>
+                    </button>
+                    <button type="button" id="btn-regen-pdf-proceed"
+                        class="px-4 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold shadow-sm inline-flex items-center gap-1.5 transition-colors">
+                        <i id="btn-regen-pdf-proceed-icon" class="fa-solid fa-rotate text-[10px]"></i> <span id="btn-regen-pdf-proceed-label">Ya, Buat Ulang</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PDF VIEWER -->
+    <div id="modal-pdf-viewer"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded shadow-md w-full max-w-4xl overflow-hidden flex flex-col h-[90vh]">
+            <div class="bg-slate-800 text-white p-4 flex items-center justify-between shadow-sm">
+                <h3 class="font-bold text-xs uppercase tracking-wider flex items-center gap-2">
+                    <i class="fa-solid fa-file-pdf text-rose-500 animate-pulse text-sm"></i>
+                    Penampil & Pratinjau Dokumen PDF Resmi
+                </h3>
+                <button onclick="closePdfViewer()" class="text-white/80 hover:text-white transition-colors">
+                    <i class="fa-solid fa-times text-lg"></i>
+                </button>
+            </div>
+            <div class="flex-grow flex flex-col bg-slate-100 overflow-hidden relative" id="pdf-viewer-content"></div>
+            <div
+                class="bg-slate-50 px-4 py-3 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-3">
+                <span class="text-[10px] text-slate-500 italic flex items-center gap-1">
+                    <i class="fa-solid fa-shield-halved text-emerald-600"></i> Dokumen disimpan aman di folder Google
+                    Drive Pemdes
+                </span>
+                <div class="flex gap-2 w-full sm:w-auto justify-end">
+                    <a id="pdf-download-btn" href="#" target="_blank"
+                        class="hidden px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded text-xs font-bold shadow-sm items-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-file-pdf"></i> Unduh PDF
+                    </a>
+                    <a id="pdf-drive-btn" href="#" target="_blank"
+                        class="hidden px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-bold shadow-sm items-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka di Drive
+                    </a>
+                    <button onclick="closePdfViewer()"
+                        class="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded text-xs font-semibold transition-all">
+                        Tutup Panel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL HASIL EKSPOR REKAPITULASI -->
+    <div id="modal-export-rekap-result"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
+        <div
+            class="bg-white rounded-lg shadow-xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div id="export-result-header" class="p-4 text-white flex items-center justify-between bg-emerald-600">
+                <h3 class="font-bold text-xs uppercase tracking-wider flex items-center gap-2">
+                    <i id="export-result-icon" class="fa-solid fa-file-excel text-base"></i>
+                    <span id="export-result-title">Laporan Rekapitulasi Berhasil Dibuat</span>
+                </h3>
+                <button onclick="closeModal('modal-export-rekap-result')"
+                    class="text-white/80 hover:text-white transition-colors">
+                    <i class="fa-solid fa-times text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="flex items-center gap-3.5 bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+                    <div id="export-result-badge-icon"
+                        class="w-12 h-12 rounded-full flex items-center justify-center bg-emerald-100 text-emerald-600 text-xl font-bold flex-shrink-0">
+                        <i class="fa-solid fa-file-excel"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 id="export-result-filename" class="font-bold text-xs text-slate-800 truncate">Rekap_SPJ.xlsx
+                        </h4>
+                        <p id="export-result-meta" class="text-[11px] text-slate-500 mt-0.5">Tersimpan aman di Google
+                            Drive Pemdes</p>
+                    </div>
+                </div>
+
+                <p class="text-xs text-slate-600 leading-relaxed" id="export-result-desc">
+                    Berkas laporan Anda telah berhasil dibuat. Silakan klik tombol di bawah untuk mengunduh berkas atau
+                    membukanya langsung di Google Drive / Spreadsheet.
+                </p>
+
+                <div class="space-y-2 pt-1">
+                    <a id="export-result-download-btn" href="#" target="_blank"
+                        class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded font-bold text-xs shadow flex items-center justify-center gap-2 transition-all">
+                        <i class="fa-solid fa-download"></i> Unduh Berkas Sekarang
+                    </a>
+                    <a id="export-result-view-btn" href="#" target="_blank"
+                        class="w-full py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded font-semibold text-xs border border-slate-300 flex items-center justify-center gap-2 transition-all">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka di Google Drive / Sheets
+                    </a>
+                </div>
+            </div>
+            <div class="bg-slate-50 px-4 py-3 border-t border-slate-200 flex justify-end">
+                <button onclick="closeModal('modal-export-rekap-result')"
+                    class="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded text-xs font-semibold transition-all">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>

@@ -1,0 +1,348 @@
+                <!-- ==================== TAB: EKSPOR LAPORAN REKAPITULASI ==================== -->
+                <section id="tab-rekap" class="tab-content hidden space-y-6">
+                    <div class="bg-white rounded shadow-sm border border-lte-border border-t-4 border-emerald-500">
+                        <div
+                            class="no-print px-4 py-3 border-b border-lte-border flex flex-col md:flex-row md:items-center md:justify-between gap-2 bg-slate-50">
+                            <div>
+                                <h3 class="font-extrabold text-slate-800 text-xs uppercase tracking-wider"><i
+                                        class="fa-solid fa-file-excel mr-1 text-emerald-600"></i> Ekspor Laporan
+                                    Rekapitulasi</h3>
+                                <p class="text-[10px] text-slate-400 mt-0.5">Saring dan ekspor laporan rekap SPJ Barang
+                                    dan Pekerja menjadi file Excel atau format cetak PDF</p>
+                            </div>
+                        </div>
+
+                        <div class="p-6 space-y-6">
+                            <!-- Filter Card Form -->
+                            <div id="rekap-filter-card"
+                                class="p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-3">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">
+                                            <i class="fa-solid fa-calendar-days text-indigo-600 mr-1"></i>Tahun Anggaran
+                                        </label>
+                                        <select id="rekap-tahun" onchange="onRekapTahunChange()"
+                                            class="w-full border border-slate-300 rounded p-2 text-xs bg-slate-100 font-bold text-slate-800 cursor-default">
+                                            <option value="2026">Tahun Anggaran 2026</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">
+                                            <i class="fa-solid fa-list-check text-emerald-600 mr-1"></i>Jenis Laporan
+                                        </label>
+                                        <select id="rekap-type" onchange="handleRekapTypeChange()"
+                                            class="w-full border border-slate-300 rounded p-2 text-xs bg-white font-bold text-slate-700">
+                                            <option value="kegiatan" selected>Laporan Realisasi Per-Kegiatan (Lengkap)
+                                            </option>
+                                            <option value="fisik">Laporan Kegiatan Fisik &amp; PKT</option>
+                                            <option value="barang">Rekap SPJ Pengadaan Barang/Material</option>
+                                            <option value="pekerja">Rekap SPJ Upah Pekerja</option>
+                                        </select>
+                                    </div>
+                                    <div id="col-filter-kegiatan">
+                                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">
+                                            <i class="fa-solid fa-bullseye text-blue-600 mr-1"></i>Pilih Kegiatan
+                                        </label>
+                                        <select id="rekap-kegiatan" onchange="previewRekap()"
+                                            class="w-full border border-slate-300 rounded p-2 text-xs bg-white font-semibold text-slate-700">
+                                            <option value="">-- Semua Kegiatan --</option>
+                                        </select>
+                                    </div>
+                                    <div id="col-start-date">
+                                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">
+                                            <i class="fa-regular fa-calendar mr-1 text-slate-500"></i>Mulai Tanggal
+                                        </label>
+                                        <input type="date" id="rekap-start-date" required onchange="onRekapDateChange()"
+                                            class="w-full border border-slate-300 rounded p-2 text-xs bg-white">
+                                    </div>
+                                    <div id="col-end-date">
+                                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">
+                                            <i class="fa-regular fa-calendar-check mr-1 text-slate-500"></i>Sampai
+                                            Tanggal
+                                        </label>
+                                        <input type="date" id="rekap-end-date" required onchange="onRekapDateChange()"
+                                            class="w-full border border-slate-300 rounded p-2 text-xs bg-white">
+                                    </div>
+                                </div>
+
+                                <div
+                                    class="flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-slate-200/60">
+                                    <div class="flex items-center flex-wrap gap-4">
+                                        <label
+                                            class="flex items-center gap-1.5 cursor-pointer text-xs text-slate-600 select-none">
+                                            <input type="checkbox" id="rekap-all-time" checked onchange="previewRekap()"
+                                                class="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500">
+                                            <span class="font-medium text-[11px]">Sertakan seluruh riwayat kegiatan (abaikan
+                                                batasan tanggal)</span>
+                                        </label>
+                                        <label id="wrap-fisik-show-nonfisik"
+                                            class="hidden flex items-center gap-1.5 cursor-pointer text-xs text-slate-600 select-none">
+                                            <input type="checkbox" id="rekap-fisik-show-nonfisik" onchange="previewRekap()"
+                                                class="w-4 h-4 text-amber-600 rounded border-slate-300 focus:ring-amber-500">
+                                            <span class="font-medium text-[11px]">Tampilkan juga kegiatan Non-Fisik</span>
+                                        </label>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <button type="button" onclick="previewRekap()"
+                                            class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded flex items-center justify-center gap-1.5 shadow-sm text-xs transition-colors">
+                                            <i class="fa-solid fa-magnifying-glass"></i> Tampilkan Laporan
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div id="rekap-action-buttons" class="flex items-center gap-2 justify-end flex-wrap">
+                                <button type="button" onclick="printLaporanPreview()"
+                                    class="px-4 py-2 bg-slate-700 hover:bg-slate-800 text-white font-bold rounded flex items-center gap-1.5 shadow text-xs transition-all">
+                                    <i class="fa-solid fa-print"></i> Cetak / Print Lembar Laporan
+                                </button>
+                                <button type="button" onclick="exportRekap('excel')"
+                                    class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded flex items-center gap-1.5 shadow text-xs transition-all">
+                                    <i class="fa-solid fa-file-excel"></i> Ekspor ke Excel (.xlsx)
+                                </button>
+                                <button type="button" id="btn-export-rekap-pdf" onclick="exportRekap('pdf')"
+                                    class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded flex items-center gap-1.5 shadow text-xs transition-all">
+                                    <i class="fa-solid fa-file-pdf"></i> Ekspor ke PDF (.pdf)
+                                </button>
+                            </div>
+
+                            <!-- Preview Section -->
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between flex-wrap gap-2">
+                                    <h4
+                                        class="font-extrabold text-[11px] text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                                        <i class="fa-solid fa-chart-pie text-emerald-600"></i> Hasil Laporan Realisasi
+                                    </h4>
+                                    <span id="rekap-preview-badge"
+                                        class="text-[11px] font-semibold text-slate-500"></span>
+                                </div>
+
+                                <!-- Panel Edit Cepat Data Fisik & RAB (Muncul langsung di halaman Laporan Kegiatan Fisik) -->
+                                <div id="panel-edit-cepat-fisik"
+                                    class="hidden no-print bg-white border-2 border-teal-500 rounded-lg shadow-md overflow-hidden">
+                                    <div class="bg-gradient-to-r from-slate-800 to-teal-800 text-white px-4 py-2.5 flex items-center justify-between flex-wrap gap-2">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <span class="w-7 h-7 rounded bg-white/15 flex items-center justify-center text-teal-200 flex-shrink-0">
+                                                <i class="fa-solid fa-sliders"></i>
+                                            </span>
+                                            <div class="min-w-0">
+                                                <h5 class="text-xs font-extrabold uppercase tracking-wide flex items-center gap-2">
+                                                    <span>Panel Edit Cepat Data Fisik &amp; RAB</span>
+                                                    <span id="qf-kode-badge" class="px-1.5 py-0.5 rounded bg-teal-500/30 border border-teal-300/40 font-mono text-[10px]"></span>
+                                                </h5>
+                                                <p id="qf-nama-display" class="text-[11px] text-teal-100 truncate font-medium"></p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-3">
+                                            <div class="text-right">
+                                                <span class="block text-[9px] uppercase text-teal-200 font-bold">Pagu Anggaran</span>
+                                                <span id="qf-pagu-display" class="font-mono text-xs font-black text-white">Rp 0</span>
+                                            </div>
+                                            <button type="button" onclick="closeQuickFisikPanel()"
+                                                class="w-7 h-7 rounded bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
+                                                title="Tutup Panel Edit Cepat">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <input type="hidden" id="qf-keg-id">
+                                    <input type="hidden" id="qf-pagu-val">
+                                    <datalist id="qf-lokasi-list">
+                                        <option value="Krajan 1"></option>
+                                        <option value="Krajan 2"></option>
+                                        <option value="Mojoroto"></option>
+                                    </datalist>
+
+                                    <div class="p-4 space-y-4 bg-slate-50/70">
+                                        <!-- Baris 1: Status & Lokasi + Rencana RAB -->
+                                        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                                            <div class="md:col-span-3">
+                                                <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                                                    <i class="fa-solid fa-tag text-teal-600 mr-1"></i>Status Kegiatan
+                                                </label>
+                                                <select id="qf-is-fisik"
+                                                    class="w-full border border-slate-300 rounded p-2 text-xs font-bold bg-white text-slate-800">
+                                                    <option value="Ya">Kegiatan Fisik (Tampil)</option>
+                                                    <option value="Tidak">Non-Fisik (Sembunyikan)</option>
+                                                </select>
+                                            </div>
+                                            <div class="md:col-span-3">
+                                                <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                                                    <i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>Lokasi / Dusun
+                                                </label>
+                                                <input type="text" id="qf-lokasi" list="qf-lokasi-list"
+                                                    placeholder="Contoh: Krajan 1 / Mojoroto"
+                                                    class="w-full border border-slate-300 rounded p-2 text-xs font-semibold bg-white text-slate-800">
+                                            </div>
+                                            <div class="md:col-span-3">
+                                                <label class="block text-[10px] font-bold uppercase text-blue-700 mb-1">
+                                                    Rencana Anggaran Material (Rp)
+                                                </label>
+                                                <input type="number" id="qf-pagu-material" min="0" step="100"
+                                                    oninput="onQuickFisikRabChange('material')"
+                                                    placeholder="0"
+                                                    class="w-full border border-blue-300 rounded p-2 text-xs font-mono font-bold bg-white text-slate-800 text-right">
+                                            </div>
+                                            <div class="md:col-span-3">
+                                                <div class="flex items-center justify-between mb-1">
+                                                    <label class="block text-[10px] font-bold uppercase text-blue-700">
+                                                        Rencana Anggaran HOK (Rp)
+                                                    </label>
+                                                    <button type="button" onclick="calcQuickFisikAutoHok()"
+                                                        class="text-[9px] font-bold text-blue-600 hover:text-blue-800 underline cursor-pointer"
+                                                        title="Isi HOK otomatis = Pagu - Material">
+                                                        Sisa → HOK
+                                                    </button>
+                                                </div>
+                                                <input type="number" id="qf-pagu-hok" min="0" step="100"
+                                                    oninput="onQuickFisikRabChange('hok')"
+                                                    placeholder="0"
+                                                    class="w-full border border-blue-300 rounded p-2 text-xs font-mono font-bold bg-white text-slate-800 text-right">
+                                            </div>
+                                        </div>
+
+                                        <!-- Indikator Kesesuaian Pagu RAB -->
+                                        <div id="qf-rab-status" class="text-[11px] font-semibold px-3 py-1.5 rounded border flex items-center justify-between flex-wrap gap-2 bg-white border-slate-200 text-slate-600">
+                                            <span>Isi pecahan RAB Material &amp; HOK sesuai DPA/RAB.</span>
+                                            <span id="qf-rab-hok-pct" class="font-mono font-bold"></span>
+                                        </div>
+
+                                        <!-- Baris 2: Volume Rencana vs Realisasi Fisik -->
+                                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                            <!-- Volume Rencana -->
+                                            <div class="bg-blue-50/50 border border-blue-200 rounded-md p-3 space-y-2">
+                                                <div class="flex items-center justify-between">
+                                                    <span class="text-[10px] font-extrabold uppercase text-blue-800 tracking-wide">
+                                                        <i class="fa-solid fa-compass-drafting mr-1"></i>Dimensi / Volume Rencana
+                                                    </span>
+                                                    <span class="text-[9px] text-blue-600 italic">Kosongkan kolom yang tidak dipakai</span>
+                                                </div>
+                                                <div class="grid grid-cols-4 gap-2">
+                                                    <div>
+                                                        <label class="block text-[9px] font-bold text-slate-600 uppercase mb-0.5">Panjang (P)</label>
+                                                        <input type="number" id="qf-rencana-p" step="any" placeholder="-"
+                                                            class="w-full border border-blue-200 rounded p-1.5 text-xs font-mono text-center bg-white">
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-[9px] font-bold text-slate-600 uppercase mb-0.5">Lebar (L)</label>
+                                                        <input type="number" id="qf-rencana-l" step="any" placeholder="-"
+                                                            class="w-full border border-blue-200 rounded p-1.5 text-xs font-mono text-center bg-white">
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-[9px] font-bold text-slate-600 uppercase mb-0.5">Tinggi (T)</label>
+                                                        <input type="number" id="qf-rencana-t" step="any" placeholder="-"
+                                                            class="w-full border border-blue-200 rounded p-1.5 text-xs font-mono text-center bg-white">
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-[9px] font-bold text-slate-600 uppercase mb-0.5">Unit / Satuan</label>
+                                                        <input type="text" id="qf-rencana-unit" list="qf-unit-list" placeholder="M / Unit"
+                                                            class="w-full border border-blue-200 rounded p-1.5 text-xs font-bold text-center bg-white">
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Volume Realisasi -->
+                                            <div class="bg-emerald-50/50 border border-emerald-200 rounded-md p-3 space-y-2">
+                                                <div class="flex items-center justify-between">
+                                                    <span class="text-[10px] font-extrabold uppercase text-emerald-800 tracking-wide">
+                                                        <i class="fa-solid fa-ruler-combined mr-1"></i>Dimensi / Volume Realisasi Lapangan
+                                                    </span>
+                                                    <button type="button" onclick="copyRencanaToRealisasi()"
+                                                        class="text-[10px] font-bold text-emerald-700 hover:text-emerald-900 bg-emerald-100 hover:bg-emerald-200 px-2 py-0.5 rounded transition-colors cursor-pointer">
+                                                        <i class="fa-solid fa-copy mr-1"></i>Salin dari Rencana
+                                                    </button>
+                                                </div>
+                                                <div class="grid grid-cols-4 gap-2">
+                                                    <div>
+                                                        <label class="block text-[9px] font-bold text-slate-600 uppercase mb-0.5">Panjang (P)</label>
+                                                        <input type="number" id="qf-realisasi-p" step="any" placeholder="-"
+                                                            class="w-full border border-emerald-200 rounded p-1.5 text-xs font-mono text-center bg-white">
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-[9px] font-bold text-slate-600 uppercase mb-0.5">Lebar (L)</label>
+                                                        <input type="number" id="qf-realisasi-l" step="any" placeholder="-"
+                                                            class="w-full border border-emerald-200 rounded p-1.5 text-xs font-mono text-center bg-white">
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-[9px] font-bold text-slate-600 uppercase mb-0.5">Tinggi (T)</label>
+                                                        <input type="number" id="qf-realisasi-t" step="any" placeholder="-"
+                                                            class="w-full border border-emerald-200 rounded p-1.5 text-xs font-mono text-center bg-white">
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-[9px] font-bold text-slate-600 uppercase mb-0.5">Unit / Satuan</label>
+                                                        <input type="text" id="qf-realisasi-unit" list="qf-unit-list" placeholder="M / Unit"
+                                                            class="w-full border border-emerald-200 rounded p-1.5 text-xs font-bold text-center bg-white">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <datalist id="qf-unit-list">
+                                            <option value="M"></option>
+                                            <option value="M2"></option>
+                                            <option value="M3"></option>
+                                            <option value="Unit"></option>
+                                            <option value="Paket"></option>
+                                            <option value="Titik"></option>
+                                        </datalist>
+
+                                        <!-- Tombol Aksi Simpan Cepat -->
+                                        <div class="flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-slate-200">
+                                            <span class="text-[10px] text-slate-500">
+                                                <i class="fa-solid fa-wand-magic-sparkles text-teal-600 mr-1"></i>Realisasi Belanja, HOK (Net), &amp; Detail PKT ditarik otomatis dari SPJ Barang &amp; SPJ Upah Pekerja.
+                                            </span>
+                                            <div class="flex items-center gap-2">
+                                                <button type="button" onclick="closeQuickFisikPanel()"
+                                                    class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded text-xs transition-colors">
+                                                    Batal
+                                                </button>
+                                                <button type="button" onclick="saveQuickFisikEdit(false)"
+                                                    class="px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded text-xs shadow-sm flex items-center gap-1.5 transition-colors">
+                                                    <i class="fa-solid fa-floppy-disk"></i> Simpan Data
+                                                </button>
+                                                <button type="button" id="btn-qf-save-next" onclick="saveQuickFisikEdit(true)"
+                                                    class="px-4 py-1.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded text-xs shadow-sm flex items-center gap-1.5 transition-colors">
+                                                    <i class="fa-solid fa-forward-step"></i> Simpan &amp; Lanjut Berikutnya
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Container Laporan Kegiatan Fisik & PKT -->
+                                <div id="rekap-fisik-container" class="hidden space-y-4"></div>
+
+                                <!-- Container Laporan Per-Kegiatan (Cards, Toko Breakdown & Rekapitulasi) -->
+                                <div id="rekap-kegiatan-container" class="space-y-6"></div>
+
+                                <!-- Table Wrapper for Standard Tabular Reports (Barang / Pekerja) -->
+                                <div id="rekap-table-wrapper"
+                                    class="hidden overflow-x-auto custom-scrollbar border border-slate-200 rounded bg-white">
+                                    <div id="rekap-table-banner"
+                                        class="p-3.5 bg-slate-50 border-b border-slate-200 flex flex-col items-center justify-center text-center">
+                                        <h3 id="rekap-table-banner-title"
+                                            class="text-xs sm:text-sm font-extrabold text-slate-800 uppercase tracking-wide">
+                                        </h3>
+                                        <p id="rekap-table-banner-subtitle"
+                                            class="text-[11px] text-slate-500 font-medium mt-0.5"></p>
+                                    </div>
+                                    <table class="w-full text-left border-collapse text-xs font-semibold">
+                                        <thead id="rekap-preview-thead">
+                                            <!-- Dynamic Header based on Type -->
+                                        </thead>
+                                        <tbody id="rekap-preview-tbody"
+                                            class="divide-y divide-slate-100 text-slate-600 bg-white">
+                                            <tr>
+                                                <td colspan="10"
+                                                    class="p-6 text-center text-slate-400 italic bg-slate-50">Silakan
+                                                    klik Tampilkan Laporan untuk melihat data.</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
