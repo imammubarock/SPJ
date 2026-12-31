@@ -119,15 +119,16 @@
             const ext = isPdf ? '.pdf' : '.xlsx';
             const fullFilename = (res.filename || (type === 'fisik' ? 'Laporan_Kegiatan_Fisik_PKT' : (type === 'barang' ? 'Rekap_SPJ_Barang' : 'Rekap_SPJ_Upah_Pekerja'))) + ext;
 
-            // Coba trigger browser download otomatis
-            triggerBrowserDownload(dlUrl, fullFilename);
-
             if (isPdf) {
-                // Langsung buka PDF hasil rekap di tab baru (tanpa pop-up modal)
-                const directTarget = res.pdfUrl || res.previewUrl || dlUrl;
-                openPdfInNewTab(directTarget);
-                showToast('Laporan PDF berhasil dibuat & dibuka di tab baru!', 'success');
+                // Hanya simpan PDF ke folder PDF Google Drive tanpa membuka tab baru
+                const msg = res.replacedExisting
+                    ? `File PDF lama berhasil dihapus & digantikan dengan "${fullFilename}" di folder PDF!`
+                    : `File PDF "${fullFilename}" berhasil disimpan di folder PDF!`;
+                showToast(msg, 'success');
             } else {
+                // Coba trigger browser download otomatis khusus Excel
+                triggerBrowserDownload(dlUrl, fullFilename);
+
                 // Tampilkan Modal Hasil Ekspor Excel
                 const header = document.getElementById('export-result-header');
                 const icon = document.getElementById('export-result-icon');
@@ -157,6 +158,72 @@
 
                 openModal('modal-export-rekap-result');
             }
+        }
+
+        function showRekapPdfExistsConfirm(res, onForceCreate) {
+            const modal = document.getElementById('modal-confirm-regen-pdf');
+            if (!modal) {
+                if (confirm('File PDF laporan ini sudah ada di folder PDF. Tetap buat baru dan timpa file PDF lama?')) {
+                    if (typeof onForceCreate === 'function') onForceCreate();
+                }
+                return;
+            }
+
+            const iconWrap = document.getElementById('regen-pdf-icon-wrap');
+            const iconEl = document.getElementById('regen-pdf-icon');
+            const titleEl = document.getElementById('regen-pdf-title');
+            const docLabelEl = document.getElementById('regen-pdf-doc-label');
+            const msgEl = document.getElementById('regen-pdf-message');
+            const btnCancel = document.getElementById('btn-regen-pdf-cancel');
+            const btnOpen = document.getElementById('btn-regen-pdf-open');
+            const btnOpenLabel = document.getElementById('btn-regen-pdf-open-label');
+            const btnProceed = document.getElementById('btn-regen-pdf-proceed');
+            const btnProceedIcon = document.getElementById('btn-regen-pdf-proceed-icon');
+            const btnProceedLabel = document.getElementById('btn-regen-pdf-proceed-label');
+
+            if (iconWrap) iconWrap.className = 'w-10 h-10 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0';
+            if (iconEl) iconEl.className = 'fa-solid fa-file-pdf text-lg text-amber-600';
+            if (titleEl) titleEl.textContent = 'File PDF Laporan Sudah Ada';
+
+            const fileLabel = res.existingFileName || ((res.filename || 'Laporan_Rekap') + '.pdf');
+            const updatedInfo = res.existingUpdatedAt ? ` • Diperbarui: ${res.existingUpdatedAt}` : '';
+            if (docLabelEl) docLabelEl.textContent = `${fileLabel}${updatedInfo}`;
+
+            if (msgEl) {
+                msgEl.textContent = 'File PDF laporan ini sudah tersedia di folder PDF Google Drive. Anda ingin membuka file PDF yang sudah ada, atau tetap membuat baru? Jika tetap membuat baru, file PDF lama akan dihapus/ditimpa dan digantikan dengan file PDF terbaru.';
+            }
+
+            if (btnOpen) {
+                btnOpen.classList.remove('hidden');
+                btnOpen.onclick = function () {
+                    closeModal('modal-confirm-regen-pdf');
+                    const existingUrl = res.pdfUrl || res.previewUrl || res.downloadUrl;
+                    if (existingUrl) {
+                        openPdfInNewTab(existingUrl);
+                    } else {
+                        showToast('Tautan file PDF lama tidak ditemukan.', 'warning');
+                    }
+                };
+            }
+            if (btnOpenLabel) btnOpenLabel.textContent = 'Buka PDF yang Ada';
+
+            if (btnProceed) {
+                btnProceed.className = 'px-4 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold shadow-sm inline-flex items-center gap-1.5 transition-colors';
+                btnProceed.onclick = function () {
+                    closeModal('modal-confirm-regen-pdf');
+                    if (typeof onForceCreate === 'function') onForceCreate();
+                };
+            }
+            if (btnProceedIcon) btnProceedIcon.className = 'fa-solid fa-rotate text-[10px]';
+            if (btnProceedLabel) btnProceedLabel.textContent = 'Tetap Buat Baru (Timpa)';
+
+            if (btnCancel) {
+                btnCancel.onclick = function () {
+                    closeModal('modal-confirm-regen-pdf');
+                };
+            }
+
+            openModal('modal-confirm-regen-pdf');
         }
 
         function handleRekapTypeChange() {
@@ -1750,7 +1817,7 @@
         }
 
         // Export helper calling GAS generateExcelRekap
-        function exportRekap(format) {
+        function exportRekap(format, forceOverwrite = false) {
             const perms = getCurrentUserPermissions();
             if (format === 'pdf' && currentUser && !perms.canCreatePdf) {
                 showToast(`Peran ${perms.label} hanya memiliki hak melihat (read-only) dan tidak diizinkan membuat laporan PDF.`, 'error');
@@ -1837,14 +1904,22 @@
             }
 
             const typeLabel = type === 'fisik' ? 'Kegiatan Fisik & PKT' : (type === 'kegiatan' ? 'Realisasi Kegiatan' : type === 'barang' ? 'SPJ Barang' : 'SPJ Upah Pekerja');
-            showLoading(true, `Sedang membuat Laporan ${typeLabel} (${format.toUpperCase()})...`);
+            const loadingMsg = (format === 'pdf')
+                ? (forceOverwrite
+                    ? `Menghapus PDF lama & menyimpan Laporan ${typeLabel} (PDF) baru...`
+                    : `Memeriksa & menyimpan Laporan ${typeLabel} ke folder PDF...`)
+                : `Sedang membuat Laporan ${typeLabel} (${format.toUpperCase()})...`;
+            showLoading(true, loadingMsg);
 
             const userRole = currentUser ? (currentUser.role || '') : '';
             google.script.run
                 .withSuccessHandler(function (res) {
                     showLoading(false);
-                    if (res && res.success) {
-                        showToast(`Laporan ${format.toUpperCase()} berhasil dibuat!`, 'success');
+                    if (res && res.success && res.alreadyExists) {
+                        showRekapPdfExistsConfirm(res, function () {
+                            exportRekap('pdf', true);
+                        });
+                    } else if (res && res.success) {
                         handleRekapExportSuccess(res, format, type);
                     } else {
                         showToast('Gagal membuat laporan: ' + (res ? res.message : 'Respon kosong'), 'error');
@@ -1854,7 +1929,7 @@
                     showLoading(false);
                     showToast('Terjadi kesalahan ekspor: ' + err.toString(), 'error');
                 })
-                .generateExcelRekap(start, end, type, format, filterKegiatan, allTime, selectedTahun, userRole);
+                .generateExcelRekap(start, end, type, format, filterKegiatan, allTime, selectedTahun, userRole, !!forceOverwrite);
         }
 
         function renderAll() {
