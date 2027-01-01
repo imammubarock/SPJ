@@ -74,7 +74,8 @@
                 deadlineEl.value = dl.toISOString().substring(0, 10);
             }
             document.getElementById('lelang-no').value = generateNoSppLelang();
-            populateSelectOptions('lelang-tpk', appState.tpk, 'nama', 'nama', '-- Pilih Struktur TPK --');
+            populateSelectOptions('lelang-nama', appState.kegiatan || [], 'nama', 'nama', '-- Pilih Nama Kegiatan --');
+            populateSelectOptions('lelang-tpk', appState.tpk || [], 'nama', 'nama', '-- Pilih Struktur TPK --');
             document.getElementById('lelang-info-pagu').value = '';
 
             const warningContainer = document.getElementById('lelang-budget-warning-container');
