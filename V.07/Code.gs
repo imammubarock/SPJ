@@ -1791,8 +1791,14 @@ function createDraftDoc(type, id, userRole) {
     doc.saveAndClose();
     try { protectSignatureViaDocsApi(draftFile.getId()); } catch (eDocsApi) {}
 
-    // Beri akses edit via tautan agar pengguna bisa langsung merapikan draf di tab browsernya
-    draftFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.EDIT);
+    // Beri akses edit via tautan secara aman (jika dibatasi kebijakan Drive, pemilik file tetap otomatis bisa mengedit)
+    try {
+      draftFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.EDIT);
+    } catch (eShareEdit) {
+      try {
+        draftFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      } catch (eShareView) {}
+    }
 
     return {
       success: true,
