@@ -601,6 +601,11 @@ function importExternalKegiatanBatch(items, userRole) {
 
     if (rowsToAppend.length > 0) {
       const startRow = sheet.getLastRow() + 1;
+      // Paksa kolom 'kode' menjadi Plain Text ('@') sebelum setValues agar kode seperti 02.03.10 tidak otomatis diubah jadi tanggal (2010-03-02) oleh Google Sheets
+      const kodeColIdx = sheetHeaders.indexOf('kode');
+      if (kodeColIdx !== -1) {
+        sheet.getRange(startRow, kodeColIdx + 1, rowsToAppend.length, 1).setNumberFormat('@');
+      }
       sheet.getRange(startRow, 1, rowsToAppend.length, sheetHeaders.length).setValues(rowsToAppend);
     }
 
@@ -910,6 +915,8 @@ function saveItem(sheetName, headers, item, userRole) {
     return val === undefined ? '' : val;
   });
 
+  const kodeColIdx = sheetHeaders.indexOf('kode');
+
   if (matchRowIndex !== -1) {
     const existingRange = sheet.getRange(matchRowIndex, 1, 1, lastCol);
     const existingValues = existingRange.getValues()[0];
@@ -921,10 +928,17 @@ function saveItem(sheetName, headers, item, userRole) {
       return val;
     });
     
+    if (kodeColIdx !== -1) {
+      sheet.getRange(matchRowIndex, kodeColIdx + 1).setNumberFormat('@');
+    }
     existingRange.setValues([updatedRowData]);
     return { success: true, action: 'update' };
   } else {
-    sheet.appendRow(rowData);
+    const newRowIdx = sheet.getLastRow() + 1;
+    if (kodeColIdx !== -1) {
+      sheet.getRange(newRowIdx, kodeColIdx + 1).setNumberFormat('@');
+    }
+    sheet.getRange(newRowIdx, 1, 1, lastCol).setValues([rowData]);
     return { success: true, action: 'create' };
   }
 }
