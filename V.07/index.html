@@ -44,7 +44,7 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="./css/style.css?v=4.0.0">
+    <link rel="stylesheet" href="./css/style.css?v=4.1.0">
 </head>
 
 <body class="bs4-theme bg-lte-bg text-[#212529] font-sans h-screen overflow-hidden flex flex-col">
@@ -298,122 +298,121 @@
         <!-- Floating Mini-Rail Tooltip -->
         <div id="sidebar-mini-tooltip" aria-hidden="true"></div>
 
-        <!-- SIDEBAR CONTAINER -->
+        <!-- SIDEBAR CONTAINER (FLASH ABLE BOOTSTRAP 4: WHITE SIDEBAR + ROYAL BLUE BRAND BAR) -->
         <aside id="sidebar"
-            class="w-64 h-screen transition-all duration-300 ease-in-out z-40 flex flex-col shrink-0 fixed md:sticky top-0 -translate-x-full md:translate-x-0 overflow-hidden"
-            style="color:#bfdbfe;">
-            <!-- Brand Logo Header -->
-            <div class="sidebar-header-row flex items-center justify-between gap-2 px-3.5 h-14 select-none shrink-0"
-                style="background:rgba(0,0,0,0.16);border-bottom:1px solid rgba(255,255,255,0.12);">
+            class="w-64 h-screen transition-all duration-300 ease-in-out z-40 flex flex-col shrink-0 fixed md:sticky top-0 -translate-x-full md:translate-x-0 overflow-hidden">
+            <!-- Brand Logo Header (Solid Royal Blue #2c5bf2) -->
+            <div class="sidebar-header-row flex items-center justify-between gap-2 px-4 h-14 select-none shrink-0"
+                style="background:#2c5bf2;border-bottom:1px solid #244ed6;">
                 <div class="sidebar-brand-wrap flex items-center gap-2.5 min-w-0">
                     <div
-                        style="padding:6px;background:linear-gradient(135deg,#3b82f6,#60a5fa);border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(59,130,246,0.45);flex-shrink:0;">
-                        <i class="fa-solid fa-cloud-arrow-up text-sm text-white animate-pulse"></i>
+                        style="width:30px;height:30px;background:rgba(255,255,255,0.18);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fa-solid fa-bolt text-sm text-white"></i>
                     </div>
                     <div class="sidebar-brand-text truncate">
-                        <span class="font-extrabold text-sm tracking-wider text-white">SIPAB <span
-                                class="font-normal text-xs" style="color:#93c5fd;">Cloud v3.2</span></span>
+                        <span class="font-bold text-[15px] tracking-tight text-white">SIPAB <span
+                                class="font-normal text-xs text-blue-100">Desa</span></span>
                     </div>
                 </div>
                 <button type="button" id="btn-collapse-sidebar" onclick="toggleSidebarCollapse()"
-                    class="hidden md:inline-flex" title="Perkecil / Perlebar Menu (Mini-Rail)">
-                    <i class="fa-solid fa-angles-left text-xs"></i>
+                    class="hidden md:inline-flex" title="Perkecil / Perlebar Menu">
+                    <i class="fa-solid fa-bars text-xs"></i>
                 </button>
             </div>
 
             <!-- User Status / Profil -->
-            <div class="sidebar-profile-row flex items-center gap-3 p-3.5 shrink-0"
-                style="border-bottom:1px solid rgba(255,255,255,0.12);">
+            <div class="sidebar-profile-row flex items-center gap-2.5 px-3.5 py-3 shrink-0"
+                style="background:#f8fafc;border-bottom:1px solid #edf2f7;">
                 <div id="sidebar-user-avatar"
-                    style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#60a5fa);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:0.75rem;box-shadow:0 3px 10px rgba(59,130,246,0.45);flex-shrink:0;">
+                    style="width:36px;height:36px;border-radius:50%;background:#2c5bf2;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:0.75rem;flex-shrink:0;">
                     AD
                 </div>
                 <div class="sidebar-user-info flex-grow min-w-0">
-                    <p id="sidebar-user-name" class="text-xs font-bold text-white truncate">Administrator</p>
-                    <p id="sidebar-user-role" class="text-[10px] truncate" style="color:#93c5fd;">Admin / Kaur Desa</p>
+                    <p id="sidebar-user-name" class="text-xs font-bold text-slate-800 truncate">Administrator</p>
+                    <p id="sidebar-user-role" class="text-[10.5px] text-slate-500 truncate">Admin / Kaur Desa</p>
                     <div class="mt-1 flex items-center gap-1 text-[10px] px-2 py-0.5 rounded font-bold w-fit"
-                        style="background:rgba(255,255,255,0.12);color:#fcd34d;border:1px solid rgba(253,211,77,0.28);">
-                        <i class="fa-solid fa-calendar-check" style="color:#fbbf24;"></i>
+                        style="background:#edf2ff;color:#2c5bf2;border:1px solid #c7d7fe;">
+                        <i class="fa-solid fa-calendar-check" style="color:#2c5bf2;"></i>
                         <span>TA: <strong id="sidebar-active-tahun">2026</strong></span>
                     </div>
                 </div>
                 <button onclick="confirmLogout()" title="Keluar dari Aplikasi"
-                    class="sidebar-logout-btn p-1.5 rounded transition-colors shrink-0" style="color:#93c5fd;"
-                    onmouseover="this.style.color='#fca5a5';this.style.background='rgba(220,38,38,0.15)'"
-                    onmouseout="this.style.color='#93c5fd';this.style.background='transparent'">
+                    class="sidebar-logout-btn p-1.5 rounded transition-colors shrink-0 text-slate-400 hover:text-red-600 hover:bg-red-50">
                     <i class="fa-solid fa-right-from-bracket text-sm"></i>
                 </button>
             </div>
 
             <!-- Navigation Links -->
-            <nav id="sidebar-nav" class="flex-grow py-3 px-2 space-y-1 overflow-y-auto custom-scrollbar">
+            <nav id="sidebar-nav" class="flex-grow py-3 px-2.5 space-y-0.5 overflow-y-auto custom-scrollbar">
                 <div id="sidebar-active-indicator" aria-hidden="true"></div>
-                <p class="nav-section-title text-[10px] font-bold uppercase px-3 mb-2 tracking-wider relative z-10"
-                    style="color:rgba(147,197,253,0.72);">Navigasi Utama</p>
+                <p class="nav-section-title text-[10.5px] font-bold px-3 pt-1 pb-1.5 tracking-wide relative z-10"
+                    style="color:#2c5bf2;">Navigasi</p>
 
                 <button onclick="switchTab('dashboard')" id="btn-dashboard" data-tooltip="Ringkasan Utama"
-                    class="nav-btn nav-active w-full px-3 py-2 text-xs font-semibold flex items-center justify-between">
+                    class="nav-btn nav-active w-full px-3 py-2.5 text-xs font-semibold flex items-center justify-between">
                     <span class="nav-icon-wrap flex items-center gap-2.5 min-w-0">
-                        <i class="fa-solid fa-gauge w-4 text-center shrink-0" style="color:#93c5fd;"></i>
-                        <span class="nav-label truncate">Ringkasan Utama</span>
+                        <i class="fa-solid fa-house w-4 text-center shrink-0"></i>
+                        <span class="nav-label truncate">Dashboard</span>
                     </span>
                     <span class="nav-pill-tag shrink-0"
-                        style="font-size:9px;background:rgba(96,165,250,0.28);color:#bfdbfe;padding:1px 6px;border-radius:99px;font-weight:700;">LIVE</span>
+                        style="font-size:9px;background:#edf2ff;color:#2c5bf2;padding:1px 6px;border-radius:3px;font-weight:700;">LIVE</span>
                 </button>
 
-                <div class="h-px my-2 relative z-10" style="background:rgba(255,255,255,0.14);"></div>
+                <p class="nav-section-title text-[10.5px] font-bold px-3 pt-3 pb-1 tracking-wide relative z-10"
+                    style="color:#2c5bf2;">Modul SPJ &amp; Pengadaan</p>
 
                 <button onclick="switchTab('lelang')" id="btn-lelang" data-tooltip="1. Lelang Barang (TPK)"
                     class="nav-btn w-full px-3 py-2 text-xs font-semibold flex items-center justify-between">
                     <span class="nav-icon-wrap flex items-center gap-2.5 min-w-0">
-                        <i class="fa-solid fa-gavel w-4 text-center shrink-0" style="color:#93c5fd;"></i>
+                        <i class="fa-solid fa-gavel w-4 text-center shrink-0"></i>
                         <span class="nav-label truncate">1. Lelang Barang (TPK)</span>
                     </span>
                     <span id="badge-lelang" class="nav-count-badge shrink-0"
-                        style="font-size:9px;background:rgba(255,255,255,0.16);padding:1px 6px;border-radius:4px;font-weight:700;">0</span>
+                        style="font-size:10px;background:#f1f5f9;color:#475569;padding:1px 7px;border-radius:3px;font-weight:700;">0</span>
                 </button>
 
                 <button onclick="switchTab('spj-barang')" id="btn-spj-barang" data-tooltip="2. SPJ Pengadaan"
                     class="nav-btn w-full px-3 py-2 text-xs font-semibold flex items-center justify-between">
                     <span class="nav-icon-wrap flex items-center gap-2.5 min-w-0">
-                        <i class="fa-solid fa-boxes-packing w-4 text-center shrink-0" style="color:#93c5fd;"></i>
+                        <i class="fa-solid fa-boxes-packing w-4 text-center shrink-0"></i>
                         <span class="nav-label truncate">2. SPJ Pengadaan</span>
                     </span>
                     <span id="badge-procurements" class="nav-count-badge shrink-0"
-                        style="font-size:9px;background:rgba(255,255,255,0.16);padding:1px 6px;border-radius:4px;font-weight:700;">0</span>
+                        style="font-size:10px;background:#f1f5f9;color:#475569;padding:1px 7px;border-radius:3px;font-weight:700;">0</span>
                 </button>
 
                 <button onclick="switchTab('spj-pekerja')" id="btn-spj-pekerja" data-tooltip="3. SPJ Pekerja (Upah)"
                     class="nav-btn w-full px-3 py-2 text-xs font-semibold flex items-center justify-between">
                     <span class="nav-icon-wrap flex items-center gap-2.5 min-w-0">
-                        <i class="fa-solid fa-person-digging w-4 text-center shrink-0" style="color:#93c5fd;"></i>
+                        <i class="fa-solid fa-person-digging w-4 text-center shrink-0"></i>
                         <span class="nav-label truncate">3. SPJ Pekerja (Upah)</span>
                     </span>
                     <span id="badge-workers" class="nav-count-badge shrink-0"
-                        style="font-size:9px;background:rgba(255,255,255,0.16);padding:1px 6px;border-radius:4px;font-weight:700;">0</span>
+                        style="font-size:10px;background:#f1f5f9;color:#475569;padding:1px 7px;border-radius:3px;font-weight:700;">0</span>
                 </button>
 
                 <button onclick="switchTab('bast')" id="btn-bast" data-tooltip="4. BAST Resmi"
                     class="nav-btn w-full px-3 py-2 text-xs font-semibold flex items-center justify-between">
                     <span class="nav-icon-wrap flex items-center gap-2.5 min-w-0">
-                        <i class="fa-solid fa-file-signature w-4 text-center shrink-0" style="color:#93c5fd;"></i>
+                        <i class="fa-solid fa-file-signature w-4 text-center shrink-0"></i>
                         <span class="nav-label truncate">4. BAST Resmi</span>
                     </span>
                     <span id="badge-bast" class="nav-count-badge shrink-0"
-                        style="font-size:9px;background:rgba(255,255,255,0.16);padding:1px 6px;border-radius:4px;font-weight:700;">0</span>
+                        style="font-size:10px;background:#f1f5f9;color:#475569;padding:1px 7px;border-radius:3px;font-weight:700;">0</span>
                 </button>
 
-                <div class="h-px my-2 relative z-10" style="background:rgba(255,255,255,0.14);"></div>
+                <p class="nav-section-title text-[10.5px] font-bold px-3 pt-3 pb-1 tracking-wide relative z-10"
+                    style="color:#2c5bf2;">Pengaturan &amp; Laporan</p>
 
                 <button onclick="handleMasterMenuClick()" id="btn-master" data-tooltip="Master Data Terpadu"
                     class="nav-btn w-full px-3 py-2 text-xs font-semibold flex items-center justify-between">
                     <span class="nav-icon-wrap flex items-center gap-2.5 min-w-0">
-                        <i class="fa-solid fa-database w-4 text-center shrink-0" style="color:#93c5fd;"></i>
+                        <i class="fa-solid fa-database w-4 text-center shrink-0"></i>
                         <span class="nav-label truncate">Master Data Terpadu</span>
                     </span>
                     <span class="flex items-center gap-1.5 shrink-0">
                         <span class="nav-pill-tag"
-                            style="font-size:9px;background:rgba(96,165,250,0.28);color:#bfdbfe;padding:1px 6px;border-radius:99px;font-weight:700;">SETUP</span>
+                            style="font-size:9px;background:#edf2ff;color:#2c5bf2;padding:1px 6px;border-radius:3px;font-weight:700;">SETUP</span>
                         <i id="master-accordion-chevron" class="fa-solid fa-chevron-down"></i>
                     </span>
                 </button>
@@ -425,49 +424,49 @@
                             <button type="button" id="side-sub-kegiatan" onclick="openMasterFromSidebar('kegiatan')"
                                 class="side-sub-btn side-sub-active">
                                 <span class="side-sub-dot"></span>
-                                <i class="fa-solid fa-folder-open text-[10px] w-3.5 text-center text-sky-300"></i>
+                                <i class="fa-solid fa-folder-open text-[10px] w-3.5 text-center text-blue-600"></i>
                                 <span class="truncate">Data Kegiatan</span>
                             </button>
                             <button type="button" id="side-sub-pejabat" onclick="openMasterFromSidebar('pejabat')"
                                 class="side-sub-btn">
                                 <span class="side-sub-dot"></span>
-                                <i class="fa-solid fa-user-tie text-[10px] w-3.5 text-center text-sky-300"></i>
+                                <i class="fa-solid fa-user-tie text-[10px] w-3.5 text-center text-blue-600"></i>
                                 <span class="truncate">Data Pejabat</span>
                             </button>
                             <button type="button" id="side-sub-pelaksana" onclick="openMasterFromSidebar('pelaksana')"
                                 class="side-sub-btn">
                                 <span class="side-sub-dot"></span>
-                                <i class="fa-solid fa-user-check text-[10px] w-3.5 text-center text-sky-300"></i>
+                                <i class="fa-solid fa-user-check text-[10px] w-3.5 text-center text-blue-600"></i>
                                 <span class="truncate">Data Pelaksana</span>
                             </button>
                             <button type="button" id="side-sub-tpk" onclick="openMasterFromSidebar('tpk')"
                                 class="side-sub-btn">
                                 <span class="side-sub-dot"></span>
-                                <i class="fa-solid fa-people-group text-[10px] w-3.5 text-center text-sky-300"></i>
+                                <i class="fa-solid fa-people-group text-[10px] w-3.5 text-center text-blue-600"></i>
                                 <span class="truncate">Data TPK</span>
                             </button>
                             <button type="button" id="side-sub-supplier" onclick="openMasterFromSidebar('supplier')"
                                 class="side-sub-btn">
                                 <span class="side-sub-dot"></span>
-                                <i class="fa-solid fa-store text-[10px] w-3.5 text-center text-sky-300"></i>
+                                <i class="fa-solid fa-store text-[10px] w-3.5 text-center text-blue-600"></i>
                                 <span class="truncate">Data Supplier</span>
                             </button>
                             <button type="button" id="side-sub-barang" onclick="openMasterFromSidebar('barang')"
                                 class="side-sub-btn">
                                 <span class="side-sub-dot"></span>
-                                <i class="fa-solid fa-cubes text-[10px] w-3.5 text-center text-sky-300"></i>
+                                <i class="fa-solid fa-cubes text-[10px] w-3.5 text-center text-blue-600"></i>
                                 <span class="truncate">Data Barang</span>
                             </button>
                             <button type="button" id="side-sub-users" onclick="openMasterFromSidebar('users')"
                                 class="side-sub-btn">
                                 <span class="side-sub-dot"></span>
-                                <i class="fa-solid fa-user-shield text-[10px] w-3.5 text-center text-emerald-300"></i>
-                                <span class="truncate">Pengguna & Akses</span>
+                                <i class="fa-solid fa-user-shield text-[10px] w-3.5 text-center text-emerald-600"></i>
+                                <span class="truncate">Pengguna &amp; Akses</span>
                             </button>
                             <button type="button" id="side-sub-tahun" onclick="openMasterFromSidebar('tahun')"
                                 class="side-sub-btn">
                                 <span class="side-sub-dot"></span>
-                                <i class="fa-solid fa-calendar-plus text-[10px] w-3.5 text-center text-amber-300"></i>
+                                <i class="fa-solid fa-calendar-plus text-[10px] w-3.5 text-center text-amber-600"></i>
                                 <span class="truncate">Tahun Anggaran</span>
                             </button>
                         </div>
@@ -477,22 +476,22 @@
                 <button onclick="switchTab('rekap')" id="btn-rekap" data-tooltip="Ekspor Laporan Rekap"
                     class="nav-btn w-full px-3 py-2 text-xs font-semibold flex items-center justify-between">
                     <span class="nav-icon-wrap flex items-center gap-2.5 min-w-0">
-                        <i class="fa-solid fa-file-excel w-4 text-center shrink-0" style="color:#93c5fd;"></i>
+                        <i class="fa-solid fa-file-excel w-4 text-center shrink-0"></i>
                         <span class="nav-label truncate">Ekspor Laporan Rekap</span>
                     </span>
                     <span class="nav-pill-tag shrink-0"
-                        style="font-size:9px;background:rgba(52,211,153,0.24);color:#a7f3d0;padding:1px 6px;border-radius:99px;font-weight:700;">EXPORT</span>
+                        style="font-size:9px;background:#ecfdf5;color:#15803d;padding:1px 6px;border-radius:3px;font-weight:700;">EXPORT</span>
                 </button>
             </nav>
 
-            <!-- Bottom Version Info -->
-            <div class="p-3 text-[10px] text-center shrink-0"
-                style="background:rgba(0,0,0,0.18);border-top:1px solid rgba(255,255,255,0.12);color:rgba(147,197,253,0.68);">
+            <!-- Bottom Version Card (Clean Soft Gray Box ala Flash Able) -->
+            <div class="p-3 m-2.5 rounded text-[10px] text-center shrink-0"
+                style="background:#f1f5f9;border:1px solid #e2e8f0;color:#64748b;">
                 <div class="sidebar-footer-full">
-                    <p>Google Workspace Integration</p>
-                    <p class="font-bold" style="color:#93c5fd;">SIPAB Cloud v3.2</p>
+                    <p class="font-semibold text-slate-600">Google Workspace Cloud</p>
+                    <p class="font-bold mt-0.5" style="color:#2c5bf2;">SIPAB Desa V.07</p>
                 </div>
-                <p class="sidebar-footer-mini hidden font-black text-[9px] tracking-wider" style="color:#93c5fd;">v3.2
+                <p class="sidebar-footer-mini hidden font-black text-[9px] tracking-wider" style="color:#2c5bf2;">V.07
                 </p>
             </div>
         </aside>

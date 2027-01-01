@@ -1,27 +1,99 @@
-                <!-- ==================== TAB 0: DASHBOARD ==================== -->
-                <section id="tab-dashboard" class="tab-content block space-y-6">
-                    <div
-                        class="bg-gradient-to-r from-blue-950 via-blue-900 to-slate-900 text-white rounded-lg p-5 shadow-sm border-l-4 border-blue-500 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <!-- ==================== TAB 0: DASHBOARD (FLASH ABLE BOOTSTRAP 4) ==================== -->
+                <section id="tab-dashboard" class="tab-content block space-y-5">
+                    <!-- Breadcrumb & Header Halaman Bersih (Persis Flash Able) -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1">
                         <div>
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <h2 class="text-xl font-bold tracking-tight">SIPAB Desa Cloud</h2>
-                                <span
-                                    class="bg-amber-400 text-slate-950 text-xs font-black px-2.5 py-0.5 rounded-full shadow-sm flex items-center gap-1">
-                                    <i class="fa-solid fa-calendar-days"></i> Tahun Anggaran <span
-                                        id="dash-banner-tahun">2026</span>
+                            <h2 class="text-base font-bold text-slate-800 tracking-tight m-0">Dashboard Analitik SPJ</h2>
+                            <div class="flex items-center gap-1.5 text-[11px] text-slate-500 mt-0.5">
+                                <i class="fa-solid fa-house text-[10px] text-blue-600"></i>
+                                <span>/</span>
+                                <span>SIPAB Desa Cloud</span>
+                                <span>/</span>
+                                <span class="font-semibold text-slate-700">Tahun Anggaran <span id="dash-banner-tahun">2026</span></span>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded text-[11px] font-bold bg-white text-blue-700 border border-slate-200 shadow-sm w-fit">
+                            <i class="fa-solid fa-calendar-days text-blue-600"></i>
+                            <span>Aktif &bull; Cloud Sync</span>
+                        </span>
+                    </div>
+
+                    <!-- 4 KARTU KPI BERWARNA TEGAS (PERSIS FLASH ABLE: MERAH, BIRU, HIJAU, ORANYE) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- 1. Merah Tegas: Lelang TPK -->
+                        <div class="fa-kpi-card fa-kpi-red cursor-pointer" onclick="switchTab('lelang')">
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <span class="text-[11px] font-semibold text-white/90 block">Lelang TPK Berjalan</span>
+                                    <span id="stat-lelang" class="text-2xl font-extrabold text-white block mt-1 tracking-tight">0</span>
+                                </div>
+                                <span class="fa-kpi-icon-circle text-[#e53935]">
+                                    <i class="fa-solid fa-gavel"></i>
                                 </span>
                             </div>
-                            <p class="text-xs text-slate-300 mt-1 max-w-3xl">Penerapan tata kelola administrasi desa
-                                berbasis komputasi awan. Seluruh modul lelang, SPJ pengadaan barang, kuitansi upah, dan
-                                dokumen BAST disaring sesuai tahun anggaran aktif.</p>
+                            <div class="mt-3 pt-2 border-t border-white/20 flex items-center justify-between text-[10.5px] text-white/90 font-medium">
+                                <span>Tender Disahkan</span>
+                                <i class="fa-solid fa-arrow-right text-[9px]"></i>
+                            </div>
+                        </div>
+
+                        <!-- 2. Biru Royal Tegas: SPJ Belanja Barang -->
+                        <div class="fa-kpi-card fa-kpi-blue cursor-pointer" onclick="switchTab('spj-barang')">
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <span class="text-[11px] font-semibold text-white/90 block">SPJ Belanja Barang</span>
+                                    <span id="stat-spj-barang" class="text-xl font-extrabold text-white block mt-1 tracking-tight truncate">Rp 0</span>
+                                </div>
+                                <span class="fa-kpi-icon-circle text-[#2c5bf2]">
+                                    <i class="fa-solid fa-boxes-packing"></i>
+                                </span>
+                            </div>
+                            <div class="mt-3 pt-2 border-t border-white/20 flex items-center justify-between text-[10.5px] text-white/90 font-medium">
+                                <span>Total Belanja Barang</span>
+                                <i class="fa-solid fa-arrow-right text-[9px]"></i>
+                            </div>
+                        </div>
+
+                        <!-- 3. Hijau Emerald Tegas: Upah Bersih Pekerja -->
+                        <div class="fa-kpi-card fa-kpi-green cursor-pointer" onclick="switchTab('spj-pekerja')">
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <span class="text-[11px] font-semibold text-white/90 block">Upah Bersih Pekerja</span>
+                                    <span id="stat-spj-pekerja" class="text-xl font-extrabold text-white block mt-1 tracking-tight truncate">Rp 0</span>
+                                </div>
+                                <span class="fa-kpi-icon-circle text-[#16a34a]">
+                                    <i class="fa-solid fa-person-digging"></i>
+                                </span>
+                            </div>
+                            <div class="mt-3 pt-2 border-t border-white/20 flex items-center justify-between text-[10.5px] text-white/90 font-medium">
+                                <span>Netto yang Diserahkan</span>
+                                <i class="fa-solid fa-arrow-right text-[9px]"></i>
+                            </div>
+                        </div>
+
+                        <!-- 4. Oranye Amber Tegas: BAST Resmi Terbit -->
+                        <div class="fa-kpi-card fa-kpi-orange cursor-pointer" onclick="switchTab('bast')">
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <span class="text-[11px] font-semibold text-white/90 block">BAST Resmi Terbit</span>
+                                    <span id="stat-bast" class="text-2xl font-extrabold text-white block mt-1 tracking-tight">0</span>
+                                </div>
+                                <span class="fa-kpi-icon-circle text-[#ea580c]">
+                                    <i class="fa-solid fa-file-contract"></i>
+                                </span>
+                            </div>
+                            <div class="mt-3 pt-2 border-t border-white/20 flex items-center justify-between text-[10.5px] text-white/90 font-medium">
+                                <span>Dokumen Berita Acara</span>
+                                <i class="fa-solid fa-arrow-right text-[9px]"></i>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Running Ticker Alert: Kegiatan Belum Dikerjakan -->
+                    <!-- Running Ticker Alert: Kegiatan Belum Dikerjakan (Versi Clean Light Bootstrap 4) -->
                     <div id="dash-ticker-wrapper"
-                        class="bg-slate-900 border border-slate-700/80 rounded-lg p-2.5 shadow-sm flex items-center gap-3 overflow-hidden">
+                        class="bg-white border border-slate-200 rounded p-2.5 shadow-sm flex items-center gap-3 overflow-hidden">
                         <div
-                            class="flex-shrink-0 flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-rose-600 text-white text-[10px] md:text-[11px] font-bold px-3 py-1.5 rounded shadow-sm select-none">
+                            class="flex-shrink-0 flex items-center gap-1.5 bg-[#e53935] text-white text-[10px] md:text-[11px] font-bold px-3 py-1.5 rounded select-none">
                             <span class="relative flex h-2 w-2">
                                 <span
                                     class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
@@ -32,68 +104,15 @@
                         </div>
                         <div class="dash-ticker-track-container flex-1">
                             <div id="dash-ticker-track"
-                                class="dash-ticker-track-moving flex items-center gap-4 text-xs text-slate-200">
+                                class="dash-ticker-track-moving flex items-center gap-4 text-xs text-slate-700">
                                 <span class="text-slate-400 italic text-[11px]">Memuat status kegiatan
                                     berjalan...</span>
                             </div>
                             <div id="dash-ticker-track-dup"
-                                class="dash-ticker-track-moving flex items-center gap-4 text-xs text-slate-200"
+                                class="dash-ticker-track-moving flex items-center gap-4 text-xs text-slate-700"
                                 aria-hidden="true">
                                 <span class="text-slate-400 italic text-[11px]">Memuat status kegiatan
                                     berjalan...</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- LTE Info Boxes -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                        <div class="bg-white flex shadow-sm rounded border border-lte-border overflow-hidden">
-                            <span class="w-16 flex items-center justify-center bg-lte-blue text-white text-xl">
-                                <i class="fa-solid fa-gavel"></i>
-                            </span>
-                            <div class="p-3">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Lelang
-                                    TPK Berjalan</span>
-                                <span id="stat-lelang" class="text-lg font-bold text-slate-900 block mt-0.5">0</span>
-                                <span class="text-[9px] text-slate-500 font-medium block">Tender Disahkan</span>
-                            </div>
-                        </div>
-
-                        <div class="bg-white flex shadow-sm rounded border border-lte-border overflow-hidden">
-                            <span class="w-16 flex items-center justify-center bg-lte-green text-white text-xl">
-                                <i class="fa-solid fa-boxes-packing"></i>
-                            </span>
-                            <div class="p-3">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">SPJ
-                                    Belanja Barang</span>
-                                <span id="stat-spj-barang" class="text-lg font-bold text-slate-900 block mt-0.5">Rp
-                                    0</span>
-                                <span class="text-[9px] text-slate-500 font-medium block">Total Belanja</span>
-                            </div>
-                        </div>
-
-                        <div class="bg-white flex shadow-sm rounded border border-lte-border overflow-hidden">
-                            <span class="w-16 flex items-center justify-center bg-lte-yellow text-slate-900 text-xl">
-                                <i class="fa-solid fa-person-digging"></i>
-                            </span>
-                            <div class="p-3">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Upah
-                                    Bersih Pekerja</span>
-                                <span id="stat-spj-pekerja" class="text-lg font-bold text-slate-900 block mt-0.5">Rp
-                                    0</span>
-                                <span class="text-[9px] text-slate-500 font-medium block">Netto yang Diserahkan</span>
-                            </div>
-                        </div>
-
-                        <div class="bg-white flex shadow-sm rounded border border-lte-border overflow-hidden">
-                            <span class="w-16 flex items-center justify-center bg-purple-600 text-white text-xl">
-                                <i class="fa-solid fa-file-contract"></i>
-                            </span>
-                            <div class="p-3">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">BAST
-                                    Resmi Terbit</span>
-                                <span id="stat-bast" class="text-lg font-bold text-slate-900 block mt-0.5">0</span>
-                                <span class="text-[9px] text-slate-500 font-medium block">Dokumen Berita Acara</span>
                             </div>
                         </div>
                     </div>

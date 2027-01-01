@@ -160,19 +160,19 @@
             animation: countupOdometerIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        /* ==================== BOOTSTRAP 4 STANDAR THEME ==================== */
+        /* ==================== FLASH ABLE BOOTSTRAP 4 THEME ==================== */
         :root {
-            --bs4-primary: #007bff;
-            --bs4-primary-hover: #0069d9;
+            --bs4-primary: #2c5bf2;
+            --bs4-primary-hover: #1d4ed8;
             --bs4-secondary: #6c757d;
-            --bs4-success: #28a745;
-            --bs4-info: #17a2b8;
-            --bs4-warning: #ffc107;
-            --bs4-danger: #dc3545;
-            --bs4-light: #f8f9fa;
-            --bs4-dark: #343a40;
-            --bs4-body-bg: #f4f6f9;
-            --bs4-border: #dee2e6;
+            --bs4-success: #22c55e;
+            --bs4-info: #0ea5e9;
+            --bs4-warning: #fb923c;
+            --bs4-danger: #e53935;
+            --bs4-light: #f8fafc;
+            --bs4-dark: #1e293b;
+            --bs4-body-bg: #eef2f7;
+            --bs4-border: #e2e8f0;
             --bs4-text: #212529;
         }
 
@@ -186,14 +186,57 @@
             display: none !important;
         }
 
-        /* Bootstrap 4 Dark Charcoal Sidebar */
+        /* Flash Able Clean White Sidebar */
         #sidebar {
-            background: #343a40 !important;
+            background: #ffffff !important;
             backdrop-filter: none !important;
             -webkit-backdrop-filter: none !important;
-            border-right: 1px solid #2b3035 !important;
-            box-shadow: 0 14px 28px rgba(0, 0, 0, 0.25), 0 10px 10px rgba(0, 0, 0, 0.22) !important;
-            color: #c2c7d0 !important;
+            border-right: 1px solid #e2e8f0 !important;
+            box-shadow: 2px 0 12px rgba(24, 39, 75, 0.05) !important;
+            color: #475569 !important;
+        }
+
+        /* Flash Able 4 Vibrant Solid KPI Cards */
+        .fa-kpi-card {
+            border-radius: 4px;
+            padding: 18px 20px 14px 20px;
+            color: #ffffff;
+            box-shadow: 0 3px 12px rgba(24, 39, 75, 0.12);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .fa-kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(24, 39, 75, 0.18);
+        }
+
+        .fa-kpi-red {
+            background: linear-gradient(135deg, #e53935 0%, #c62828 100%);
+        }
+
+        .fa-kpi-blue {
+            background: linear-gradient(135deg, #2c5bf2 0%, #1d4ed8 100%);
+        }
+
+        .fa-kpi-green {
+            background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+        }
+
+        .fa-kpi-orange {
+            background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
+        }
+
+        .fa-kpi-icon-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 999px;
+            background: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
         }
 
         /* Bootstrap 4 Solid White Navbar & Footer */
@@ -201,27 +244,27 @@
             background: #ffffff !important;
             backdrop-filter: none !important;
             -webkit-backdrop-filter: none !important;
-            border-bottom: 1px solid #dee2e6 !important;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
-            color: #212529 !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            box-shadow: 0 1px 4px rgba(24, 39, 75, 0.04) !important;
+            color: #1e293b !important;
         }
 
         footer {
             background: #ffffff !important;
             backdrop-filter: none !important;
             -webkit-backdrop-filter: none !important;
-            border-top: 1px solid #dee2e6 !important;
-            color: #6c757d !important;
+            border-top: 1px solid #e2e8f0 !important;
+            color: #64748b !important;
         }
 
-        /* Bootstrap 4 Classic Cards */
+        /* Flash Able Crisp White Cards */
         main .bg-white {
             background: #ffffff !important;
             backdrop-filter: none !important;
             -webkit-backdrop-filter: none !important;
-            border-color: rgba(0, 0, 0, 0.125) !important;
-            border-radius: 0.25rem !important;
-            box-shadow: 0 0 1px rgba(0, 0, 0, 0.125), 0 1px 3px rgba(0, 0, 0, 0.14) !important;
+            border-color: #e2e8f0 !important;
+            border-radius: 4px !important;
+            box-shadow: 0 2px 8px rgba(24, 39, 75, 0.06) !important;
             transition: box-shadow 0.18s ease, border-color 0.18s ease;
         }
 
@@ -291,50 +334,52 @@
             position: relative;
             overflow: hidden;
             z-index: 1;
-            color: #c2c7d0 !important;
+            color: #475569 !important;
             border-left: none !important;
-            border-radius: 0.25rem !important;
+            border-radius: 4px !important;
             transition: background-color 0.15s ease, color 0.15s ease !important;
         }
 
         .nav-btn i {
+            color: #64748b !important;
             transition: color 0.15s ease;
         }
 
         .nav-btn:hover {
-            background: rgba(255, 255, 255, 0.1) !important;
-            color: #ffffff !important;
+            background: #f1f5f9 !important;
+            color: #2c5bf2 !important;
             transform: none !important;
             box-shadow: none !important;
         }
 
         .nav-btn:hover i {
             transform: none !important;
-            color: #ffffff !important;
+            color: #2c5bf2 !important;
         }
 
         .nav-btn.nav-active {
-            color: #ffffff !important;
-            font-weight: 600;
+            color: #2c5bf2 !important;
+            font-weight: 700;
             transform: none !important;
         }
 
         .nav-btn.nav-active i {
-            color: #ffffff !important;
+            color: #2c5bf2 !important;
             transform: none !important;
         }
 
-        /* Sliding Active Indicator (Bootstrap 4 Primary Blue Pill) */
+        /* Sliding Active Indicator (Flash Able Left Royal Blue Accent + Soft Tint) */
         #sidebar-active-indicator {
             position: absolute;
-            left: 8px;
-            right: 8px;
+            left: 10px;
+            right: 10px;
             top: 0;
-            height: 34px;
-            border-radius: 0.25rem;
-            background: #007bff;
+            height: 36px;
+            border-radius: 4px;
+            background: #edf2ff;
             border: none;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18), 0 1px 2px rgba(0, 0, 0, 0.24);
+            border-left: 3.5px solid #2c5bf2;
+            box-shadow: none;
             pointer-events: none;
             z-index: 0;
             opacity: 0;
@@ -422,7 +467,7 @@
             animation: navStaggerIn 0.22s ease-out both;
         }
 
-        /* ==================== BOOTSTRAP 4 FLUSH SIDEBAR + MINI-RAIL + ACCORDION ==================== */
+        /* ==================== FLASH ABLE FLUSH WHITE SIDEBAR + MINI-RAIL ==================== */
         @media (min-width: 768px) {
             #sidebar {
                 width: 16rem;
@@ -430,8 +475,8 @@
                 margin: 0 !important;
                 border-radius: 0 !important;
                 border: none !important;
-                border-right: 1px solid #2b3035 !important;
-                box-shadow: 0 14px 28px rgba(0, 0, 0, 0.25), 0 10px 10px rgba(0, 0, 0, 0.22) !important;
+                border-right: 1px solid #e2e8f0 !important;
+                box-shadow: 2px 0 12px rgba(24, 39, 75, 0.05) !important;
                 transition: width 0.28s ease, transform 0.28s ease !important;
             }
 
@@ -564,7 +609,7 @@
         .master-accordion-list {
             margin: 4px 4px 6px 14px;
             padding-left: 10px;
-            border-left: 1px solid #4f5962;
+            border-left: 1.5px solid #e2e8f0;
             display: flex;
             flex-direction: column;
             gap: 2px;
@@ -574,10 +619,10 @@
             width: 100%;
             text-align: left;
             padding: 6px 10px;
-            border-radius: 0.25rem;
+            border-radius: 4px;
             font-size: 11.5px;
             font-weight: 500;
-            color: #c2c7d0;
+            color: #475569;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -587,13 +632,13 @@
         }
 
         .side-sub-btn:hover {
-            background: rgba(255, 255, 255, 0.1);
-            color: #ffffff;
+            background: #f1f5f9;
+            color: #2c5bf2;
         }
 
         .side-sub-btn.side-sub-active {
-            background: rgba(255, 255, 255, 0.9);
-            color: #343a40;
+            background: #edf2ff;
+            color: #2c5bf2;
             font-weight: 700;
         }
 
@@ -601,20 +646,20 @@
             width: 5px;
             height: 5px;
             border-radius: 999px;
-            background: #6c757d;
+            background: #cbd5e1;
             flex-shrink: 0;
             transition: background-color 0.15s ease;
         }
 
         .side-sub-btn.side-sub-active .side-sub-dot,
         .side-sub-btn:hover .side-sub-dot {
-            background: #007bff;
+            background: #2c5bf2;
         }
 
         #master-accordion-chevron {
             transition: transform 0.22s ease;
             font-size: 10px;
-            color: #adb5bd;
+            color: #94a3b8;
         }
 
         #master-accordion-chevron.rotated {
@@ -624,20 +669,20 @@
         #btn-collapse-sidebar {
             width: 28px;
             height: 28px;
-            border-radius: 0.25rem;
+            border-radius: 4px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid #4f5962;
-            color: #c2c7d0;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
             cursor: pointer;
             transition: background-color 0.15s ease, color 0.15s ease;
             flex-shrink: 0;
         }
 
         #btn-collapse-sidebar:hover {
-            background: rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.28);
             color: #ffffff;
         }
 
