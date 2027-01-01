@@ -598,6 +598,7 @@
 
             // Render Kegiatan
             let htmlKeg = '';
+            const incompleteActiveNames = [];
             appState.kegiatan.forEach((x, index) => {
                 const pel = appState.pelaksana.find(p => p.id === x.pelaksanaId);
                 const usage = getKegiatanBudgetUsage(x.id);
@@ -640,11 +641,19 @@
                     ? `<span class="inline-flex items-center gap-1 mt-1 ml-1 px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[9.5px] font-semibold"><i class="fa-solid fa-location-dot text-[8.5px]"></i> ${x.lokasi}</span>`
                     : '';
 
+                const missingFields = (typeof getKegiatanMissingFields === 'function') ? getKegiatanMissingFields(x) : [];
+                if (!isTidakDilaksanakan && missingFields.length > 0) {
+                    incompleteActiveNames.push(x.nama);
+                }
+                const missingTagHtml = (!isTidakDilaksanakan && missingFields.length > 0)
+                    ? `<button type="button" onclick="editMaster('kegiatan', '${x.id}', true)" class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[9.5px] font-semibold transition-colors text-left" title="Klik untuk melengkapi rincian kegiatan ini"><i class="fa-solid fa-triangle-exclamation text-amber-600 text-[8.5px]"></i> Belum lengkap: ${missingFields.join(', ')}</button>`
+                    : '';
+
                 htmlKeg += `
                     <tr class="hover:bg-slate-50 ${isTidakDilaksanakan ? 'bg-slate-50/80 opacity-80' : ''}">
                         <td class="p-2 border-b border-slate-100 text-center">${index + 1}</td>
                         <td class="p-2 border-b border-slate-100 font-mono font-semibold">${x.kode}</td>
-                        <td class="p-2 border-b border-slate-100 font-bold ${isTidakDilaksanakan ? 'text-slate-500' : ''}"><span class="${isTidakDilaksanakan ? 'line-through' : ''}">${x.nama}</span>${(volTagHtml || lokTagHtml) ? '<br>' + volTagHtml + lokTagHtml : ''}${statusTagHtml ? '<br>' + statusTagHtml : ''}</td>
+                        <td class="p-2 border-b border-slate-100 font-bold ${isTidakDilaksanakan ? 'text-slate-500' : ''}"><span class="${isTidakDilaksanakan ? 'line-through' : ''}">${x.nama}</span>${(volTagHtml || lokTagHtml) ? '<br>' + volTagHtml + lokTagHtml : ''}${missingTagHtml ? '<br>' + missingTagHtml : ''}${statusTagHtml ? '<br>' + statusTagHtml : ''}</td>
                         <td class="p-2 border-b border-slate-100 text-right font-semibold text-slate-700">${formatRupiah(x.pagu)}${subPaguHtml}</td>
                         <td class="p-2 border-b border-slate-100 text-right font-semibold text-slate-500">${formatRupiah(usage.used)}</td>
                         <td class="p-2 border-b border-slate-100 text-right ${sisaClass}">${formatRupiah(usage.remaining)}${sisaBadge}</td>
@@ -659,6 +668,24 @@
                 `;
             });
             document.getElementById('table-master-kegiatan').innerHTML = htmlKeg || '<tr><td colspan="10" class="p-4 text-center text-slate-400">Belum ada data.</td></tr>';
+
+            const incompleteAlertEl = document.getElementById('master-kegiatan-incomplete-alert');
+            if (incompleteAlertEl) {
+                if (incompleteActiveNames.length > 0) {
+                    const previewNames = incompleteActiveNames.slice(0, 3).map(n => `<strong>${n}</strong>`).join(', ');
+                    const moreStr = incompleteActiveNames.length > 3 ? ` dan ${incompleteActiveNames.length - 3} kegiatan lainnya` : '';
+                    incompleteAlertEl.innerHTML = `
+                        <i class="fa-solid fa-triangle-exclamation text-amber-600 text-sm mt-0.5 shrink-0"></i>
+                        <div class="leading-relaxed">
+                            <strong>Perhatian (${incompleteActiveNames.length} Kegiatan Belum Lengkap):</strong>
+                            ${previewNames}${moreStr} belum memiliki rincian lengkap <em>Pagu Material/Bahan Baku, Pagu Upah/Tenaga, Volume Rencana, atau Lokasi/Dusun</em>. Klik badge kuning pada baris kegiatan untuk melengkapinya.
+                        </div>
+                    `;
+                    incompleteAlertEl.classList.remove('hidden');
+                } else {
+                    incompleteAlertEl.classList.add('hidden');
+                }
+            }
 
             // Render Pejabat
             let htmlPej = '';

@@ -73,6 +73,36 @@
             return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
         }
 
+        function getKegiatanMissingFields(keg) {
+            if (!keg) return [];
+            const missing = [];
+            const hasMat = keg.paguMaterial !== '' && keg.paguMaterial !== undefined && keg.paguMaterial !== null;
+            const hasHok = keg.paguHok !== '' && keg.paguHok !== undefined && keg.paguHok !== null;
+            if (!hasMat && !hasHok) {
+                missing.push('Pagu Material/Bahan Baku');
+                missing.push('Pagu Upah/Tenaga');
+            } else {
+                if (!hasMat) missing.push('Pagu Material/Bahan Baku');
+                if (!hasHok) missing.push('Pagu Upah/Tenaga');
+            }
+            const hasVol = Number(keg.rencanaP) > 0 || Number(keg.rencanaL) > 0 || Number(keg.rencanaT) > 0;
+            if (!hasVol) missing.push('Volume Rencana');
+            if (!String(keg.lokasi || '').trim()) missing.push('Lokasi/Dusun');
+            return missing;
+        }
+
+        function jumpToEditMasterKegiatan(kegId) {
+            if (!kegId) return;
+            ['modal-lelang', 'modal-spj-barang', 'modal-spj-pekerja', 'modal-bast'].forEach(mid => {
+                if (typeof closeModal === 'function') closeModal(mid);
+            });
+            if (typeof switchTab === 'function') switchTab('master');
+            if (typeof switchMasterSubTab === 'function') switchMasterSubTab('kegiatan');
+            setTimeout(() => {
+                if (typeof editMaster === 'function') editMaster('kegiatan', kegId, true);
+            }, 120);
+        }
+
         function getKegiatanBudgetUsage(kegIdOrName, opts) {
             const o = opts || {};
             const keg = (appState.kegiatan || []).find(k => k.id === kegIdOrName || k.nama === kegIdOrName);
@@ -124,6 +154,9 @@
             }
 
             return {
+                kegId: keg.id,
+                kegNama: keg.nama || '',
+                missingFields: getKegiatanMissingFields(keg),
                 pagu: pagu,
                 used: used,
                 remaining: remaining,
@@ -218,6 +251,18 @@
                 `;
             }
 
+            const missingList = Array.isArray(usage.missingFields) ? usage.missingFields : [];
+            const missingHtml = missingList.length > 0
+                ? `<div class="mt-1.5 p-2 rounded bg-amber-50 border border-amber-300 text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-sans">
+                       <div class="text-[10.5px] leading-snug">
+                           <i class="fa-solid fa-circle-info text-amber-600 mr-1"></i>
+                           Kegiatan <strong>"${String(usage.kegNama || 'ini').replace(/</g, '&lt;')}"</strong> belum memiliki rincian:
+                           <strong class="text-rose-700">${missingList.join(', ')}</strong>.
+                       </div>
+                       ${usage.kegId ? `<button type="button" onclick="jumpToEditMasterKegiatan('${usage.kegId}')" class="shrink-0 px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-bold transition-colors">Lengkapi Sekarang &rarr;</button>` : ''}
+                   </div>`
+                : '';
+
             element.className = `mt-2 p-3 rounded-lg flex flex-col gap-1.5 text-[11px] font-semibold leading-relaxed shadow-sm ${bgClass}`;
             element.innerHTML = `
                 <div class="flex items-center gap-1.5 font-bold">
@@ -240,6 +285,7 @@
                 </div>
                 ${subBudgetHtml}
                 <p class="text-[10.5px] mt-1 font-sans ${isDanger ? 'font-bold text-rose-700' : 'italic text-slate-500'}">${warningText}</p>
+                ${missingHtml}
             `;
         }
 
