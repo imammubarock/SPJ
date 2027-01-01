@@ -5,7 +5,9 @@
             if (!select) return;
             select.innerHTML = '<option value="">-- Pilih Proyek / Kegiatan --</option>';
 
-            const completedProcurementNames = [...new Set(appState.procurements.map(p => p.kegiatan))];
+            const activeKegList = (typeof getActiveKegiatanList === 'function') ? getActiveKegiatanList() : (appState.kegiatan || []);
+            const activeKegNames = new Set(activeKegList.map(k => k.nama));
+            const completedProcurementNames = [...new Set(appState.procurements.map(p => p.kegiatan))].filter(nm => activeKegNames.has(nm));
 
             // 1. Group proyek yang sudah terealisasi pengadaan materialnya (Rekomendasi)
             if (completedProcurementNames.length > 0) {
@@ -21,7 +23,7 @@
             }
 
             // 2. Group proyek master lainnya yang belum memiliki realisasi belanja material (Alternatif)
-            const otherKegiatan = appState.kegiatan.filter(k => !completedProcurementNames.includes(k.nama));
+            const otherKegiatan = activeKegList.filter(k => !completedProcurementNames.includes(k.nama));
             if (otherKegiatan.length > 0) {
                 const optGroupOther = document.createElement('optgroup');
                 optGroupOther.label = 'Semua Kegiatan Master';
@@ -604,6 +606,10 @@
 
             // Dapatkan PKA Pelaksana Penanggung Jawab Proyek dari master data
             const matchKeg = appState.kegiatan.find(k => k.nama === proyek);
+            if (matchKeg && typeof isKegiatanTidakDilaksanakan === 'function' && isKegiatanTidakDilaksanakan(matchKeg)) {
+                showToast(`Gagal: Kegiatan "${matchKeg.nama}" berstatus TIDAK DILAKSANAKAN sehingga tidak dapat dibuatkan SPJ Upah Pekerja!`, 'error');
+                return;
+            }
             if (matchKeg) {
                 // Proteksi keras anti Over-Budget Pagu Upah/Tenaga & Total Pagu Kegiatan
                 const budgetCheck = getKegiatanBudgetUsage(matchKeg.id, {

@@ -1621,17 +1621,60 @@ function generatePDF(type, id, userRole) {
       return { success: false, message: 'Akses ditolak: Tahun Anggaran ' + docYear + ' sedang DIKUNCI (Arsip/Tutup Buku). Pembuatan/penerbitan PDF baru dinonaktifkan.' };
     }
 
+    let templateId = TEMPLATE_IDS[type];
+    if (type === 'bast') {
+      const jenis = dataObj.jenis || 'barang';
+      if (jenis === 'barang') {
+        templateId = TEMPLATE_IDS.bast_barang;
+      } else if (jenis === 'pekerja') {
+        templateId = TEMPLATE_IDS.bast_pekerja;
+      } else if (jenis === 'gabungan') {
+        templateId = TEMPLATE_IDS.bast_gabungan;
+      }
+    }
+
+    if (!templateId) throw new Error('Format template cetak tidak dikenal.');
+
     const oldPdfUrl = dataObj.pdfUrl || '';
+
+    const tempFile = DriveApp.getFileById(templateId).makeCopy(docName, pdfFolder);
+    const doc = DocumentApp.openById(tempFile.getId());
+    const body = doc.getBody();
+
     const replacements = getReplacements(type, dataObj, allData);
-    const htmlContent = buildSpjPdfHtmlByType(type, dataObj, allData, replacements);
-    if (!htmlContent) throw new Error('Format dokumen PDF tidak dikenal: ' + type);
+    for (let key in replacements) {
+      body.replaceText(`{{${key}}}`, replacements[key]);
+    }
 
-    const pdfBlob = Utilities.newBlob(htmlContent, 'text/html', docName + '.html')
-      .getAs(MimeType.PDF)
-      .setName(docName + '.pdf');
+    if (type === 'lelang') {
+      populateLelangDynamicTables(body, dataObj.items, dataObj, allData);
+      injectSupplierKops(body, dataObj, allData);
+    } else if (type === 'spj_barang') {
+      populateSpjBarangDynamicTables(body, dataObj.items, dataObj, allData);
+      injectCustomKop(body, dataObj.penyediaId);
+    } else if (type === 'spj_pekerja') {
+      populateSpjPekerjaDynamicTables(body, dataObj.details, dataObj.tglMulai);
+    } else if (type === 'bast') {
+      populateBastDynamicTables(body, dataObj, allData);
+    }
+
+    // Rapikan blok tanda tangan agar tidak meluap/terpotong antar halaman
+    try {
+      compactSignatureBlocksInDoc(body);
+    } catch (eCompact) {}
+
+    doc.saveAndClose();
+
+    // Terapkan Keep-With-Next & Prevent-Row-Overflow via Docs API (jika layanan Docs API aktif)
+    try {
+      protectSignatureViaDocsApi(tempFile.getId());
+    } catch (eDocsApi) {}
+
+    const pdfBlob = tempFile.getAs(MimeType.PDF);
     const pdfFile = pdfFolder.createFile(pdfBlob);
-
+    
     pdfFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    tempFile.setTrashed(true);
 
     const generatedUrl = pdfFile.getUrl();
 
@@ -1666,6 +1709,145 @@ function getFileIdFromUrl(url) {
   if (!url) return null;
   const match = url.match(/[-\w]{25,}/);
   return match ? match[0] : null;
+}
+
+/**
+ * Memadatkan padding & baris kosong berlebih pada tabel tanda tangan (DocumentApp)
+ * agar blok tanda tangan lebih ringkas dan tidak mudah terpotong antar halaman PDF.
+ */
+function compactSignatureBlocksInDoc(body) {
+  const sigRegex = /mengetahui|kepala desa|pelaksana kegiatan|ketua tpk|pihak pertama|pihak kedua|yang menerima|yang menyerahkan|disetujui|diperiksa/i;
+  const tables = body.getTables();
+  for (let t = 0; t < tables.length; t++) {
+    const tbl = tables[t];
+    const numRows = tbl.getNumRows();
+    if (numRows === 0 || numRows > 5) continue;
+    const tblText = tbl.getText() || '';
+    if (!sigRegex.test(tblText)) continue;
+
+    for (let r = 0; r < numRows; r++) {
+      const row = tbl.getRow(r);
+      for (let c = 0; c < row.getNumCells(); c++) {
+        const cell = row.getCell(c);
+        try {
+          cell.setPaddingTop(2);
+          cell.setPaddingBottom(2);
+        } catch (ePad) {}
+        // Batasi baris kosong berturut-turut maks 3 agar ruang tanda tangan tidak terlalu tinggi
+        let emptyStreak = 0;
+        for (let ch = cell.getNumChildren() - 1; ch >= 0; ch--) {
+          const child = cell.getChild(ch);
+          if (child.getType() === DocumentApp.ElementType.PARAGRAPH) {
+            const pTxt = (child.asParagraph().getText() || '').trim();
+            if (pTxt === '') {
+              emptyStreak++;
+              if (emptyStreak > 3 && cell.getNumChildren() > 1) {
+                try { cell.removeChild(child); } catch (eRm) {}
+              }
+            } else {
+              emptyStreak = 0;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+/**
+ * Mencegah baris tabel tanda tangan & paragraf tanda tangan terpotong antar halaman PDF
+ * menggunakan Google Docs REST API (preventOverflow + keepWithNext + keepLinesTogether).
+ * Aman (best-effort): jika Docs API belum diaktifkan di project GAS, dilewati tanpa error.
+ */
+function protectSignatureViaDocsApi(docId) {
+  const token = ScriptApp.getOAuthToken();
+  if (!token || !docId) return;
+
+  const sigRegex = /mengetahui|kepala desa|pelaksana kegiatan|ketua tpk|pihak pertama|pihak kedua|yang menerima|yang menyerahkan|disetujui|diperiksa/i;
+  const getResp = UrlFetchApp.fetch('https://docs.googleapis.com/v1/documents/' + encodeURIComponent(docId), {
+    method: 'get',
+    headers: { Authorization: 'Bearer ' + token },
+    muteHttpExceptions: true
+  });
+  if (getResp.getResponseCode() !== 200) return;
+
+  const docJson = JSON.parse(getResp.getContentText());
+  const content = (docJson.body && docJson.body.content) ? docJson.body.content : [];
+  const requests = [];
+
+  const extractElemText = (el) => {
+    let out = '';
+    if (el.paragraph && el.paragraph.elements) {
+      el.paragraph.elements.forEach(pe => {
+        if (pe.textRun && pe.textRun.content) out += pe.textRun.content;
+      });
+    } else if (el.table && el.table.tableRows) {
+      el.table.tableRows.forEach(tr => {
+        (tr.tableCells || []).forEach(tc => {
+          (tc.content || []).forEach(c => { out += extractElemText(c); });
+        });
+      });
+    }
+    return out;
+  };
+
+  for (let i = 0; i < content.length; i++) {
+    const item = content[i];
+    if (item.table && item.table.tableRows) {
+      const rowCount = item.table.tableRows.length;
+      const tblText = extractElemText(item);
+      if (rowCount > 0 && rowCount <= 5 && sigRegex.test(tblText)) {
+        const rowIndices = [];
+        for (let r = 0; r < rowCount; r++) rowIndices.push(r);
+        requests.push({
+          updateTableRowStyle: {
+            tableStartLocation: { index: item.startIndex },
+            rowIndices: rowIndices,
+            tableRowStyle: { preventOverflow: true },
+            fields: 'preventOverflow'
+          }
+        });
+        // Juga kunci semua paragraf di dalam tabel tanda tangan agar tidak terpecah
+        if (item.startIndex && item.endIndex && item.endIndex > item.startIndex) {
+          requests.push({
+            updateParagraphStyle: {
+              range: { startIndex: item.startIndex, endIndex: item.endIndex - 1 },
+              paragraphStyle: { keepLinesTogether: true, keepWithNext: true },
+              fields: 'keepLinesTogether,keepWithNext'
+            }
+          });
+        }
+      }
+    } else if (item.paragraph) {
+      const pText = extractElemText(item);
+      if (sigRegex.test(pText)) {
+        // Kunci blok paragraf tanda tangan (hingga 8 paragraf berikutnya) agar tetap 1 halaman
+        const endIdx = Math.min(content.length - 1, i + 8);
+        const rangeStart = item.startIndex;
+        const rangeEnd = content[endIdx].endIndex ? (content[endIdx].endIndex - 1) : item.endIndex;
+        if (rangeStart && rangeEnd && rangeEnd > rangeStart) {
+          requests.push({
+            updateParagraphStyle: {
+              range: { startIndex: rangeStart, endIndex: rangeEnd },
+              paragraphStyle: { keepLinesTogether: true, keepWithNext: true },
+              fields: 'keepLinesTogether,keepWithNext'
+            }
+          });
+        }
+        i = endIdx;
+      }
+    }
+  }
+
+  if (requests.length > 0) {
+    UrlFetchApp.fetch('https://docs.googleapis.com/v1/documents/' + encodeURIComponent(docId) + ':batchUpdate', {
+      method: 'post',
+      contentType: 'application/json',
+      headers: { Authorization: 'Bearer ' + token },
+      payload: JSON.stringify({ requests: requests }),
+      muteHttpExceptions: true
+    });
+  }
 }
 
 function getRomanMonth(dateStr) {
@@ -4171,1346 +4353,4 @@ function getPdfSalinanBase64(fileId) {
       message: 'Gagal mengambil dokumen PDF: ' + err.toString()
     };
   }
-}
-
-
-// ============================================================================================
-// PURE HTML-TO-PDF ENGINE (TANPA TEMPLATE GOOGLE DOCS — LELANG, SPJ BARANG, SPJ PEKERJA, BAST)
-// ============================================================================================
-
-function _pdfEsc(str) {
-  return String(str === null || str === undefined ? '' : str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-function _pdfRp(num) {
-  const n = Math.round(Number(num) || 0);
-  return new Intl.NumberFormat('id-ID', { minimumFractionDigits: 0 }).format(n);
-}
-
-function _pdfParseArr(val) {
-  if (Array.isArray(val)) return val;
-  if (typeof val === 'string' && val.trim() !== '') {
-    try {
-      const p = JSON.parse(val);
-      return Array.isArray(p) ? p : [];
-    } catch (e) {
-      return [];
-    }
-  }
-  return [];
-}
-
-function _getSupplierKopDataUri(supplierId) {
-  if (!supplierId) return '';
-  try {
-    const folder = DriveApp.getFolderById(FOLDER_KOP_ID);
-    const files = folder.getFilesByName('KOP_SUPPLIER_' + supplierId + '.png');
-    if (files.hasNext()) {
-      const blob = files.next().getBlob();
-      const mime = blob.getContentType() || 'image/png';
-      return 'data:' + mime + ';base64,' + Utilities.base64Encode(blob.getBytes());
-    }
-  } catch (e) {}
-  return '';
-}
-
-function _renderKopTpkHtml() {
-  return `
-    <div class="kop-box">
-      <div class="kop-title">TIM PELAKSANA KEGIATAN (TPK)</div>
-      <div class="kop-title">PENGADAAN BARANG/JASA</div>
-      <div class="kop-sub">DESA TEGALSARI KECAMATAN TEGALSARI</div>
-      <div class="kop-addr">Alamat: Jl. Jendral Sudirman No. 05 Tegalsari Telp. (0333) 844069</div>
-      <div class="kop-city">TEGALSARI &mdash; BANYUWANGI</div>
-    </div>
-  `;
-}
-
-function _renderKopDesaHtml() {
-  return `
-    <div class="kop-box">
-      <div class="kop-sub">PEMERINTAH KABUPATEN BANYUWANGI</div>
-      <div class="kop-sub">KECAMATAN TEGALSARI</div>
-      <div class="kop-title">DESA TEGALSARI</div>
-      <div class="kop-addr">Alamat: Jl. Jendral Sudirman No. 05 Tegalsari Telp. (0333) 844069</div>
-    </div>
-  `;
-}
-
-function _renderKopSupplierHtml(supplierObj, fallbackName, fallbackAddr) {
-  const kopUri = supplierObj ? _getSupplierKopDataUri(supplierObj.id) : '';
-  if (kopUri) {
-    return `<div class="kop-img-wrap"><img src="${kopUri}" alt="Kop Supplier"></div>`;
-  }
-  const nama = (supplierObj && supplierObj.nama) || fallbackName || 'PENYEDIA BARANG/JASA';
-  const addr = (supplierObj && supplierObj.alamatLengkap) || fallbackAddr || 'Tegalsari - Banyuwangi';
-  const hp = (supplierObj && supplierObj.hp) ? ('Telp/HP: ' + supplierObj.hp) : '';
-  return `
-    <div class="kop-box">
-      <div class="kop-title">${_pdfEsc(nama)}</div>
-      <div class="kop-addr">${_pdfEsc(addr)} ${hp ? '&bull; ' + _pdfEsc(hp) : ''}</div>
-    </div>
-  `;
-}
-
-function _wrapSpjPdfHtml(title, bodyHtml, pageOrientation) {
-  const orient = pageOrientation === 'landscape' ? 'A4 landscape' : 'A4 portrait';
-  return `<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<title>${_pdfEsc(title)}</title>
-<style>
-  @page { size: ${orient}; margin: 14mm 16mm 14mm 16mm; }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: 'Times New Roman', Times, serif;
-    font-size: 10.5pt;
-    line-height: 1.42;
-    color: #000000;
-  }
-  .page-break { page-break-before: always; break-before: page; }
-  .avoid-break { page-break-inside: avoid; break-inside: avoid; }
-  .kop-box {
-    text-align: center;
-    border-bottom: 3px double #000000;
-    padding-bottom: 7px;
-    margin-bottom: 12px;
-  }
-  .kop-img-wrap {
-    text-align: center;
-    border-bottom: 2px solid #000000;
-    padding-bottom: 6px;
-    margin-bottom: 12px;
-  }
-  .kop-img-wrap img {
-    max-width: 100%;
-    max-height: 92px;
-    object-fit: contain;
-  }
-  .kop-title { font-size: 13pt; font-weight: bold; letter-spacing: 0.4px; }
-  .kop-sub { font-size: 11.5pt; font-weight: bold; letter-spacing: 0.3px; }
-  .kop-addr { font-size: 9.5pt; font-style: italic; margin-top: 2px; }
-  .kop-city { font-size: 10.5pt; font-weight: bold; letter-spacing: 1.2px; margin-top: 2px; }
-  .doc-heading {
-    text-align: center;
-    margin: 6px 0 12px 0;
-  }
-  .doc-heading-title {
-    font-size: 12pt;
-    font-weight: bold;
-    text-decoration: underline;
-    text-transform: uppercase;
-  }
-  .doc-heading-no { font-size: 10.5pt; margin-top: 2px; }
-  .date-right { text-align: right; margin-bottom: 8px; }
-  table.meta-grid { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
-  table.meta-grid td { vertical-align: top; padding: 1.5px 3px; }
-  table.data-tbl {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 8px 0 10px 0;
-    font-size: 9.5pt;
-  }
-  table.data-tbl th, table.data-tbl td {
-    border: 1px solid #000000;
-    padding: 4px 6px;
-    vertical-align: top;
-  }
-  table.data-tbl thead th {
-    background: #f1f5f9;
-    font-weight: bold;
-    text-align: center;
-    vertical-align: middle;
-  }
-  .tc { text-align: center; }
-  .tr { text-align: right; }
-  .tl { text-align: left; }
-  .bold { font-weight: bold; }
-  .nowrap { white-space: nowrap; }
-  p { margin: 0 0 8px 0; text-align: justify; }
-  ol, ul { margin: 4px 0 8px 20px; padding: 0; }
-  li { margin-bottom: 3px; text-align: justify; }
-  table.sign-tbl {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 16px;
-    page-break-inside: avoid;
-    break-inside: avoid;
-  }
-  table.sign-tbl td {
-    vertical-align: top;
-    text-align: center;
-    padding: 3px 6px;
-  }
-  .sign-space { height: 54px; }
-  .sign-name { font-weight: bold; text-decoration: underline; }
-  .tpk-list { text-align: left; display: inline-block; margin-top: 6px; font-size: 9.8pt; }
-  .tpk-row { margin: 9px 0; white-space: nowrap; }
-  .kwitansi-box {
-    border: 2px solid #000000;
-    padding: 14px 16px;
-  }
-  .kwitansi-title {
-    text-align: center;
-    font-size: 12.5pt;
-    font-weight: bold;
-    text-decoration: underline;
-    margin: 6px 0 12px 0;
-  }
-  .kwitansi-amount {
-    display: inline-block;
-    border: 1.5px solid #000000;
-    background: #f8fafc;
-    padding: 4px 14px;
-    font-weight: bold;
-    font-size: 11.5pt;
-  }
-</style>
-</head>
-<body>
-${bodyHtml}
-</body>
-</html>`;
-}
-
-function buildSpjPdfHtmlByType(type, dataObj, allData, rep) {
-  if (type === 'lelang') return buildLelangPdfHtml(dataObj, allData, rep);
-  if (type === 'spj_barang') return buildSpjBarangPdfHtml(dataObj, allData, rep);
-  if (type === 'spj_pekerja') return buildSpjPekerjaPdfHtml(dataObj, allData, rep);
-  if (type === 'bast') return buildBastPdfHtml(dataObj, allData, rep);
-  return '';
-}
-
-// ---------- 1. LELANG TPK (SPP + SPH PER KOMPETITOR + BA EVALUASI & PENETAPAN PEMENANG) ----------
-function buildLelangPdfHtml(obj, allData, rep) {
-  const items = _pdfParseArr(obj.items);
-  const suppliers = _pdfParseArr(obj.suppliers);
-  const pages = [];
-
-  // A. Surat Permintaan Penawaran (SPP) untuk tiap kompetitor
-  suppliers.forEach(function (supItem, idx) {
-    const supMaster = (allData.supplier || []).find(s => s.nama === supItem.nama || s.id === supItem.id);
-    const supAlamatSingkat = (supMaster && supMaster.alamatSingkat) ? supMaster.alamatSingkat : 'TEGALSARI';
-    const itemRows = items.map(function (it, i) {
-      return `<tr>
-        <td class="tc">${i + 1}</td>
-        <td>${_pdfEsc(it.nama || '-')}</td>
-        <td class="tc">${_pdfEsc(it.qty || 0)}</td>
-        <td class="tc">${_pdfEsc(it.satuan || '-')}</td>
-        <td class="tc">Harga+Pajak</td>
-      </tr>`;
-    }).join('');
-
-    pages.push(`
-      <div class="${pages.length > 0 ? 'page-break' : ''}">
-        ${_renderKopTpkHtml()}
-        <div class="date-right">Tegalsari, ${_pdfEsc(rep.TGL_SPP)}</div>
-        <table class="meta-grid">
-          <tr>
-            <td style="width:14%;">Nomor</td><td style="width:2%;">:</td><td style="width:44%;">${_pdfEsc(rep.NO_SPP)}</td>
-            <td style="width:40%;" rowspan="4">
-              Kepada Yth.<br>
-              <strong>&ldquo;${_pdfEsc(supItem.nama || ('Supplier ' + (idx + 1)))}&rdquo;</strong><br>
-              Di &ndash; <u>${_pdfEsc(supAlamatSingkat)}</u>
-            </td>
-          </tr>
-          <tr><td>Sifat</td><td>:</td><td>Segera</td></tr>
-          <tr><td>Lampiran</td><td>:</td><td>-</td></tr>
-          <tr><td>Perihal</td><td>:</td><td><strong>Informasi Pengadaan Material ${_pdfEsc(rep.KEGIATAN)} dari ${_pdfEsc(rep.SUMBER_DANA)} Tahun Anggaran ${_pdfEsc(rep.TAHUN_ANGGARAN)}</strong></td></tr>
-        </table>
-        <p>Sehubungan dengan pelaksanaan kegiatan/pekerjaan <strong>${_pdfEsc(rep.KEGIATAN)}</strong>, bersama ini kami mengundang Saudara untuk mengajukan penawaran harga pengadaan bahan/material dengan spesifikasi teknis yang kami persyaratkan sebagai berikut:</p>
-        <table class="data-tbl">
-          <thead>
-            <tr>
-              <th style="width:32px;">No.</th>
-              <th>Rincian Barang / Material</th>
-              <th style="width:62px;">Volume</th>
-              <th style="width:62px;">Satuan</th>
-              <th style="width:92px;">Keterangan</th>
-            </tr>
-          </thead>
-          <tbody>${itemRows}</tbody>
-        </table>
-        <p>Apabila Saudara berminat dan bersedia melaksanakan pekerjaan pengadaan material tersebut, diminta segera mengajukan surat penawaran harga. Adapun surat penawaran dialamatkan kepada Ketua Tim Pelaksana Kegiatan (TPK) Desa Tegalsari Kecamatan Tegalsari paling lambat pada tanggal <strong>${_pdfEsc(rep.BATAS_WAKTU)}</strong>.</p>
-        <p>Demikian surat permintaan penawaran ini kami sampaikan, atas perhatian dan kerjasamanya disampaikan terima kasih.</p>
-        <table class="sign-tbl">
-          <tr>
-            <td style="width:55%;"></td>
-            <td style="width:45%;">
-              Tim Pelaksana Kegiatan<br>Pengadaan Barang/Jasa<br>Ketua,
-              <div class="sign-space"></div>
-              <div class="sign-name">${_pdfEsc(rep.KETUA_TPK)}</div>
-            </td>
-          </tr>
-        </table>
-      </div>
-    `);
-  });
-
-  // B. Surat Penawaran Harga (SPH) dari tiap kompetitor
-  suppliers.forEach(function (supItem, idx) {
-    const supMaster = (allData.supplier || []).find(s => s.nama === supItem.nama || s.id === supItem.id);
-    const tglSph = idx === 0 ? rep.TGL_S1 : (idx === 1 ? rep.TGL_S2 : rep.TGL_SPP);
-    const pemilik = (supMaster && supMaster.pemilik) || (idx === 0 ? rep.DIREKTUR_1 : rep.DIREKTUR_2) || '-';
-    const alamat = (supMaster && supMaster.alamatLengkap) || (idx === 0 ? rep.ALAMAT_1 : rep.ALAMAT_2) || '-';
-    const tempo = (supItem.pengiriman || 0) + ' Hari Kerja';
-    const bidPrices = Array.isArray(supItem.prices) ? supItem.prices : [];
-    let totalBid = 0;
-
-    const sphRows = items.map(function (it, i) {
-      const qty = Number(it.qty) || 0;
-      const harga = Number(bidPrices[i] !== undefined ? bidPrices[i] : (it.harga || 0)) || 0;
-      const sub = qty * harga;
-      totalBid += sub;
-      return `<tr>
-        <td class="tc">${i + 1}</td>
-        <td>${_pdfEsc(it.nama || '-')}</td>
-        <td class="tc">${qty}</td>
-        <td class="tc">${_pdfEsc(it.satuan || '-')}</td>
-        <td class="tr nowrap">${_pdfRp(harga)}</td>
-        <td class="tr nowrap">${_pdfRp(sub)}</td>
-        <td class="tc">Harga+Pajak</td>
-      </tr>`;
-    }).join('');
-
-    const finalTotal = Number(supItem.totalBid) || totalBid;
-    const terbilangTxt = terbilangAngka(Math.round(finalTotal)) + ' Rupiah';
-
-    pages.push(`
-      <div class="page-break">
-        ${_renderKopSupplierHtml(supMaster, supItem.nama, alamat)}
-        <div class="date-right">Tegalsari, ${_pdfEsc(tglSph)}</div>
-        <table class="meta-grid">
-          <tr>
-            <td style="width:14%;">Nomor</td><td style="width:2%;">:</td><td style="width:44%;">-</td>
-            <td style="width:40%;" rowspan="4">
-              Kepada Yth.<br>
-              <strong>Tim Pelaksana Kegiatan (TPK)</strong><br>
-              Di &ndash; <u>Desa Tegalsari</u>
-            </td>
-          </tr>
-          <tr><td>Sifat</td><td>:</td><td>Penting</td></tr>
-          <tr><td>Lampiran</td><td>:</td><td>-</td></tr>
-          <tr><td>Perihal</td><td>:</td><td><strong>Penawaran Pengadaan Material ${_pdfEsc(rep.KEGIATAN)} dari ${_pdfEsc(rep.SUMBER_DANA)} Tahun Anggaran ${_pdfEsc(rep.TAHUN_ANGGARAN)}</strong></td></tr>
-        </table>
-        <p>Menanggapi Surat Permintaan Penawaran (SPP) dari Tim Pelaksana Kegiatan (TPK) Desa Tegalsari Nomor: <strong>${_pdfEsc(rep.NO_SPP)}</strong> tanggal <strong>${_pdfEsc(rep.TGL_SPP)}</strong> perihal Permintaan Penawaran Harga Bahan/Material untuk proyek pembangunan fisik, maka dengan ini kami atas nama:</p>
-        <table class="meta-grid" style="margin-left:14px;width:95%;">
-          <tr><td style="width:26%;">Nama Perusahaan</td><td style="width:2%;">:</td><td><strong>${_pdfEsc(supItem.nama || '-')}</strong></td></tr>
-          <tr><td>Alamat</td><td>:</td><td>${_pdfEsc(alamat)}</td></tr>
-          <tr><td>Pimpinan/Pemilik</td><td>:</td><td><strong>${_pdfEsc(pemilik)}</strong></td></tr>
-        </table>
-        <p>Menyatakan sanggup dan bersedia untuk menyuplai serta mengirimkan kebutuhan bahan/material pembangunan untuk kegiatan <strong>${_pdfEsc(rep.KEGIATAN)}</strong> dengan rincian harga penawaran sebagai berikut:</p>
-        <table class="data-tbl">
-          <thead>
-            <tr>
-              <th style="width:28px;">No.</th>
-              <th>Rincian</th>
-              <th style="width:46px;">Qty</th>
-              <th style="width:52px;">Satuan</th>
-              <th style="width:80px;">Harga Satuan</th>
-              <th style="width:92px;">Jumlah</th>
-              <th style="width:76px;">Keterangan</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${sphRows}
-            <tr>
-              <td colspan="5" class="tr bold">Total</td>
-              <td class="tr bold nowrap">${_pdfRp(finalTotal)}</td>
-              <td></td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="avoid-break">
-          <p>Adapun total nilai harga penawaran yang kami ajukan adalah sebesar <strong>Rp ${_pdfRp(finalTotal)}</strong> (<em>${_pdfEsc(terbilangTxt)}</em>).</p>
-          <p>Kami menjamin bahwa seluruh material yang kami kirimkan memiliki kualitas terbaik sesuai spesifikasi yang diminta, dan kami sanggup menyelesaikan pengiriman barang ke lokasi fisik pembangunan dalam waktu <strong>${_pdfEsc(tempo)}</strong> setelah diterimanya Surat Pesanan resmi dari TPK.</p>
-          <p>Demikian Surat Penawaran Harga ini kami ajukan dengan penuh tanggung jawab, atas perhatian dan kesempatannya kami ucapkan terima kasih.</p>
-          <table class="sign-tbl">
-            <tr>
-              <td style="width:55%;"></td>
-              <td style="width:45%;">
-                Hormat Kami,<br>Direktur/Pimpinan<br><strong>${_pdfEsc(supItem.nama || '-')}</strong>
-                <div class="sign-space"></div>
-                <div class="sign-name">${_pdfEsc(pemilik)}</div>
-              </td>
-            </tr>
-          </table>
-        </div>
-      </div>
-    `);
-  });
-
-  // C. Berita Acara Evaluasi & Penetapan Pemenang
-  const supHeaders = suppliers.map(s => `<th>${_pdfEsc(s.nama || '-')}</th>`).join('');
-  const evalRows = items.map(function (it, i) {
-    const supCells = suppliers.map(function (s) {
-      const prices = Array.isArray(s.prices) ? s.prices : [];
-      const h = Number(prices[i] !== undefined ? prices[i] : (it.harga || 0)) || 0;
-      return `<td class="tr nowrap">${_pdfRp(h)}</td>`;
-    }).join('');
-    return `<tr>
-      <td class="tc">${i + 1}</td>
-      <td>${_pdfEsc(it.nama || '-')}</td>
-      <td class="tc">${_pdfEsc(it.qty || 0)}</td>
-      <td class="tc">${_pdfEsc(it.satuan || '-')}</td>
-      ${supCells}
-    </tr>`;
-  }).join('');
-
-  const totalCells = suppliers.map(s => `<td class="tr bold nowrap">${_pdfRp(s.totalBid || 0)}</td>`).join('');
-  const tempoCells = suppliers.map(s => `<td class="tc">${_pdfEsc((s.pengiriman || 0) + ' Hari Kerja')}</td>`).join('');
-
-  pages.push(`
-    <div class="page-break">
-      ${_renderKopTpkHtml()}
-      <div class="date-right">Tegalsari, ${_pdfEsc(rep.TGL_EVALUASI)}</div>
-      <table class="meta-grid">
-        <tr>
-          <td style="width:14%;">Nomor</td><td style="width:2%;">:</td><td style="width:44%;">${_pdfEsc(rep.NO_EVALUASI !== '-' ? rep.NO_EVALUASI : rep.NO_SPP)}</td>
-          <td style="width:40%;" rowspan="4">
-            Kepada Yth.<br>
-            1. Kepala Desa Tegalsari<br>
-            2. Pelaksana Kegiatan<br>
-            Di &ndash; <u>TEGALSARI</u>
-          </td>
-        </tr>
-        <tr><td>Sifat</td><td>:</td><td>Segera</td></tr>
-        <tr><td>Lampiran</td><td>:</td><td>-</td></tr>
-        <tr><td>Perihal</td><td>:</td><td><strong>Penetapan Penyedia Material ${_pdfEsc(rep.KEGIATAN)} dari ${_pdfEsc(rep.SUMBER_DANA)} Tahun Anggaran ${_pdfEsc(rep.TAHUN_ANGGARAN)}</strong></td></tr>
-      </table>
-      <p>Pada hari ini, tanggal <strong>${_pdfEsc(rep.TGL_EVALUASI)}</strong>, bertempat di Kantor Desa Tegalsari, kami yang bertanda tangan di bawah ini, Tim Pelaksana Kegiatan (TPK) Desa Tegalsari, telah melaksanakan rapat evaluasi penawaran harga dan menetapkan pemenang lelang untuk paket pekerjaan:</p>
-      <table class="meta-grid" style="margin-left:14px;width:95%;">
-        <tr><td style="width:24%;">Kegiatan</td><td style="width:2%;">:</td><td><strong>${_pdfEsc(rep.KEGIATAN)}</strong></td></tr>
-        <tr><td>Tahun Anggaran</td><td>:</td><td>${_pdfEsc(rep.TAHUN_ANGGARAN)}</td></tr>
-        <tr><td>Sumber Dana</td><td>:</td><td>${_pdfEsc(rep.SUMBER_DANA)}</td></tr>
-      </table>
-      <p>Berdasarkan hasil pembukaan dokumen Surat Penawaran Harga (SPH) yang masuk sebelum batas waktu penutupan, berikut adalah rincian perbandingan harga penawaran dari para supplier rekanan:</p>
-      <table class="data-tbl">
-        <thead>
-          <tr>
-            <th style="width:28px;">NO.</th>
-            <th>Uraian</th>
-            <th style="width:46px;">Qty</th>
-            <th style="width:52px;">Satuan</th>
-            ${supHeaders}
-          </tr>
-        </thead>
-        <tbody>
-          ${evalRows}
-          <tr><td colspan="4" class="tr bold">Nilai Total</td>${totalCells}</tr>
-          <tr><td colspan="4" class="tr bold">Waktu Pengiriman</td>${tempoCells}</tr>
-        </tbody>
-      </table>
-
-      <div class="avoid-break">
-        <p class="bold" style="margin-top:10px;">1. METODE DAN KRITERIA EVALUASI</p>
-        <p>Evaluasi dilakukan oleh TPK dengan menggunakan metode kualifikasi teknis dan harga terendah dengan ketentuan sebagai berikut:</p>
-        <ol>
-          <li><strong>Kesesuaian Spesifikasi:</strong> Material yang ditawarkan wajib memenuhi standar kualitas.</li>
-          <li><strong>Kriteria Harga Terendah:</strong> Penawaran harga total yang sah dan paling efisien.</li>
-          <li><strong>Kapasitas Pengiriman:</strong> Sanggup menyuplai material ke lokasi proyek tanpa mengganggu target lini waktu pengerjaan fisik.</li>
-        </ol>
-
-        <p class="bold">2. KEPUTUSAN DAN PENETAPAN PEMENANG</p>
-        <p>Berdasarkan matriks komparasi dan kriteria evaluasi di atas, TPK menetapkan Pemenang Lelang Pengadaan Barang/Jasa ini adalah:</p>
-        <ul>
-          <li>Nama Toko/Perusahaan: <strong>${_pdfEsc(rep.PEMENANG)}</strong></li>
-          <li>Nilai Kontrak Final: <strong>Rp ${_pdfEsc(rep.TOTAL_MENANG)}</strong></li>
-          <li>Terbilang: <em>${_pdfEsc(rep.TERBILANG_MENANG)}</em></li>
-          <li>Dasar Pemilihan: ${_pdfEsc(rep.KRITERIA)}</li>
-        </ul>
-        <p><strong>Justifikasi Keputusan:</strong> ${_pdfEsc(rep.CATATAN_EVALUASI)}</p>
-
-        <p class="bold">3. LEMBAR PENGESAHAN KEPUTUSAN</p>
-        <p>Demikian Berita Acara ini dibuat dengan sebenar-benarnya untuk digunakan sebagaimana mestinya.</p>
-        <table class="sign-tbl">
-          <tr>
-            <td style="width:46%;">
-              Pelaksana Kegiatan
-              <div class="sign-space"></div>
-              <div class="sign-name">${_pdfEsc(rep.PELAKSANA)}</div>
-            </td>
-            <td style="width:54%;">
-              Tim Pelaksana Kegiatan<br>Pengadaan Barang/Jasa
-              <div class="tpk-list">
-                <div class="tpk-row">1. ${_pdfEsc(rep.KETUA_TPK)} &nbsp;: ..........................</div>
-                <div class="tpk-row">2. ${_pdfEsc(rep.SEKRETARIS_TPK)} &nbsp;: ..........................</div>
-                <div class="tpk-row">3. ${_pdfEsc(rep.ANGGOTA_TPK)} &nbsp;: ..........................</div>
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <td colspan="2" style="padding-top:14px;">
-              Mengetahui,<br>Kepala Desa Tegalsari
-              <div class="sign-space"></div>
-              <div class="sign-name">${_pdfEsc(rep.KADES)}</div>
-            </td>
-          </tr>
-        </table>
-      </div>
-    </div>
-  `);
-
-  return _wrapSpjPdfHtml('SPJ Lelang - ' + rep.KEGIATAN, pages.join('\n'), 'portrait');
-}
-
-// ---------- 2. SPJ PENGADAAN BARANG (9 HALAMAN LENGKAP) ----------
-function buildSpjBarangPdfHtml(obj, allData, rep) {
-  const items = _pdfParseArr(obj.items);
-  const supMaster = (allData.supplier || []).find(s => s.id === obj.penyediaId || s.nama === obj.penyedia);
-
-  const pesanRows = items.map((it, i) => `
-    <tr>
-      <td class="tc">${i + 1}</td>
-      <td>${_pdfEsc(it.nama || '-')}</td>
-      <td class="tc">${_pdfEsc(it.qty || 0)}</td>
-      <td class="tc">${_pdfEsc(it.satuan || '-')}</td>
-      <td class="tc">Harga+Pajak</td>
-    </tr>
-  `).join('');
-
-  const lampPeriksaRows = items.map((it, i) => `
-    <tr>
-      <td class="tc">${i + 1}</td>
-      <td>${_pdfEsc(it.nama || '-')}</td>
-      <td class="tc">${_pdfEsc(it.satuan || '-')}</td>
-      <td class="tc">${_pdfEsc(it.qty || 0)}</td>
-      <td class="tc">${_pdfEsc(it.qty || 0)}</td>
-      <td class="tc">-</td>
-      <td class="tc">${_pdfEsc(it.qty || 0)}</td>
-      <td class="tc">100%</td>
-      <td class="tc">Baik</td>
-      <td class="tc">-</td>
-    </tr>
-  `).join('');
-
-  const lampTerimaRows = items.map((it, i) => `
-    <tr>
-      <td class="tc">${i + 1}</td>
-      <td>${_pdfEsc(it.nama || '-')}</td>
-      <td class="tc">${_pdfEsc(it.satuan || '-')}</td>
-      <td class="tc">${_pdfEsc(it.qty || 0)}</td>
-      <td class="tc">${_pdfEsc(it.qty || 0)}</td>
-      <td class="tc">-</td>
-      <td class="tc">${_pdfEsc(it.qty || 0)}</td>
-      <td class="tc">100%</td>
-      <td class="tc">Diterima</td>
-      <td class="tc">-</td>
-    </tr>
-  `).join('');
-
-  const notaRows = items.map(it => {
-    const sub = Number(it.total) || ((Number(it.qty) || 0) * (Number(it.harga) || 0));
-    return `<tr>
-      <td class="tc nowrap">${_pdfEsc(it.qty || 0)} ${_pdfEsc(it.satuan || '')}</td>
-      <td>${_pdfEsc(it.nama || '-')}</td>
-      <td class="tr nowrap">${_pdfRp(it.harga || 0)}</td>
-      <td class="tr nowrap">${_pdfRp(sub)}</td>
-    </tr>`;
-  }).join('');
-
-  const kwitansiRincian = items.map(it => `&ndash; ${_pdfEsc(it.nama || '-')} (${_pdfEsc(it.qty || 0)} ${_pdfEsc(it.satuan || '')})`).join('<br>');
-  const kopSupplierHtml = _renderKopSupplierHtml(supMaster, rep.SUPLAYER, rep.ALAMAT_SUPLAYER);
-
-  const html = `
-    <!-- HALAMAN 1: SURAT PEMESANAN -->
-    <div>
-      ${_renderKopTpkHtml()}
-      <div class="date-right">Tegalsari, ${_pdfEsc(rep.TGL_PEMESANAN)}</div>
-      <table class="meta-grid">
-        <tr>
-          <td style="width:14%;">Nomor</td><td style="width:2%;">:</td><td style="width:44%;">${_pdfEsc(rep.NO_SPJ)}</td>
-          <td style="width:40%;" rowspan="4">
-            Kepada Yth.<br>
-            <strong>&ldquo;${_pdfEsc(rep.SUPLAYER)}&rdquo;</strong><br>
-            Di &ndash; <u>${_pdfEsc(rep.ALAMAT_SINGKAT_SUPLAYER || 'TEGALSARI')}</u>
-          </td>
-        </tr>
-        <tr><td>Sifat</td><td>:</td><td>Segera</td></tr>
-        <tr><td>Lampiran</td><td>:</td><td>-</td></tr>
-        <tr><td>Perihal</td><td>:</td><td><strong>Pemesanan Material ${_pdfEsc(rep.KEGIATAN)} dari ${_pdfEsc(rep.SUMBER_DANA)} Tahun Anggaran ${_pdfEsc(rep.TAHUN_ANGGARAN)}</strong></td></tr>
-      </table>
-      <p>Sehubungan dengan pelaksanaan kegiatan/pekerjaan <strong>${_pdfEsc(rep.KEGIATAN)}</strong>, bersama ini mohon dapat dipenuhi kebutuhan pengadaan Barang/Jasa kegiatan belanja bahan pembangunan dengan rincian sebagai berikut:</p>
-      <table class="data-tbl">
-        <thead>
-          <tr><th style="width:32px;">No.</th><th>Rincian</th><th style="width:65px;">Volume</th><th style="width:65px;">Satuan</th><th style="width:92px;">Keterangan</th></tr>
-        </thead>
-        <tbody>${pesanRows}</tbody>
-      </table>
-      <p>Demikian untuk menjadi maklum dan atas kerjasamanya disampaikan terima kasih.</p>
-      <table class="sign-tbl">
-        <tr>
-          <td style="width:55%;"></td>
-          <td style="width:45%;">
-            Tim Pelaksana Kegiatan<br>Pengadaan Barang/Jasa<br>Ketua,
-            <div class="sign-space"></div>
-            <div class="sign-name">${_pdfEsc(rep.TPK_1)}</div>
-          </td>
-        </tr>
-      </table>
-    </div>
-
-    <!-- HALAMAN 2: BERITA ACARA PEMERIKSAAN BARANG/JASA -->
-    <div class="page-break">
-      ${_renderKopTpkHtml()}
-      <div class="doc-heading">
-        <div class="doc-heading-title">BERITA ACARA PEMERIKSAAN BARANG/JASA</div>
-        <div class="doc-heading-no">Nomor : ${_pdfEsc(rep.NO_SPJ)}</div>
-      </div>
-      <p>Pada hari ini <strong>${_pdfEsc(rep.HARI_PEMERIKSAAN)}</strong> tanggal <strong>${_pdfEsc(rep.TANGGAL_TERBILANG_PEMERIKSAAN)}</strong> bulan <strong>${_pdfEsc(rep.BULAN_PEMERIKSAAN)}</strong> tahun <strong>${_pdfEsc(rep.TAHUN_TERBILANG_PEMERIKSAAN)}</strong> pada pukul <strong>${_pdfEsc(rep.WAKTU_PEMERIKSAAN)} WIB</strong> bertempat di Kantor Desa Tegalsari, kami yang bertanda tangan di bawah ini, berdasarkan Surat Keputusan Kepala Desa Tegalsari Nomor: <strong>${_pdfEsc(rep.SK_TPK_1)}</strong> tanggal <strong>${_pdfEsc(rep.TGL_SK_TPK_1)}</strong> tentang Penetapan Tim Pelaksana Kegiatan Pengadaan Barang/Jasa Desa Tegalsari Tahun ${_pdfEsc(rep.TAHUN_ANGGARAN)}, telah melakukan pemeriksaan atas pekerjaan pengadaan bahan material bangunan yang dikerjakan Penyedia barang/jasa dari <strong>&ldquo;${_pdfEsc(rep.SUPLAYER)}&rdquo;</strong>. Rapat dipimpin oleh Ketua Tim Pelaksana Kegiatan Pengadaan Barang/Jasa Desa Tegalsari bersama pihak Penyedia barang/jasa dengan hasil sebagai berikut:</p>
-      <ol>
-        <li>Bahwa Tim Pelaksana Kegiatan Desa Tegalsari telah memeriksa dan dengan ini menyatakan <strong>MENERIMA</strong> hasil pekerjaan yang telah diserahkan oleh penyedia barang/jasa dari <strong>&ldquo;${_pdfEsc(rep.SUPLAYER)}&rdquo;</strong>.</li>
-        <li>Penyedia barang/jasa dari <strong>&ldquo;${_pdfEsc(rep.SUPLAYER)}&rdquo;</strong> menerima hasil Berita Acara ini dan untuk selanjutnya segera melanjutkan ke proses berikutnya.</li>
-      </ol>
-      <p>Demikian Berita Acara ini dibuat untuk dipertanggungjawabkan sesuai peraturan perundang-undangan yang berlaku.</p>
-      <table class="sign-tbl">
-        <tr>
-          <td style="width:46%;">
-            Direktur/Pimpinan<br><strong>${_pdfEsc(rep.SUPLAYER)}</strong>
-            <div class="sign-space"></div>
-            <div class="sign-name">${_pdfEsc(rep.DIREKTUR)}</div>
-          </td>
-          <td style="width:54%;">
-            Tim Pelaksana Kegiatan<br>Pengadaan Barang/Jasa
-            <div class="tpk-list">
-              <div class="tpk-row">1. ${_pdfEsc(rep.TPK_1)} &nbsp;: ..........................</div>
-              <div class="tpk-row">2. ${_pdfEsc(rep.TPK_2)} &nbsp;: ..........................</div>
-              <div class="tpk-row">3. ${_pdfEsc(rep.TPK_3)} &nbsp;: ..........................</div>
-            </div>
-          </td>
-        </tr>
-        <tr>
-          <td colspan="2" style="padding-top:14px;">
-            Pelaksana Kegiatan
-            <div class="sign-space"></div>
-            <div class="sign-name">${_pdfEsc(rep.PELAKSANA)}</div>
-          </td>
-        </tr>
-      </table>
-    </div>
-
-    <!-- HALAMAN 3: LAMPIRAN BA PEMERIKSAAN -->
-    <div class="page-break">
-      <table class="meta-grid" style="width:65%;margin-left:auto;">
-        <tr><td style="width:28%;">Lampiran</td><td style="width:3%;">:</td><td>Berita Acara Pemeriksaan Barang/Jasa</td></tr>
-        <tr><td>Nomor</td><td>:</td><td>${_pdfEsc(rep.NO_SPJ)}</td></tr>
-        <tr><td>Tanggal</td><td>:</td><td>${_pdfEsc(rep.TGL_PERIKSA)}</td></tr>
-      </table>
-      <table class="data-tbl">
-        <thead>
-          <tr>
-            <th rowspan="2" style="width:26px;">NO</th>
-            <th rowspan="2">URAIAN</th>
-            <th rowspan="2" style="width:48px;">SATUAN</th>
-            <th colspan="4">VOLUME</th>
-            <th rowspan="2" style="width:62px;">TINGKAT<br>SELESAI (%)</th>
-            <th colspan="2">KETERANGAN</th>
-          </tr>
-          <tr>
-            <th style="width:44px;">Pesanan</th>
-            <th style="width:44px;">Saat ini</th>
-            <th style="width:44px;">s/d Lalu</th>
-            <th style="width:44px;">s/d Kini</th>
-            <th style="width:46px;">Baik</th>
-            <th style="width:46px;">Tidak Baik</th>
-          </tr>
-          <tr style="font-size:8pt;background:#f8fafc;">
-            <th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th>
-          </tr>
-        </thead>
-        <tbody>${lampPeriksaRows}</tbody>
-      </table>
-      <table class="sign-tbl">
-        <tr>
-          <td style="width:46%;">
-            Direktur/Pimpinan<br><strong>${_pdfEsc(rep.SUPLAYER)}</strong>
-            <div class="sign-space"></div>
-            <div class="sign-name">${_pdfEsc(rep.DIREKTUR)}</div>
-          </td>
-          <td style="width:54%;">
-            Tim Pelaksana Kegiatan<br>Pengadaan Barang/Jasa
-            <div class="tpk-list">
-              <div class="tpk-row">1. ${_pdfEsc(rep.TPK_1)} &nbsp;: ..........................</div>
-              <div class="tpk-row">2. ${_pdfEsc(rep.TPK_2)} &nbsp;: ..........................</div>
-              <div class="tpk-row">3. ${_pdfEsc(rep.TPK_3)} &nbsp;: ..........................</div>
-            </div>
-          </td>
-        </tr>
-      </table>
-    </div>
-
-    <!-- HALAMAN 4: BERITA ACARA PENERIMAAN BARANG/JASA -->
-    <div class="page-break">
-      ${_renderKopTpkHtml()}
-      <div class="doc-heading">
-        <div class="doc-heading-title">BERITA ACARA PENERIMAAN BARANG/JASA</div>
-        <div class="doc-heading-no">Nomor : ${_pdfEsc(rep.NO_SPJ)}</div>
-      </div>
-      <p>Pada hari ini <strong>${_pdfEsc(rep.HARI_PENERIMAAN)}</strong> tanggal <strong>${_pdfEsc(rep.TANGGAL_TERBILANG_PENERIMAAN)}</strong> bulan <strong>${_pdfEsc(rep.BULAN_PENERIMAAN)}</strong> tahun <strong>${_pdfEsc(rep.TAHUN_TERBILANG_PENERIMAAN)}</strong> kami yang bertanda tangan di bawah ini:</p>
-      <table class="meta-grid" style="margin-left:14px;width:95%;">
-        <tr><td style="width:18%;">Nama</td><td style="width:2%;">:</td><td><strong>${_pdfEsc(rep.TPK_1)}</strong></td></tr>
-        <tr><td>Jabatan</td><td>:</td><td>Ketua Tim Pelaksana Kegiatan Pengadaan Barang/Jasa Desa Tegalsari Kecamatan Tegalsari Kabupaten Banyuwangi Tahun Anggaran ${_pdfEsc(rep.TAHUN_ANGGARAN)}</td></tr>
-      </table>
-      <p>Berdasarkan Surat Keputusan Kepala Desa Tegalsari tanggal <strong>${_pdfEsc(rep.TGL_SK_TPK_1)}</strong> Nomor: <strong>${_pdfEsc(rep.SK_TPK_1)}</strong> tentang Penetapan Tim Pelaksana Kegiatan Pengadaan Barang/Jasa Desa Tegalsari Tahun Anggaran ${_pdfEsc(rep.TAHUN_ANGGARAN)}, telah menerima barang yang diserahkan oleh:</p>
-      <div style="text-align:center;margin:6px 0 10px 0;">
-        <strong>${_pdfEsc(rep.SUPLAYER)}</strong><br>
-        <span style="font-size:9.5pt;">Alamat: ${_pdfEsc(rep.ALAMAT_SUPLAYER)}</span>
-      </div>
-      <p>Sesuai dengan nota pengiriman barang sebagaimana tersebut di bawah ini:</p>
-      <table class="data-tbl">
-        <thead>
-          <tr><th style="width:88px;">BANYAKNYA</th><th>NAMA BARANG</th><th style="width:92px;">HARGA SATUAN</th><th style="width:102px;">JUMLAH</th></tr>
-        </thead>
-        <tbody>
-          ${notaRows}
-          <tr><td colspan="3" class="tr bold">TOTAL</td><td class="tr bold nowrap">${_pdfEsc(rep.TOTAL_BELANJA)}</td></tr>
-        </tbody>
-      </table>
-      <p>Demikian Berita Acara Penerimaan Barang ini dibuat untuk dipergunakan sebagaimana mestinya.</p>
-      <table class="sign-tbl">
-        <tr>
-          <td style="width:50%;">
-            Yang Menerima,<br>Tim Pelaksana Kegiatan<br>Pengadaan Barang/Jasa<br>Ketua,
-            <div class="sign-space"></div>
-            <div class="sign-name">${_pdfEsc(rep.TPK_1)}</div>
-          </td>
-          <td style="width:50%;">
-            Yang Menyerahkan,<br>Penyedia Barang/Jasa<br><strong>${_pdfEsc(rep.SUPLAYER)}</strong><br>&nbsp;
-            <div class="sign-space"></div>
-            <div class="sign-name">${_pdfEsc(rep.DIREKTUR)}</div>
-          </td>
-        </tr>
-        <tr>
-          <td colspan="2" style="padding-top:12px;">
-            Menyetujui,<br>Pelaksana Kegiatan
-            <div class="sign-space"></div>
-            <div class="sign-name">${_pdfEsc(rep.PELAKSANA)}</div>
-          </td>
-        </tr>
-      </table>
-    </div>
-
-    <!-- HALAMAN 5: LAMPIRAN BA PENERIMAAN -->
-    <div class="page-break">
-      <table class="meta-grid" style="width:65%;margin-left:auto;">
-        <tr><td style="width:28%;">Lampiran</td><td style="width:3%;">:</td><td>Berita Acara Penerimaan Barang/Jasa</td></tr>
-        <tr><td>Nomor</td><td>:</td><td>${_pdfEsc(rep.NO_SPJ)}</td></tr>
-        <tr><td>Tanggal</td><td>:</td><td>${_pdfEsc(rep.TGL_PENERIMAAN)}</td></tr>
-      </table>
-      <table class="data-tbl">
-        <thead>
-          <tr>
-            <th rowspan="2" style="width:26px;">NO</th>
-            <th rowspan="2">URAIAN</th>
-            <th rowspan="2" style="width:46px;">SAT</th>
-            <th colspan="4">VOLUME</th>
-            <th rowspan="2" style="width:62px;">TINGKAT<br>SELESAI (%)</th>
-            <th colspan="2">KETERANGAN</th>
-          </tr>
-          <tr>
-            <th style="width:44px;">Pesanan</th>
-            <th style="width:44px;">Saat ini</th>
-            <th style="width:44px;">s/d Lalu</th>
-            <th style="width:44px;">s/d Kini</th>
-            <th style="width:52px;">Diterima</th>
-            <th style="width:44px;">Ditolak</th>
-          </tr>
-          <tr style="font-size:8pt;background:#f8fafc;">
-            <th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th>
-          </tr>
-        </thead>
-        <tbody>${lampTerimaRows}</tbody>
-      </table>
-      <table class="sign-tbl">
-        <tr>
-          <td style="width:50%;">
-            Direktur/Pimpinan<br><strong>${_pdfEsc(rep.SUPLAYER)}</strong>
-            <div class="sign-space"></div>
-            <div class="sign-name">${_pdfEsc(rep.DIREKTUR)}</div>
-          </td>
-          <td style="width:50%;">
-            Tim Pelaksana Kegiatan<br>Pengadaan Barang/Jasa<br>Ketua,
-            <div class="sign-space"></div>
-            <div class="sign-name">${_pdfEsc(rep.TPK_1)}</div>
-          </td>
-        </tr>
-      </table>
-    </div>
-
-    <!-- HALAMAN 6: PERMOHONAN PEMBAYARAN -->
-    <div class="page-break">
-      ${kopSupplierHtml}
-      <div class="date-right">Tegalsari, ${_pdfEsc(rep.TGL_PERMOHONAN)}</div>
-      <table class="meta-grid">
-        <tr>
-          <td style="width:56%;vertical-align:bottom;">Perihal : <strong>Permohonan Pembayaran</strong></td>
-          <td style="width:44%;">
-            Kepada Yth.<br>
-            <strong>Kepala Desa Tegalsari</strong><br>
-            Di &ndash; <u>TEGALSARI</u>
-          </td>
-        </tr>
-      </table>
-      <p style="margin-top:14px;">Sehubungan dengan telah kami kirimnya sebagian/seluruh kebutuhan pengadaan bahan material sesuai Nota terlampir untuk kegiatan/pekerjaan pembangunan:</p>
-      <p style="text-align:center;font-weight:bold;margin:8px 0;">&ldquo;${_pdfEsc(rep.KEGIATAN)}&rdquo;</p>
-      <p>Sesuai Surat Pemesanan Nomor: <strong>${_pdfEsc(rep.NO_SPJ)}</strong> tanggal <strong>${_pdfEsc(rep.TGL_PEMESANAN)}</strong>, maka bersama ini kami mengajukan permohonan pembayaran atas barang/jasa dimaksud (nota terlampir) sebesar <strong>Rp ${_pdfEsc(rep.TOTAL_BELANJA)}</strong> (<em>${_pdfEsc(rep.TERBILANG)}</em>).</p>
-      <p>Demikian untuk menjadikan maklum.</p>
-      <table class="sign-tbl">
-        <tr>
-          <td style="width:55%;"></td>
-          <td style="width:45%;">
-            Hormat Kami,<br><strong>${_pdfEsc(rep.SUPLAYER)}</strong>
-            <div class="sign-space"></div>
-            <div class="sign-name">${_pdfEsc(rep.DIREKTUR)}</div>
-          </td>
-        </tr>
-      </table>
-    </div>
-
-    <!-- HALAMAN 7: NOTA PEMBELIAN -->
-    <div class="page-break">
-      ${kopSupplierHtml}
-      <table class="meta-grid">
-        <tr>
-          <td style="width:55%;"><strong>NOTA No.</strong> ............................</td>
-          <td style="width:45%;text-align:right;">
-            Tegalsari, ${_pdfEsc(rep.TGL_PERMOHONAN)}<br>
-            Kepada Yth. <strong>DESA TEGALSARI</strong>
-          </td>
-        </tr>
-      </table>
-      <table class="data-tbl">
-        <thead>
-          <tr><th style="width:88px;">BANYAKNYA</th><th>NAMA BARANG</th><th style="width:92px;">HARGA SATUAN</th><th style="width:102px;">JUMLAH</th></tr>
-        </thead>
-        <tbody>
-          ${notaRows}
-          <tr><td colspan="3" class="tr bold">TOTAL</td><td class="tr bold nowrap">${_pdfEsc(rep.TOTAL_BELANJA)}</td></tr>
-        </tbody>
-      </table>
-      <table class="sign-tbl">
-        <tr>
-          <td style="width:50%;">
-            Tanda Terima,<br>Tim Pelaksana Kegiatan<br>Pengadaan Barang/Jasa<br>Ketua,
-            <div class="sign-space"></div>
-            <div class="sign-name">${_pdfEsc(rep.TPK_1)}</div>
-          </td>
-          <td style="width:50%;">
-            Hormat Kami,<br><strong>${_pdfEsc(rep.SUPLAYER)}</strong><br>&nbsp;<br>&nbsp;
-            <div class="sign-space"></div>
-            <div class="sign-name">${_pdfEsc(rep.DIREKTUR)}</div>
-          </td>
-        </tr>
-      </table>
-    </div>
-
-    <!-- HALAMAN 8: LAPORAN HASIL PEKERJAAN -->
-    <div class="page-break">
-      ${_renderKopTpkHtml()}
-      <div class="date-right">Tegalsari, ${_pdfEsc(rep.TGL_LAPORAN)}</div>
-      <table class="meta-grid">
-        <tr>
-          <td style="width:14%;">Nomor</td><td style="width:2%;">:</td><td style="width:44%;">${_pdfEsc(rep.NO_SPJ)}</td>
-          <td style="width:40%;" rowspan="4">
-            Kepada Yth.<br>
-            <strong>Pelaksana Kegiatan</strong><br>
-            Desa Tegalsari<br>
-            Di &ndash; <u>TEGALSARI</u>
-          </td>
-        </tr>
-        <tr><td>Sifat</td><td>:</td><td>Segera</td></tr>
-        <tr><td>Lampiran</td><td>:</td><td>-</td></tr>
-        <tr><td>Perihal</td><td>:</td><td><strong>Laporan Hasil Pekerjaan</strong></td></tr>
-      </table>
-      <p style="margin-top:10px;">Berdasarkan Keputusan Kepala Desa Nomor: <strong>${_pdfEsc(rep.SK_TPK_1)}</strong> Tahun ${_pdfEsc(rep.TAHUN_ANGGARAN)} tentang Penetapan Tim Pelaksana Kegiatan dan Berita Acara Pemeriksaan/Penerimaan Barang/Jasa Nomor: <strong>${_pdfEsc(rep.NO_SPJ)}</strong> tanggal <strong>${_pdfEsc(rep.TGL_PERIKSA)}</strong>, maka dengan ini kami laporkan bahwa pada tanggal <strong>${_pdfEsc(rep.TGL_LAPORAN)}</strong> kegiatan pengadaan material <strong>${_pdfEsc(rep.KEGIATAN)}</strong> yang dikerjakan oleh <strong>${_pdfEsc(rep.SUPLAYER)}</strong> telah dilaksanakan mencapai <strong>100% (Seratus Persen)</strong>. Adapun dokumen sebagaimana terlampir.</p>
-      <p>Demikian atas perhatiannya diucapkan terima kasih.</p>
-      <table class="sign-tbl">
-        <tr>
-          <td style="width:55%;"></td>
-          <td style="width:45%;">
-            Tim Pelaksana Kegiatan<br>Pengadaan Barang/Jasa<br>Ketua,
-            <div class="sign-space"></div>
-            <div class="sign-name">${_pdfEsc(rep.TPK_1)}</div>
-          </td>
-        </tr>
-      </table>
-    </div>
-
-    <!-- HALAMAN 9: TANDA BUKTI PENGELUARAN UANG (KWITANSI) -->
-    <div class="page-break">
-      <div class="kwitansi-box">
-        <table class="meta-grid" style="margin-bottom:6px;font-size:9.5pt;">
-          <tr><td style="width:18%;">Kantor Desa</td><td style="width:2%;">:</td><td>Tegalsari Kecamatan Tegalsari</td></tr>
-          <tr><td>Kabupaten</td><td>:</td><td>Banyuwangi</td></tr>
-        </table>
-        <div class="kwitansi-title">TANDA BUKTI PENGELUARAN UANG</div>
-        <table class="meta-grid">
-          <tr><td style="width:24%;">Telah terima dari</td><td style="width:2%;">:</td><td><strong>Kaur Keuangan Desa Tegalsari</strong></td></tr>
-          <tr><td>Uang Sebesar</td><td>:</td><td><span class="kwitansi-amount">Rp ${_pdfEsc(rep.TOTAL_BELANJA)}</span></td></tr>
-          <tr><td>Terbilang</td><td>:</td><td><em>(${_pdfEsc(rep.TERBILANG)})</em></td></tr>
-          <tr>
-            <td>Sebagai Pembayaran</td><td>:</td>
-            <td>
-              Belanja Kebutuhan <strong>${_pdfEsc(rep.KEGIATAN)}</strong><br>
-              <div style="font-size:9.2pt;margin-top:3px;">${kwitansiRincian}</div>
-            </td>
-          </tr>
-        </table>
-        <div class="date-right" style="margin-top:14px;">Tegalsari, ${_pdfEsc(rep.TGL_PEMBAYARAN)}</div>
-        <table class="sign-tbl" style="margin-top:6px;">
-          <tr>
-            <td style="width:50%;">
-              Yang Memberi,<br>Kaur Keuangan
-              <div class="sign-space"></div>
-              <div class="sign-name">${_pdfEsc(rep.BENDAHARA)}</div>
-            </td>
-            <td style="width:50%;">
-              Yang Menerima,<br><strong>${_pdfEsc(rep.SUPLAYER)}</strong>
-              <div class="sign-space"></div>
-              <div class="sign-name">${_pdfEsc(rep.DIREKTUR)}</div>
-            </td>
-          </tr>
-          <tr>
-            <td colspan="2" style="padding-top:14px;">
-              Mengetahui,<br><strong>KEPALA DESA TEGALSARI</strong>
-              <div class="sign-space"></div>
-              <div class="sign-name">${_pdfEsc(rep.KADES)}</div>
-            </td>
-          </tr>
-        </table>
-      </div>
-    </div>
-  `;
-
-  return _wrapSpjPdfHtml('SPJ Pengadaan - ' + rep.KEGIATAN, html, 'portrait');
-}
-
-// ---------- 3. SPJ PEKERJA / DAFTAR UPAH (3 BAGIAN RAPI, ANTI TANDA TANGAN TERPOTONG) ----------
-function buildSpjPekerjaPdfHtml(obj, allData, rep) {
-  const details = _pdfParseArr(obj.details);
-  const matchedKeg = (allData.kegiatan || []).find(k => k.nama === obj.proyek || k.nama === obj.kegiatan);
-  const lokasiStr = (matchedKeg && matchedKeg.lokasi) ? matchedKeg.lokasi : 'Desa Tegalsari';
-  const siklus = Math.max(1, parseInt(obj.siklus, 10) || 1);
-  const totalDays = siklus * 7;
-
-  // Hitung tanggal per kolom absensi
-  const monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
-  const dateHeaders = [];
-  const startDt = obj.tglMulai ? new Date(obj.tglMulai) : new Date();
-  for (let d = 0; d < totalDays; d++) {
-    const dt = new Date(startDt.getTime());
-    dt.setDate(startDt.getDate() + d);
-    dateHeaders.push(String(dt.getDate()).padStart(2, '0') + ' ' + monthsShort[dt.getMonth()]);
-  }
-
-  let countL = 0, countP = 0, countRtm = 0, countPenganggur = 0;
-  const calonRows = details.map(function (w, i) {
-    const g = String(w.gender || 'L').toUpperCase();
-    if (g === 'P') countP++; else countL++;
-    const ket = String(w.ket || 'Penganggur');
-    if (ket.toLowerCase().includes('rtm')) countRtm++; else countPenganggur++;
-    return `<tr>
-      <td class="tc">${i + 1}</td>
-      <td>${_pdfEsc(w.nama || '-')}</td>
-      <td class="tc">${_pdfEsc(w.role || 'Pekerja')}</td>
-      <td class="tc">${_pdfEsc(g)}</td>
-      <td class="tc">${_pdfEsc(ket)}</td>
-    </tr>`;
-  }).join('');
-
-  let grandTotalHok = 0;
-  const hadirRows = details.map(function (w, i) {
-    const keh = Array.isArray(w.kehadiran) ? w.kehadiran : [];
-    const totalHadir = sumWorkerAttendance(keh, w.hadir);
-    grandTotalHok += totalHadir;
-    const dayCells = dateHeaders.map(function (_, dIdx) {
-      const v = getAttendanceValue(keh[dIdx]);
-      const disp = v === 0 ? '-' : (v === 0.5 ? '0,5' : String(v));
-      return `<td class="tc" style="font-size:8.5pt;">${disp}</td>`;
-    }).join('');
-    return `<tr>
-      <td class="tc">${i + 1}</td>
-      <td>${_pdfEsc(w.nama || '-')}</td>
-      <td class="tc">${_pdfEsc(w.role || 'Pekerja')}</td>
-      <td class="tc">${_pdfEsc(w.gender || 'L')}</td>
-      ${dayCells}
-      <td class="tc bold">${totalHadir}</td>
-    </tr>`;
-  }).join('');
-
-  let grandKotor = 0;
-  const bayarRows = details.map(function (w, i) {
-    const totalHadir = sumWorkerAttendance(w.kehadiran, w.hadir);
-    const tarif = Number(w.harian) || 0;
-    const sub = Math.round(totalHadir * tarif);
-    grandKotor += sub;
-    const ttdAlign = (i % 2 === 0) ? 'tl' : 'tc';
-    return `<tr>
-      <td class="tc">${i + 1}</td>
-      <td>${_pdfEsc(w.nama || '-')}</td>
-      <td class="tc">${_pdfEsc(w.role || 'Pekerja')}</td>
-      <td class="tc">${_pdfEsc(w.gender || 'L')}</td>
-      <td class="tc">${totalHadir}</td>
-      <td class="tr nowrap">${_pdfRp(tarif)}</td>
-      <td class="tr bold nowrap">${_pdfRp(sub)}</td>
-      <td class="${ttdAlign}" style="padding-top:6px;padding-bottom:6px;width:95px;">${i + 1}. ............</td>
-    </tr>`;
-  }).join('');
-
-  const pajakPersen = Number(obj.pajakPersen) || 0;
-  const pajakNilai = Number(obj.pajakNilai) || Math.round((grandKotor * pajakPersen) / 100);
-  const netVal = grandKotor - pajakNilai;
-  const pajakSummaryRows = pajakPersen > 0
-    ? `<tr><td colspan="6" class="tr bold">Potongan Pajak PPh 21 (${pajakPersen}%)</td><td class="tr bold nowrap">${_pdfRp(pajakNilai)}</td><td></td></tr>
-       <tr><td colspan="6" class="tr bold">Jumlah Bersih Diterima (Netto)</td><td class="tr bold nowrap">${_pdfRp(netVal)}</td><td></td></tr>`
-    : '';
-
-  const html = `
-    <!-- HALAMAN 1: FORM CALON PEKERJA -->
-    <div>
-      ${_renderKopDesaHtml()}
-      <div class="doc-heading">
-        <div class="doc-heading-title">FORM CALON PEKERJA</div>
-      </div>
-      <table class="meta-grid" style="margin-bottom:8px;">
-        <tr><td style="width:22%;"><strong>JENIS KEGIATAN</strong></td><td style="width:2%;">:</td><td><strong>${_pdfEsc(rep.PROYEK)}</strong></td></tr>
-        <tr><td><strong>LOKASI KEGIATAN</strong></td><td>:</td><td>${_pdfEsc(lokasiStr)}</td></tr>
-      </table>
-      <table class="data-tbl">
-        <thead>
-          <tr>
-            <th style="width:30px;">No.</th>
-            <th>Nama Calon Pekerja</th>
-            <th style="width:95px;">Status</th>
-            <th style="width:72px;">Jenis Kelamin (L/P)</th>
-            <th style="width:120px;">Keterangan (RTM/Penganggur)</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${calonRows}
-          <tr>
-            <td colspan="3" class="tc bold">Jumlah</td>
-            <td class="tc bold">L: ${countL} / P: ${countP}</td>
-            <td class="tc bold">RTM: ${countRtm} / Penganggur: ${countPenganggur}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <!-- HALAMAN 2: FORM DAFTAR HADIR OH -->
-    <div class="page-break">
-      ${_renderKopDesaHtml()}
-      <div class="doc-heading">
-        <div class="doc-heading-title">FORM DAFTAR HADIR OH)*</div>
-      </div>
-      <table class="meta-grid" style="margin-bottom:8px;">
-        <tr><td style="width:22%;"><strong>JENIS KEGIATAN</strong></td><td style="width:2%;">:</td><td><strong>${_pdfEsc(rep.PROYEK)}</strong></td></tr>
-        <tr><td><strong>LOKASI KEGIATAN</strong></td><td>:</td><td>${_pdfEsc(lokasiStr)}</td></tr>
-      </table>
-      <table class="data-tbl" style="font-size:8.8pt;">
-        <thead>
-          <tr>
-            <th rowspan="2" style="width:26px;">No.</th>
-            <th rowspan="2">Nama Pekerja</th>
-            <th rowspan="2" style="width:72px;">Status</th>
-            <th rowspan="2" style="width:34px;">L/P</th>
-            <th colspan="${dateHeaders.length}">Hari Kerja / Tanggal Kerja</th>
-            <th rowspan="2" style="width:52px;">Jumlah<br>Hari</th>
-          </tr>
-          <tr>
-            ${dateHeaders.map(dh => `<th style="font-size:7.8pt;padding:3px 2px;">${dh}</th>`).join('')}
-          </tr>
-        </thead>
-        <tbody>
-          ${hadirRows}
-          <tr>
-            <td colspan="${4 + dateHeaders.length}" class="tr bold">Jumlah Total Hari Orang Kerja (HOK)</td>
-            <td class="tc bold">${Math.round(grandTotalHok * 100) / 100}</td>
-          </tr>
-        </tbody>
-      </table>
-      <div class="avoid-break">
-        <p style="font-size:9pt;font-style:italic;">Ket)* : 1 OH = 7 jam kerja/hari</p>
-        <div class="date-right">Tegalsari, ${_pdfEsc(rep.TGL_AKHIR_SIKLUS)}</div>
-        <table class="sign-tbl" style="margin-top:4px;">
-          <tr>
-            <td style="width:50%;">
-              Tim Pelaksana Kegiatan<br>Pengadaan Barang/Jasa<br>Ketua,
-              <div class="sign-space"></div>
-              <div class="sign-name">${_pdfEsc(rep.KETUA_TPK)}</div>
-            </td>
-            <td style="width:50%;">
-              Pelaksana Kegiatan<br>&nbsp;<br>&nbsp;
-              <div class="sign-space"></div>
-              <div class="sign-name">${_pdfEsc(rep.PELAKSANA)}</div>
-            </td>
-          </tr>
-        </table>
-      </div>
-    </div>
-
-    <!-- HALAMAN 3: FORM PEMBAYARAN OH -->
-    <div class="page-break">
-      ${_renderKopDesaHtml()}
-      <div class="doc-heading">
-        <div class="doc-heading-title">FORM PEMBAYARAN OH)*</div>
-      </div>
-      <table class="meta-grid" style="margin-bottom:8px;">
-        <tr><td style="width:22%;"><strong>JENIS KEGIATAN</strong></td><td style="width:2%;">:</td><td><strong>${_pdfEsc(rep.PROYEK)}</strong></td></tr>
-        <tr><td><strong>LOKASI KEGIATAN</strong></td><td>:</td><td>${_pdfEsc(lokasiStr)}</td></tr>
-      </table>
-      <table class="data-tbl">
-        <thead>
-          <tr>
-            <th style="width:28px;">No.</th>
-            <th>Nama Pekerja</th>
-            <th style="width:76px;">Status</th>
-            <th style="width:36px;">L/P</th>
-            <th style="width:52px;">Jumlah<br>Hari</th>
-            <th style="width:78px;">Upah/Hari</th>
-            <th style="width:88px;">Jumlah Upah</th>
-            <th style="width:95px;">Tanda Tangan</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${bayarRows}
-          <tr>
-            <td colspan="6" class="tr bold">Jumlah</td>
-            <td class="tr bold nowrap">${_pdfRp(grandKotor)}</td>
-            <td></td>
-          </tr>
-          ${pajakSummaryRows}
-        </tbody>
-      </table>
-      <div class="avoid-break">
-        <div class="date-right" style="margin-top:8px;">Tegalsari, ${_pdfEsc(rep.TGL_BAYAR)}</div>
-        <table class="sign-tbl" style="margin-top:4px;">
-          <tr>
-            <td style="width:50%;">
-              &nbsp;<br>Pelaksana Kegiatan
-              <div class="sign-space"></div>
-              <div class="sign-name">${_pdfEsc(rep.PELAKSANA)}</div>
-            </td>
-            <td style="width:50%;">
-              Lunas Dibayar,<br>Kaur Keuangan
-              <div class="sign-space"></div>
-              <div class="sign-name">${_pdfEsc(rep.KAUR_KEUANGAN)}</div>
-            </td>
-          </tr>
-          <tr>
-            <td colspan="2" style="padding-top:12px;">
-              Mengetahui,<br><strong>KEPALA DESA TEGALSARI</strong>
-              <div class="sign-space"></div>
-              <div class="sign-name">${_pdfEsc(rep.KADES)}</div>
-            </td>
-          </tr>
-        </table>
-      </div>
-    </div>
-  `;
-
-  return _wrapSpjPdfHtml('Daftar Upah - ' + rep.PROYEK, html, totalDays > 7 ? 'landscape' : 'portrait');
-}
-
-// ---------- 4. BAST RESMI (BARANG / PEKERJA / GABUNGAN) ----------
-function buildBastPdfHtml(obj, allData, rep) {
-  const jenis = obj.jenis || 'barang';
-  const kegiatanName = rep.KEGIATAN || obj.kegiatan || '';
-  const kegiatanId = obj.kegiatanId || '';
-  const kegNorm = String(kegiatanName).trim().toLowerCase();
-
-  const aggRows = [];
-
-  if (jenis === 'barang' || jenis === 'gabungan') {
-    const matchedProcs = (allData.procurements || []).filter(p =>
-      (kegiatanId && p.kegiatanId && String(p.kegiatanId) === String(kegiatanId)) ||
-      (kegNorm && p.kegiatan && String(p.kegiatan).trim().toLowerCase() === kegNorm)
-    );
-    matchedProcs.forEach(p => {
-      _pdfParseArr(p.items).forEach(it => {
-        const sub = Number(it.total) || ((Number(it.qty) || 0) * (Number(it.harga) || 0));
-        aggRows.push({
-          uraian: it.nama || '-',
-          volume: (it.qty || 0) + ' ' + (it.satuan || ''),
-          jumlah: sub
-        });
-      });
-    });
-  }
-
-  if (jenis === 'pekerja' || jenis === 'gabungan') {
-    const roleAgg = {};
-    const matchedWorkers = (allData.workers || []).filter(w =>
-      kegNorm && (w.proyek || w.kegiatan) && String(w.proyek || w.kegiatan).trim().toLowerCase() === kegNorm
-    );
-    matchedWorkers.forEach(w => {
-      _pdfParseArr(w.details).forEach(it => {
-        const role = it.role || 'Pekerja';
-        const hok = sumWorkerAttendance(it.kehadiran, it.hadir);
-        const sub = Math.round(hok * (Number(it.harian) || 0));
-        if (!roleAgg[role]) roleAgg[role] = { hok: 0, jumlah: 0 };
-        roleAgg[role].hok += hok;
-        roleAgg[role].jumlah += sub;
-      });
-    });
-    Object.keys(roleAgg).forEach(role => {
-      aggRows.push({
-        uraian: 'Upah Tenaga Kerja - ' + role,
-        volume: (Math.round(roleAgg[role].hok * 100) / 100) + ' HOK',
-        jumlah: roleAgg[role].jumlah
-      });
-    });
-  }
-
-  const grandTotal = aggRows.reduce((s, r) => s + (Number(r.jumlah) || 0), 0);
-  const jenisPhrase = jenis === 'pekerja'
-    ? 'pekerjaan swakelola (upah tenaga kerja)'
-    : (jenis === 'gabungan' ? 'kegiatan pengadaan material dan upah tenaga kerja' : 'kegiatan pengadaan material');
-
-  const lampRowsHtml = aggRows.length === 0
-    ? `<tr><td colspan="7" class="tc" style="font-style:italic;">Belum ada rincian transaksi tercatat untuk kegiatan ini.</td></tr>`
-    : aggRows.map(function (r, idx) {
-        const bobot = grandTotal > 0 ? ((r.jumlah / grandTotal) * 100).toFixed(2).replace('.', ',') + '%' : '0,00%';
-        return `<tr>
-          <td class="tc">${idx + 1}</td>
-          <td>${_pdfEsc(r.uraian)}</td>
-          <td class="tc nowrap">${_pdfEsc(r.volume)}</td>
-          <td class="tr nowrap">${_pdfRp(r.jumlah)}</td>
-          <td class="tc nowrap">${bobot}</td>
-          <td class="tc">100%</td>
-          <td class="tc">-</td>
-        </tr>`;
-      }).join('');
-
-  const html = `
-    <!-- HALAMAN 1: BERITA ACARA PEMERIKSAAN HASIL PEKERJAAN -->
-    <div>
-      ${_renderKopTpkHtml()}
-      <div class="doc-heading">
-        <div class="doc-heading-title">BERITA ACARA PEMERIKSAAN HASIL PEKERJAAN PENGADAAN BARANG/JASA</div>
-        <div class="doc-heading-no">Nomor : ${_pdfEsc(rep.NO_BAST)}</div>
-      </div>
-      <p>Pada hari ini <strong>${_pdfEsc(rep.TGL_TEXT_BAST)}</strong>, kami yang bertanda tangan di bawah ini:</p>
-      <table class="meta-grid" style="margin-left:14px;width:95%;">
-        <tr><td style="width:4%;">1.</td><td style="width:16%;">Nama</td><td style="width:2%;">:</td><td><strong>${_pdfEsc(rep.TPK_1)}</strong></td></tr>
-        <tr><td></td><td>Jabatan</td><td>:</td><td>Ketua Tim Pelaksana Kegiatan</td></tr>
-        <tr><td>2.</td><td>Nama</td><td>:</td><td><strong>${_pdfEsc(rep.TPK_2)}</strong></td></tr>
-        <tr><td></td><td>Jabatan</td><td>:</td><td>Sekretaris Tim Pelaksana Kegiatan</td></tr>
-        <tr><td>3.</td><td>Nama</td><td>:</td><td><strong>${_pdfEsc(rep.TPK_3)}</strong></td></tr>
-        <tr><td></td><td>Jabatan</td><td>:</td><td>Anggota Tim Pelaksana Kegiatan</td></tr>
-      </table>
-      <p>Berdasarkan Surat Keputusan Kepala Desa Tegalsari tanggal <strong>${_pdfEsc(rep.TGL_SK_TPK_1)}</strong> Nomor: <strong>${_pdfEsc(rep.SK_TPK_1)}</strong> tentang Penetapan Tim Pelaksana Kegiatan Pengadaan Barang/Jasa Desa Tegalsari dan Surat Keputusan Kepala Desa Tegalsari tanggal <strong>${_pdfEsc(rep.TGL_SK_PELAKSANA)}</strong> Nomor: <strong>${_pdfEsc(rep.SK_PELAKSANA)}</strong> tentang Penetapan Pelaksana Kegiatan, telah melakukan pemeriksaan atas ${jenisPhrase} <strong>${_pdfEsc(kegiatanName)}</strong> dengan jumlah dana sebesar <strong>Rp ${_pdfEsc(rep.TOTAL_SERAH_TERIMA)}</strong> (<em>${_pdfEsc(rep.TXT_TOTAL_SERAH_TERIMA)}</em>), dengan kesimpulan bahwa pekerjaan dimaksud telah selesai mencapai <strong>100%</strong> sebagaimana terlampir dan telah sesuai dengan Rencana Anggaran Biaya (RAB) serta Standar Satuan Harga yang berlaku.</p>
-      <p>Demikian berita acara ini dibuat untuk dipergunakan sebagaimana mestinya.</p>
-      <table class="sign-tbl">
-        <tr>
-          <td style="width:46%;">
-            Pelaksana Kegiatan<br>Pengadaan Barang/Jasa
-            <div class="sign-space"></div>
-            <div class="sign-name">${_pdfEsc(rep.PELAKSANA)}</div>
-          </td>
-          <td style="width:54%;">
-            Tim Pelaksana Kegiatan<br>Pengadaan Barang/Jasa
-            <div class="tpk-list">
-              <div class="tpk-row">1. ${_pdfEsc(rep.TPK_1)} &nbsp;: ..........................</div>
-              <div class="tpk-row">2. ${_pdfEsc(rep.TPK_2)} &nbsp;: ..........................</div>
-              <div class="tpk-row">3. ${_pdfEsc(rep.TPK_3)} &nbsp;: ..........................</div>
-            </div>
-          </td>
-        </tr>
-      </table>
-    </div>
-
-    <!-- HALAMAN 2: LAMPIRAN BA PEMERIKSAAN -->
-    <div class="page-break">
-      <table class="meta-grid" style="width:65%;margin-left:auto;">
-        <tr><td style="width:28%;">Lampiran</td><td style="width:3%;">:</td><td>Berita Acara Pemeriksaan Barang/Jasa</td></tr>
-        <tr><td>Nomor</td><td>:</td><td>${_pdfEsc(rep.NO_BAST)}</td></tr>
-        <tr><td>Tanggal</td><td>:</td><td>${_pdfEsc(rep.TANGGAL_BAST)}</td></tr>
-      </table>
-      <table class="data-tbl">
-        <thead>
-          <tr>
-            <th style="width:28px;">NO.</th>
-            <th>URAIAN</th>
-            <th style="width:76px;">VOLUME</th>
-            <th style="width:94px;">JUMLAH</th>
-            <th style="width:58px;">BOBOT</th>
-            <th style="width:76px;">PENYELESAIAN</th>
-            <th style="width:62px;">KET.</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${lampRowsHtml}
-          <tr>
-            <td colspan="3" class="tr bold">JUMLAH TOTAL</td>
-            <td class="tr bold nowrap">${_pdfRp(grandTotal)}</td>
-            <td class="tc bold">100%</td>
-            <td class="tc bold">100%</td>
-            <td></td>
-          </tr>
-        </tbody>
-      </table>
-      <table class="sign-tbl">
-        <tr>
-          <td style="width:46%;">
-            Pelaksana Kegiatan<br>Pengadaan Barang/Jasa
-            <div class="sign-space"></div>
-            <div class="sign-name">${_pdfEsc(rep.PELAKSANA)}</div>
-          </td>
-          <td style="width:54%;">
-            Tim Pelaksana Kegiatan<br>Pengadaan Barang/Jasa
-            <div class="tpk-list">
-              <div class="tpk-row">1. ${_pdfEsc(rep.TPK_1)} &nbsp;: ..........................</div>
-              <div class="tpk-row">2. ${_pdfEsc(rep.TPK_2)} &nbsp;: ..........................</div>
-              <div class="tpk-row">3. ${_pdfEsc(rep.TPK_3)} &nbsp;: ..........................</div>
-            </div>
-          </td>
-        </tr>
-      </table>
-    </div>
-
-    <!-- HALAMAN 3: BERITA ACARA SERAH TERIMA HASIL PEKERJAAN -->
-    <div class="page-break">
-      ${_renderKopDesaHtml()}
-      <div class="doc-heading">
-        <div class="doc-heading-title">BERITA ACARA SERAH TERIMA HASIL PEKERJAAN PENGADAAN BARANG/JASA</div>
-        <div class="doc-heading-no">Nomor : ${_pdfEsc(rep.NO_BAST)}</div>
-      </div>
-      <p>Pada hari ini <strong>${_pdfEsc(rep.TGL_TEXT_BAST)}</strong>, bertempat di Kantor Desa Tegalsari telah dilaksanakan serah terima hasil ${jenisPhrase} <strong>${_pdfEsc(kegiatanName)}</strong> antara:</p>
-      <table class="meta-grid" style="margin-left:14px;width:95%;">
-        <tr><td style="width:4%;">1.</td><td style="width:16%;">Nama</td><td style="width:2%;">:</td><td><strong>${_pdfEsc(rep.PIHAK_1)}</strong></td></tr>
-        <tr><td></td><td>Jabatan</td><td>:</td><td>${_pdfEsc(rep.JABATAN_1 || 'Pelaksana Kegiatan')}<br>Selanjutnya disebut <strong>PIHAK PERTAMA</strong></td></tr>
-        <tr><td style="padding-top:6px;">2.</td><td style="padding-top:6px;">Nama</td><td style="padding-top:6px;">:</td><td style="padding-top:6px;"><strong>${_pdfEsc(rep.PIHAK_2)}</strong></td></tr>
-        <tr><td></td><td>Jabatan</td><td>:</td><td>${_pdfEsc(rep.JABATAN_2 || 'Kepala Desa Tegalsari Selaku Pemegang Kekuasaan Pengelolaan Keuangan Desa')}<br>Selanjutnya disebut <strong>PIHAK KEDUA</strong></td></tr>
-      </table>
-      <p>Berdasarkan Peraturan Bupati Banyuwangi Nomor 59 Tahun 2020 tentang Pengadaan Barang/Jasa di Desa, Surat Keputusan Kepala Desa Tegalsari tanggal <strong>${_pdfEsc(rep.TGL_SK_PELAKSANA)}</strong> Nomor: <strong>${_pdfEsc(rep.SK_PELAKSANA)}</strong> tentang Penetapan Pelaksana Kegiatan Pengadaan Barang/Jasa, dengan ini kedua belah pihak setuju dan sepakat untuk melaksanakan <strong>SERAH TERIMA PEKERJAAN</strong> dimaksud dengan ketentuan:</p>
-      <ol>
-        <li><strong>PIHAK PERTAMA</strong> menyerahkan hasil ${jenisPhrase} <strong>${_pdfEsc(kegiatanName)}</strong> kepada <strong>PIHAK KEDUA</strong>.</li>
-        <li><strong>PIHAK KEDUA</strong> menerima pekerjaan dari <strong>PIHAK PERTAMA</strong> berupa hasil ${jenisPhrase} <strong>${_pdfEsc(kegiatanName)}</strong> sesuai hasil pemeriksaan Tim Pelaksana Kegiatan Pengadaan Barang/Jasa berdasarkan Surat Keputusan Kepala Desa Tegalsari Nomor: <strong>${_pdfEsc(rep.SK_TPK_1)}</strong> tentang Tim Pelaksana Kegiatan Pengadaan Barang/Jasa Desa Tegalsari.</li>
-      </ol>
-      <p>Demikian berita acara ini dibuat untuk dipertanggungjawabkan sesuai peraturan perundang-undangan yang berlaku, untuk selanjutnya berita acara ini akan dijadikan sebagai dasar pembayaran pekerjaan sebagaimana tersebut di atas.</p>
-      <table class="sign-tbl">
-        <tr>
-          <td style="width:48%;">
-            PIHAK PERTAMA,<br>${_pdfEsc(rep.JABATAN_1 || 'Pelaksana Kegiatan')}
-            <div class="sign-space"></div>
-            <div class="sign-name">${_pdfEsc(rep.PIHAK_1)}</div>
-          </td>
-          <td style="width:52%;">
-            PIHAK KEDUA,<br>Kepala Desa Tegalsari<br>Selaku Pemegang Kekuasaan<br>Pengelolaan Keuangan Desa
-            <div class="sign-space"></div>
-            <div class="sign-name">${_pdfEsc(rep.PIHAK_2)}</div>
-          </td>
-        </tr>
-      </table>
-    </div>
-  `;
-
-  return _wrapSpjPdfHtml('BAST - ' + kegiatanName, html, 'portrait');
 }

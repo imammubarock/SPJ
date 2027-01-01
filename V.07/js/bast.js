@@ -64,7 +64,7 @@
                 realizedKegIds = [...new Set([...pIds, ...wIds])];
             }
 
-            const realizedKegiatans = appState.kegiatan.filter(k => realizedKegIds.includes(k.id));
+            const realizedKegiatans = appState.kegiatan.filter(k => realizedKegIds.includes(k.id) && !(typeof isKegiatanTidakDilaksanakan === 'function' && isKegiatanTidakDilaksanakan(k)));
             populateSelectOptions('bast-kegiatan', realizedKegiatans, 'id', 'nama', '-- Pilih Kegiatan Realisasi --');
             onBastKegiatanChange();
         }
@@ -336,6 +336,10 @@
             const jenis = jenisRadio ? jenisRadio.value : 'barang';
             const kegId = document.getElementById('bast-kegiatan').value;
             const matchKeg = appState.kegiatan.find(k => k.id === kegId);
+            if (matchKeg && typeof isKegiatanTidakDilaksanakan === 'function' && isKegiatanTidakDilaksanakan(matchKeg)) {
+                showToast(`Gagal: Kegiatan "${matchKeg.nama}" berstatus TIDAK DILAKSANAKAN sehingga tidak dapat dibuatkan BAST!`, 'error');
+                return;
+            }
             const p1Id = document.getElementById('bast-pihak1').value;
             const matchP1 = appState.pelaksana.find(p => p.id === p1Id || p.nama === p1Id);
             const p2Id = document.getElementById('bast-pihak2').value;

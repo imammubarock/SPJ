@@ -74,7 +74,7 @@
                 deadlineEl.value = dl.toISOString().substring(0, 10);
             }
             document.getElementById('lelang-no').value = generateNoSppLelang();
-            populateSelectOptions('lelang-nama', appState.kegiatan || [], 'nama', 'nama', '-- Pilih Nama Kegiatan --');
+            populateSelectOptions('lelang-nama', (typeof getActiveKegiatanList === 'function' ? getActiveKegiatanList() : (appState.kegiatan || [])), 'nama', 'nama', '-- Pilih Nama Kegiatan --');
             populateSelectOptions('lelang-tpk', appState.tpk || [], 'nama', 'nama', '-- Pilih Struktur TPK --');
             document.getElementById('lelang-info-pagu').value = '';
 
@@ -426,6 +426,10 @@
             // VALIDATION: Auction value must not exceed the activity budget (pagu)
             const lelangNama = document.getElementById('lelang-nama').value;
             const matchKeg = appState.kegiatan.find(k => k.nama === lelangNama);
+            if (matchKeg && typeof isKegiatanTidakDilaksanakan === 'function' && isKegiatanTidakDilaksanakan(matchKeg)) {
+                showToast(`Gagal: Kegiatan "${matchKeg.nama}" berstatus TIDAK DILAKSANAKAN sehingga tidak dapat dibuatkan Lelang!`, 'error');
+                return;
+            }
             if (matchKeg) {
                 const paguMat = Number(matchKeg.paguMaterial) || 0;
                 if (paguMat > 0 && winningSupplier.totalBid > paguMat) {
@@ -511,6 +515,10 @@
             // Validation: Lelang value must not exceed the activity budget (pagu)
             const lelangNama = document.getElementById('lelang-nama').value;
             const matchKeg = appState.kegiatan.find(k => k.nama === lelangNama);
+            if (matchKeg && typeof isKegiatanTidakDilaksanakan === 'function' && isKegiatanTidakDilaksanakan(matchKeg)) {
+                showToast(`Gagal: Kegiatan "${matchKeg.nama}" berstatus TIDAK DILAKSANAKAN sehingga tidak dapat disimpan sebagai Lelang!`, 'error');
+                return;
+            }
             if (matchKeg) {
                 const paguMat = Number(matchKeg.paguMaterial) || 0;
                 if (paguMat > 0 && wizardResult.kontrak > paguMat) {

@@ -29,7 +29,7 @@
                 submitBtn.className = "px-5 py-2 font-bold text-white bg-lte-green hover:bg-green-600 rounded text-xs shadow-sm";
             }
 
-            populateSelectOptions('spj-barang-kegiatan', appState.kegiatan, 'id', 'nama', '-- Pilih Kegiatan --');
+            populateSelectOptions('spj-barang-kegiatan', (typeof getActiveKegiatanList === 'function' ? getActiveKegiatanList() : appState.kegiatan), 'id', 'nama', '-- Pilih Kegiatan --');
             populateSelectOptions('spj-barang-penyedia', appState.supplier, 'id', 'nama', '-- Pilih Supplier --');
             populateSelectOptions('spj-rujukan-lelang', appState.auctions, 'id', 'no', '-- Pilih Nomor Surat Lelang --');
 
@@ -324,6 +324,10 @@
             const kegId = document.getElementById('spj-barang-kegiatan').value;
             let matchKeg = appState.kegiatan.find(k => k.id === kegId || k.nama === kegId);
             if (!matchKeg) { showToast('Silakan pilih Kegiatan!', 'error'); return; }
+            if (typeof isKegiatanTidakDilaksanakan === 'function' && isKegiatanTidakDilaksanakan(matchKeg)) {
+                showToast(`Gagal: Kegiatan "${matchKeg.nama}" berstatus TIDAK DILAKSANAKAN sehingga tidak dapat dibuatkan SPJ Pengadaan!`, 'error');
+                return;
+            }
 
             const supId = document.getElementById('spj-barang-penyedia').value;
             let matchSup = appState.supplier.find(s => s.id === supId || s.nama === supId);
@@ -475,7 +479,7 @@
             }
 
             // 1. Populasi seluruh select options
-            populateSelectOptions('spj-barang-kegiatan', appState.kegiatan, 'id', 'nama', '-- Pilih Kegiatan --');
+            populateSelectOptions('spj-barang-kegiatan', (typeof getActiveKegiatanList === 'function' ? getActiveKegiatanList() : appState.kegiatan), 'id', 'nama', '-- Pilih Kegiatan --');
             populateSelectOptions('spj-barang-penyedia', appState.supplier, 'id', 'nama', '-- Pilih Supplier --');
             populateSelectOptions('spj-rujukan-lelang', appState.auctions, 'id', 'no', '-- Pilih Nomor Surat Lelang --');
 

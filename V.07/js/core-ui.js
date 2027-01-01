@@ -73,6 +73,16 @@
             return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
         }
 
+        function isKegiatanTidakDilaksanakan(keg) {
+            if (!keg) return false;
+            const st = String(keg.statusPelaksanaan || 'aktif').trim().toLowerCase();
+            return st === 'tidak dilaksanakan' || st === 'tidak_dilaksanakan';
+        }
+
+        function getActiveKegiatanList() {
+            return (appState.kegiatan || []).filter(k => !isKegiatanTidakDilaksanakan(k));
+        }
+
         function getKegiatanMissingFields(keg) {
             if (!keg) return [];
             const missing = [];
