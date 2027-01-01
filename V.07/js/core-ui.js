@@ -1334,19 +1334,63 @@
                 .rapikanDanBersihkanDrivePdf();
         }
 
-        // ==================== THEME & ACCENT COLOR CONTROLLER ====================
+        // ==================== THEME, WALLPAPER, TRANSPARENCY & 4-ZONE COLOR CONTROLLER ====================
         const SPJ_THEME_STORAGE_KEY = 'sipab_theme_prefs';
+        const SPJ_THEME_BG_IMG_KEY = 'sipab_theme_bg_image';
+        let _spjThemeDraft = null;
+
+        function _hexToRgb(hex) {
+            const clean = String(hex || '').replace('#', '').trim();
+            if (clean.length === 3) {
+                return {
+                    r: parseInt(clean[0] + clean[0], 16),
+                    g: parseInt(clean[1] + clean[1], 16),
+                    b: parseInt(clean[2] + clean[2], 16)
+                };
+            }
+            if (clean.length === 6) {
+                return {
+                    r: parseInt(clean.slice(0, 2), 16),
+                    g: parseInt(clean.slice(2, 4), 16),
+                    b: parseInt(clean.slice(4, 6), 16)
+                };
+            }
+            return { r: 255, g: 255, b: 255 };
+        }
+
+        function _isHexDark(hex) {
+            const { r, g, b } = _hexToRgb(hex);
+            const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            return lum < 0.56;
+        }
+
+        function _hexToRgba(hex, alpha) {
+            const { r, g, b } = _hexToRgb(hex);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
 
         function getSpjThemePrefs() {
+            if (_spjThemeDraft) return { ..._spjThemeDraft };
             try {
                 const raw = JSON.parse(localStorage.getItem(SPJ_THEME_STORAGE_KEY) || '{}');
                 return {
                     style: raw.style || 'classic',
                     accent: raw.accent || 'blue',
-                    sidebar: raw.sidebar || 'light'
+                    sidebar: raw.sidebar || 'light',
+                    bgColor: raw.bgColor || '',
+                    hasBgImage: !!raw.hasBgImage,
+                    headerColor: raw.headerColor || '',
+                    brandColor: raw.brandColor || '',
+                    sidebarColor: raw.sidebarColor || '',
+                    cardColor: raw.cardColor || '',
+                    cardAlpha: typeof raw.cardAlpha === 'number' ? raw.cardAlpha : 100
                 };
             } catch (e) {
-                return { style: 'classic', accent: 'blue', sidebar: 'light' };
+                return {
+                    style: 'classic', accent: 'blue', sidebar: 'light',
+                    bgColor: '', hasBgImage: false,
+                    headerColor: '', brandColor: '', sidebarColor: '', cardColor: '', cardAlpha: 100
+                };
             }
         }
 
@@ -1360,27 +1404,123 @@
                 btn.classList.toggle('active', isAct);
                 btn.innerHTML = isAct ? '<i class="fa-solid fa-check"></i>' : '';
             });
-            document.querySelectorAll('#theme-switcher-popover .theme-sidebar-opt').forEach(btn => {
-                const isAct = btn.getAttribute('data-theme-sidebar') === p.sidebar;
-                btn.classList.toggle('active', isAct);
-                btn.style.borderColor = isAct ? 'var(--spj-accent)' : '';
-                btn.style.background = isAct ? 'var(--spj-accent-soft)' : '';
-                btn.style.color = isAct ? 'var(--spj-accent)' : '';
-            });
+
+            const elBgColor = document.getElementById('theme-bg-color');
+            const elBgClear = document.getElementById('btn-clear-bg');
+            const elBgLabel = document.getElementById('theme-bg-img-label');
+            if (elBgColor) elBgColor.value = p.bgColor || '#eef2f7';
+            if (elBgClear) elBgClear.classList.toggle('hidden', !p.bgColor && !p.hasBgImage);
+            if (elBgLabel) elBgLabel.textContent = p.hasBgImage ? 'Ganti Gambar ✓' : 'Upload Gambar';
+
+            const elHeader = document.getElementById('theme-color-header');
+            const elBrand = document.getElementById('theme-color-brand');
+            const elSidebar = document.getElementById('theme-color-sidebar');
+            const elCard = document.getElementById('theme-color-card');
+            if (elHeader) elHeader.value = p.headerColor || '#ffffff';
+            if (elBrand) elBrand.value = p.brandColor || '#2c5bf2';
+            if (elSidebar) elSidebar.value = p.sidebarColor || '#ffffff';
+            if (elCard) elCard.value = p.cardColor || (p.style === 'dark' ? '#1e293b' : '#ffffff');
+
+            const alphaVal = typeof p.cardAlpha === 'number' ? p.cardAlpha : 100;
+            const elAlpha = document.getElementById('theme-card-alpha');
+            const elAlphaLbl = document.getElementById('theme-alpha-label');
+            if (elAlpha) elAlpha.value = alphaVal;
+            if (elAlphaLbl) elAlphaLbl.textContent = alphaVal >= 100 ? '100% Solid' : `${alphaVal}% Kaca`;
         }
 
-        function applySpjTheme(prefs) {
+        function applySpjTheme(prefs, persist) {
             const p = {
                 style: (prefs && prefs.style) || 'classic',
                 accent: (prefs && prefs.accent) || 'blue',
-                sidebar: (prefs && prefs.sidebar) || 'light'
+                sidebar: (prefs && prefs.sidebar) || 'light',
+                bgColor: (prefs && prefs.bgColor) || '',
+                hasBgImage: !!(prefs && prefs.hasBgImage),
+                headerColor: (prefs && prefs.headerColor) || '',
+                brandColor: (prefs && prefs.brandColor) || '',
+                sidebarColor: (prefs && prefs.sidebarColor) || '',
+                cardColor: (prefs && prefs.cardColor) || '',
+                cardAlpha: (prefs && typeof prefs.cardAlpha === 'number') ? prefs.cardAlpha : 100
             };
-            document.documentElement.setAttribute('data-spj-style', p.style);
-            document.documentElement.setAttribute('data-spj-accent', p.accent);
-            document.documentElement.setAttribute('data-spj-sidebar', p.sidebar);
-            try {
-                localStorage.setItem(SPJ_THEME_STORAGE_KEY, JSON.stringify(p));
-            } catch (e) {}
+            _spjThemeDraft = { ...p };
+
+            const root = document.documentElement;
+            root.setAttribute('data-spj-style', p.style);
+            root.setAttribute('data-spj-accent', p.accent);
+            root.setAttribute('data-spj-sidebar', p.sidebar);
+
+            // 1. Background Warna / Gambar
+            let bgImgData = '';
+            if (p.hasBgImage) {
+                try { bgImgData = localStorage.getItem(SPJ_THEME_BG_IMG_KEY) || ''; } catch (e) {}
+            }
+            if (bgImgData || p.bgColor) {
+                root.setAttribute('data-spj-has-bg', '1');
+                root.style.setProperty('--spj-bg-color', p.bgColor || '#eef2f7');
+                root.style.setProperty('--spj-bg-image', bgImgData ? `url("${bgImgData}")` : 'none');
+            } else {
+                root.removeAttribute('data-spj-has-bg');
+                root.style.removeProperty('--spj-bg-color');
+                root.style.removeProperty('--spj-bg-image');
+            }
+
+            const alphaDec = Math.max(0.25, Math.min(1, p.cardAlpha / 100));
+            const blurVal = alphaDec < 0.99 ? 'blur(16px) saturate(165%)' : 'none';
+            root.style.setProperty('--spj-glass-blur-opt', blurVal);
+
+            // 2. Bagian 1: Header Atas
+            if (p.headerColor) {
+                root.setAttribute('data-spj-custom-header', '1');
+                root.setAttribute('data-spj-header-dark', _isHexDark(p.headerColor) ? '1' : '0');
+                root.style.setProperty('--spj-header-rgba', _hexToRgba(p.headerColor, alphaDec));
+            } else {
+                root.removeAttribute('data-spj-custom-header');
+                root.removeAttribute('data-spj-header-dark');
+                root.style.removeProperty('--spj-header-rgba');
+            }
+
+            // 3. Bagian 2: Logo Sidebar
+            if (p.brandColor) {
+                root.setAttribute('data-spj-custom-brand', '1');
+                root.setAttribute('data-spj-brand-dark', _isHexDark(p.brandColor) ? '1' : '0');
+                root.style.setProperty('--spj-brand-bg', p.brandColor);
+            } else {
+                root.removeAttribute('data-spj-custom-brand');
+                root.removeAttribute('data-spj-brand-dark');
+                root.style.removeProperty('--spj-brand-bg');
+            }
+
+            // 4. Bagian 3: Sidebar Menu
+            if (p.sidebarColor) {
+                root.setAttribute('data-spj-custom-sidebar', '1');
+                root.setAttribute('data-spj-sidebar-dark', _isHexDark(p.sidebarColor) ? '1' : '0');
+                root.style.setProperty('--spj-sidebar-rgba', _hexToRgba(p.sidebarColor, alphaDec));
+            } else {
+                root.removeAttribute('data-spj-custom-sidebar');
+                root.removeAttribute('data-spj-sidebar-dark');
+                root.style.removeProperty('--spj-sidebar-rgba');
+            }
+
+            // 5. Bagian 4: Halaman / Kartu Konten + Transparansi
+            const effectiveCardHex = p.cardColor || (p.style === 'dark' ? '#1e293b' : '#ffffff');
+            if (p.cardColor || alphaDec < 0.99) {
+                root.setAttribute('data-spj-custom-card', '1');
+                root.setAttribute('data-spj-card-dark', _isHexDark(effectiveCardHex) ? '1' : '0');
+                root.style.setProperty('--spj-card-rgba', _hexToRgba(effectiveCardHex, alphaDec));
+                root.style.setProperty('--spj-card-sub-rgba', _hexToRgba(effectiveCardHex, Math.max(0.2, alphaDec - 0.12)));
+                root.style.setProperty('--spj-card-blur', blurVal);
+            } else {
+                root.removeAttribute('data-spj-custom-card');
+                root.removeAttribute('data-spj-card-dark');
+                root.style.removeProperty('--spj-card-rgba');
+                root.style.removeProperty('--spj-card-sub-rgba');
+                root.style.removeProperty('--spj-card-blur');
+            }
+
+            if (persist !== false) {
+                try {
+                    localStorage.setItem(SPJ_THEME_STORAGE_KEY, JSON.stringify(p));
+                } catch (e) {}
+            }
             syncThemePopoverUI(p);
         }
 
@@ -1396,24 +1536,107 @@
         function setSpjThemeStyle(style) {
             const p = getSpjThemePrefs();
             p.style = style;
-            applySpjTheme(p);
+            applySpjTheme(p, true);
         }
 
         function setSpjThemeAccent(accent) {
             const p = getSpjThemePrefs();
             p.accent = accent;
-            applySpjTheme(p);
+            applySpjTheme(p, true);
         }
 
         function setSpjThemeSidebar(sidebar) {
             const p = getSpjThemePrefs();
             p.sidebar = sidebar;
-            applySpjTheme(p);
+            applySpjTheme(p, true);
+        }
+
+        function setSpjBgColor(hex) {
+            const p = getSpjThemePrefs();
+            p.bgColor = hex;
+            p.hasBgImage = false;
+            try { localStorage.removeItem(SPJ_THEME_BG_IMG_KEY); } catch (e) {}
+            applySpjTheme(p, true);
+        }
+
+        function handleSpjBgUpload(ev) {
+            const file = ev && ev.target && ev.target.files ? ev.target.files[0] : null;
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const maxW = 1600;
+                    const scale = img.width > maxW ? (maxW / img.width) : 1;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const compressed = canvas.toDataURL('image/jpeg', 0.80);
+                    try {
+                        localStorage.setItem(SPJ_THEME_BG_IMG_KEY, compressed);
+                        const p = getSpjThemePrefs();
+                        p.hasBgImage = true;
+                        // Jika transparansi masih 100%, sarankan sedikit transparan (85%) agar gambar latar langsung terlihat cantik
+                        if (p.cardAlpha >= 100 && p.style !== 'modern') {
+                            p.cardAlpha = 85;
+                        }
+                        applySpjTheme(p, true);
+                        showToast('Gambar latar berhasil diunggah & diterapkan!', 'success');
+                    } catch (err) {
+                        showToast('Ukuran gambar terlalu besar untuk penyimpanan browser. Pilih gambar yang lebih kecil.', 'error');
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            ev.target.value = '';
+        }
+
+        function clearSpjBg() {
+            const p = getSpjThemePrefs();
+            p.bgColor = '';
+            p.hasBgImage = false;
+            try { localStorage.removeItem(SPJ_THEME_BG_IMG_KEY); } catch (e) {}
+            applySpjTheme(p, true);
+            showToast('Latar belakang dikembalikan ke bawaan tema.', 'info');
+        }
+
+        function setSpjZoneColor(zoneKey, hex) {
+            const p = getSpjThemePrefs();
+            p[zoneKey] = hex;
+            applySpjTheme(p, true);
+        }
+
+        function clearSpjZoneColor(zoneKey) {
+            const p = getSpjThemePrefs();
+            p[zoneKey] = '';
+            applySpjTheme(p, true);
+        }
+
+        function setSpjCardAlpha(val) {
+            const p = getSpjThemePrefs();
+            p.cardAlpha = Number(val) || 100;
+            applySpjTheme(p, true);
+        }
+
+        function saveSpjThemeExplicit() {
+            const p = getSpjThemePrefs();
+            applySpjTheme(p, true);
+            const pop = document.getElementById('theme-switcher-popover');
+            if (pop) pop.classList.add('hidden');
+            showToast('Pengaturan tema, latar, warna 4 bagian & transparansi berhasil disimpan!', 'success');
         }
 
         function resetSpjTheme() {
-            applySpjTheme({ style: 'classic', accent: 'blue', sidebar: 'light' });
-            showToast('Tema dikembalikan ke standar Flash Able (Royal Blue).', 'info');
+            try { localStorage.removeItem(SPJ_THEME_BG_IMG_KEY); } catch (e) {}
+            applySpjTheme({
+                style: 'classic', accent: 'blue', sidebar: 'light',
+                bgColor: '', hasBgImage: false,
+                headerColor: '', brandColor: '', sidebarColor: '', cardColor: '', cardAlpha: 100
+            }, true);
+            showToast('Tema & seluruh warna dikembalikan ke standar Flash Able.', 'info');
         }
 
         document.addEventListener('click', function (ev) {
@@ -1425,5 +1648,5 @@
         });
 
         document.addEventListener('DOMContentLoaded', function () {
-            applySpjTheme(getSpjThemePrefs());
+            applySpjTheme(getSpjThemePrefs(), false);
         });

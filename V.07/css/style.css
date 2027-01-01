@@ -1576,3 +1576,127 @@
             box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--spj-accent);
             transform: scale(1.08);
         }
+
+        /* ==================== KUSTOMISASI BEBAS: WALLPAPER, TRANSPARANSI, & 4 ZONA WARNA ==================== */
+        /* 1. Background Latar (Warna Bebas atau Gambar Upload) berlaku untuk SEMUA tema */
+        html[data-spj-has-bg="1"] body {
+            background-color: var(--spj-bg-color, #eef2f7) !important;
+            background-image: var(--spj-bg-image, none) !important;
+            background-size: cover !important;
+            background-position: center center !important;
+            background-repeat: no-repeat !important;
+            background-attachment: fixed !important;
+        }
+        html[data-spj-has-bg="1"] #app-container,
+        html[data-spj-has-bg="1"] main {
+            background: transparent !important;
+        }
+
+        /* 2. Bagian 1: Warna Header Atas (Navbar) */
+        html[data-spj-custom-header="1"] header {
+            background: var(--spj-header-rgba, #ffffff) !important;
+            backdrop-filter: var(--spj-glass-blur-opt, none) !important;
+            -webkit-backdrop-filter: var(--spj-glass-blur-opt, none) !important;
+        }
+        html[data-spj-custom-header="1"][data-spj-header-dark="1"] header,
+        html[data-spj-custom-header="1"][data-spj-header-dark="1"] header span[style*="color:#475569"],
+        html[data-spj-custom-header="1"][data-spj-header-dark="1"] header #breadcrumb-title,
+        html[data-spj-custom-header="1"][data-spj-header-dark="1"] header #nav-user-name,
+        html[data-spj-custom-header="1"][data-spj-header-dark="1"] header button[onclick="toggleSidebar()"] {
+            color: #f8fafc !important;
+        }
+        html[data-spj-custom-header="1"][data-spj-header-dark="0"] header,
+        html[data-spj-custom-header="1"][data-spj-header-dark="0"] header #nav-user-name {
+            color: #1e293b !important;
+        }
+
+        /* 3. Bagian 2: Warna Header Logo Sidebar (Pojok Kiri Atas) */
+        html[data-spj-custom-brand="1"] #sidebar > div:first-child {
+            background: var(--spj-brand-bg, var(--spj-accent)) !important;
+        }
+        html[data-spj-custom-brand="1"][data-spj-brand-dark="1"] #sidebar > div:first-child,
+        html[data-spj-custom-brand="1"][data-spj-brand-dark="1"] #sidebar > div:first-child * {
+            color: #ffffff !important;
+        }
+        html[data-spj-custom-brand="1"][data-spj-brand-dark="0"] #sidebar > div:first-child,
+        html[data-spj-custom-brand="1"][data-spj-brand-dark="0"] #sidebar > div:first-child * {
+            color: #0f172a !important;
+        }
+
+        /* 4. Bagian 3: Warna Sidebar Menu (Kiri) */
+        html[data-spj-custom-sidebar="1"] #sidebar {
+            background: var(--spj-sidebar-rgba, #ffffff) !important;
+            backdrop-filter: var(--spj-glass-blur-opt, none) !important;
+            -webkit-backdrop-filter: var(--spj-glass-blur-opt, none) !important;
+        }
+        html[data-spj-custom-sidebar="1"][data-spj-sidebar-dark="1"] #sidebar .nav-btn,
+        html[data-spj-custom-sidebar="1"][data-spj-sidebar-dark="1"] #sidebar .side-sub-btn,
+        html[data-spj-custom-sidebar="1"][data-spj-sidebar-dark="1"] #sidebar #sidebar-user-name {
+            color: #f1f5f9 !important;
+        }
+        html[data-spj-custom-sidebar="1"][data-spj-sidebar-dark="1"] #sidebar .nav-btn i,
+        html[data-spj-custom-sidebar="1"][data-spj-sidebar-dark="1"] #sidebar #sidebar-user-role {
+            color: #cbd5e1 !important;
+        }
+        html[data-spj-custom-sidebar="1"][data-spj-sidebar-dark="1"] #sidebar .nav-section-title {
+            color: #93c5fd !important;
+        }
+        html[data-spj-custom-sidebar="1"][data-spj-sidebar-dark="1"] #sidebar .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.10) !important;
+            color: #ffffff !important;
+        }
+        html[data-spj-custom-sidebar="1"][data-spj-sidebar-dark="1"] #sidebar > div:last-child {
+            background: rgba(15, 23, 42, 0.35) !important;
+            border-color: rgba(255, 255, 255, 0.15) !important;
+            color: #cbd5e1 !important;
+        }
+        html[data-spj-custom-sidebar="1"][data-spj-sidebar-dark="1"] #sidebar > div:last-child p.text-slate-600 {
+            color: #f8fafc !important;
+        }
+        html[data-spj-custom-sidebar="1"][data-spj-sidebar-dark="0"] #sidebar .nav-btn {
+            color: #1e293b !important;
+        }
+
+        /* 5. Bagian 4: Warna & Transparansi Halaman / Kartu Konten */
+        html[data-spj-custom-card="1"] main .bg-white,
+        html[data-spj-custom-card="1"] footer {
+            background: var(--spj-card-rgba, rgba(255, 255, 255, 1)) !important;
+            backdrop-filter: var(--spj-card-blur, none) !important;
+            -webkit-backdrop-filter: var(--spj-card-blur, none) !important;
+        }
+        html[data-spj-custom-card="1"] main .bg-slate-50,
+        html[data-spj-custom-card="1"] main .bg-slate-50\/80,
+        html[data-spj-custom-card="1"] main .bg-slate-100,
+        html[data-spj-custom-card="1"] main .bg-slate-100\/70 {
+            background: var(--spj-card-sub-rgba, rgba(248, 250, 252, 0.85)) !important;
+        }
+        html[data-spj-custom-card="1"][data-spj-card-dark="1"] main .bg-white,
+        html[data-spj-custom-card="1"][data-spj-card-dark="1"] main .bg-white .text-slate-900,
+        html[data-spj-custom-card="1"][data-spj-card-dark="1"] main .bg-white .text-slate-800,
+        html[data-spj-custom-card="1"][data-spj-card-dark="1"] main .bg-white .text-slate-700,
+        html[data-spj-custom-card="1"][data-spj-card-dark="1"] footer {
+            color: #f8fafc !important;
+        }
+        html[data-spj-custom-card="1"][data-spj-card-dark="1"] main .bg-white .text-slate-600,
+        html[data-spj-custom-card="1"][data-spj-card-dark="1"] main .bg-white .text-slate-500,
+        html[data-spj-custom-card="1"][data-spj-card-dark="1"] main .bg-white .text-slate-400 {
+            color: #cbd5e1 !important;
+        }
+        html[data-spj-custom-card="1"][data-spj-card-dark="1"] main table thead th {
+            background-color: rgba(15, 23, 42, 0.45) !important;
+            color: #f1f5f9 !important;
+            border-bottom-color: rgba(255, 255, 255, 0.16) !important;
+        }
+        html[data-spj-custom-card="1"][data-spj-card-dark="1"] main table tbody td {
+            color: #f1f5f9 !important;
+            border-color: rgba(255, 255, 255, 0.12) !important;
+        }
+        html[data-spj-custom-card="1"][data-spj-card-dark="1"] main .bg-white,
+        html[data-spj-custom-card="1"][data-spj-card-dark="1"] main .border-lte-border,
+        html[data-spj-custom-card="1"][data-spj-card-dark="1"] main .border-slate-200 {
+            border-color: rgba(255, 255, 255, 0.18) !important;
+        }
+        html[data-spj-custom-card="1"][data-spj-card-dark="0"] main .bg-white .text-slate-800,
+        html[data-spj-custom-card="1"][data-spj-card-dark="0"] main .bg-white .text-slate-900 {
+            color: #0f172a !important;
+        }

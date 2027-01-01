@@ -45,7 +45,7 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="./css/style.css?v=4.6.0">
+    <link rel="stylesheet" href="./css/style.css?v=4.7.0">
     <script>
         // Cegah flash halaman login & terapkan tema tersimpan sejak awal
         try {
@@ -571,21 +571,21 @@
                             <span class="hidden xl:inline text-[11px]">Tema</span>
                         </button>
                         <div id="theme-switcher-popover"
-                            class="hidden absolute right-0 mt-2 w-72 bg-white rounded-lg shadow-xl border border-slate-200 p-4 z-50 text-left">
+                            class="hidden absolute right-0 mt-2 w-80 sm:w-96 max-h-[82vh] overflow-y-auto custom-scrollbar bg-white rounded-xl shadow-2xl border border-slate-200 p-4 z-50 text-left">
                             <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-200">
                                 <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
                                     <i class="fa-solid fa-swatchbook" style="color:var(--spj-accent, #2c5bf2);"></i>
-                                    Tema &amp; Warna Aksen
+                                    Kustomisasi Tema &amp; Tampilan
                                 </span>
                                 <button type="button" onclick="resetSpjTheme()"
                                     class="text-[10.5px] font-semibold text-slate-400 hover:text-rose-600 transition-colors">
-                                    Reset
+                                    <i class="fa-solid fa-rotate-left mr-0.5"></i> Reset
                                 </button>
                             </div>
 
                             <!-- 4 Gaya Tema -->
                             <div class="mb-3.5">
-                                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Gaya Tampilan</p>
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">1. Gaya Tema</p>
                                 <div class="grid grid-cols-2 gap-2">
                                     <button type="button" data-theme-style="classic" onclick="setSpjThemeStyle('classic')"
                                         class="theme-style-opt px-2.5 py-2 rounded border border-slate-200 text-left transition-all hover:border-blue-300">
@@ -612,7 +612,7 @@
 
                             <!-- 6 Warna Aksen -->
                             <div class="mb-3.5">
-                                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Warna Aksen</p>
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">2. Warna Aksen Utama</p>
                                 <div class="flex items-center justify-between gap-2 px-1">
                                     <button type="button" data-theme-accent="blue" onclick="setSpjThemeAccent('blue')" title="Royal Blue" class="theme-accent-dot" style="background:#2c5bf2;"></button>
                                     <button type="button" data-theme-accent="emerald" onclick="setSpjThemeAccent('emerald')" title="Emerald Desa" class="theme-accent-dot" style="background:#059669;"></button>
@@ -623,20 +623,92 @@
                                 </div>
                             </div>
 
-                            <!-- Gaya Sidebar -->
-                            <div>
-                                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Warna Sidebar</p>
-                                <div class="grid grid-cols-2 gap-2">
-                                    <button type="button" data-theme-sidebar="light" onclick="setSpjThemeSidebar('light')"
-                                        class="theme-sidebar-opt px-2.5 py-1.5 rounded border border-slate-200 text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1.5">
-                                        <i class="fa-regular fa-sun text-amber-500"></i> Terang
-                                    </button>
-                                    <button type="button" data-theme-sidebar="dark" onclick="setSpjThemeSidebar('dark')"
-                                        class="theme-sidebar-opt px-2.5 py-1.5 rounded border border-slate-200 text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1.5">
-                                        <i class="fa-solid fa-moon text-indigo-500"></i> Gelap
-                                    </button>
+                            <!-- 3. Background Latar (Warna & Upload Gambar) -->
+                            <div class="mb-3.5 pt-2.5 border-t border-slate-100">
+                                <div class="flex items-center justify-between mb-2">
+                                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">3. Latar Belakang (Warna / Gambar)</p>
+                                    <button type="button" id="btn-clear-bg" onclick="clearSpjBg()"
+                                        class="text-[10px] font-semibold text-rose-500 hover:underline hidden">Hapus Latar</button>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-slate-200 bg-slate-50 cursor-pointer text-[11px] font-semibold text-slate-700 hover:bg-slate-100">
+                                        <input type="color" id="theme-bg-color" value="#eef2f7" oninput="setSpjBgColor(this.value)"
+                                            class="w-5 h-5 rounded cursor-pointer border-0 bg-transparent p-0">
+                                        <span>Warna Latar</span>
+                                    </label>
+                                    <label class="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded border border-dashed border-blue-300 bg-blue-50/70 hover:bg-blue-100/70 cursor-pointer text-[11px] font-bold text-blue-700 transition-colors">
+                                        <i class="fa-regular fa-image"></i>
+                                        <span id="theme-bg-img-label">Upload Gambar</span>
+                                        <input type="file" id="theme-bg-file" accept="image/*" onchange="handleSpjBgUpload(event)" class="hidden">
+                                    </label>
                                 </div>
                             </div>
+
+                            <!-- 4. Warna 4 Bagian Terpisah -->
+                            <div class="mb-3.5 pt-2.5 border-t border-slate-100">
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">4. Warna 4 Bagian (Atur Sendiri-Sendiri)</p>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <!-- Bagian 1: Header Atas -->
+                                    <div class="flex items-center justify-between gap-1.5 px-2 py-1.5 rounded border border-slate-200 bg-slate-50">
+                                        <label class="flex items-center gap-1.5 cursor-pointer min-w-0">
+                                            <input type="color" id="theme-color-header" value="#ffffff" oninput="setSpjZoneColor('headerColor', this.value)"
+                                                class="w-5 h-5 rounded cursor-pointer border-0 bg-transparent p-0 shrink-0">
+                                            <span class="text-[10.5px] font-semibold text-slate-700 truncate">Header Atas</span>
+                                        </label>
+                                        <button type="button" onclick="clearSpjZoneColor('headerColor')" title="Reset Header" class="text-[10px] text-slate-400 hover:text-rose-500"><i class="fa-solid fa-xmark"></i></button>
+                                    </div>
+                                    <!-- Bagian 2: Logo Sidebar -->
+                                    <div class="flex items-center justify-between gap-1.5 px-2 py-1.5 rounded border border-slate-200 bg-slate-50">
+                                        <label class="flex items-center gap-1.5 cursor-pointer min-w-0">
+                                            <input type="color" id="theme-color-brand" value="#2c5bf2" oninput="setSpjZoneColor('brandColor', this.value)"
+                                                class="w-5 h-5 rounded cursor-pointer border-0 bg-transparent p-0 shrink-0">
+                                            <span class="text-[10.5px] font-semibold text-slate-700 truncate">Logo Sidebar</span>
+                                        </label>
+                                        <button type="button" onclick="clearSpjZoneColor('brandColor')" title="Reset Logo" class="text-[10px] text-slate-400 hover:text-rose-500"><i class="fa-solid fa-xmark"></i></button>
+                                    </div>
+                                    <!-- Bagian 3: Sidebar Menu -->
+                                    <div class="flex items-center justify-between gap-1.5 px-2 py-1.5 rounded border border-slate-200 bg-slate-50">
+                                        <label class="flex items-center gap-1.5 cursor-pointer min-w-0">
+                                            <input type="color" id="theme-color-sidebar" value="#ffffff" oninput="setSpjZoneColor('sidebarColor', this.value)"
+                                                class="w-5 h-5 rounded cursor-pointer border-0 bg-transparent p-0 shrink-0">
+                                            <span class="text-[10.5px] font-semibold text-slate-700 truncate">Sidebar Menu</span>
+                                        </label>
+                                        <button type="button" onclick="clearSpjZoneColor('sidebarColor')" title="Reset Sidebar" class="text-[10px] text-slate-400 hover:text-rose-500"><i class="fa-solid fa-xmark"></i></button>
+                                    </div>
+                                    <!-- Bagian 4: Halaman / Kartu -->
+                                    <div class="flex items-center justify-between gap-1.5 px-2 py-1.5 rounded border border-slate-200 bg-slate-50">
+                                        <label class="flex items-center gap-1.5 cursor-pointer min-w-0">
+                                            <input type="color" id="theme-color-card" value="#ffffff" oninput="setSpjZoneColor('cardColor', this.value)"
+                                                class="w-5 h-5 rounded cursor-pointer border-0 bg-transparent p-0 shrink-0">
+                                            <span class="text-[10.5px] font-semibold text-slate-700 truncate">Halaman/Kartu</span>
+                                        </label>
+                                        <button type="button" onclick="clearSpjZoneColor('cardColor')" title="Reset Kartu" class="text-[10px] text-slate-400 hover:text-rose-500"><i class="fa-solid fa-xmark"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 5. Transparansi Halaman / Kartu -->
+                            <div class="mb-4 pt-2.5 border-t border-slate-100">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">5. Transparansi Halaman</p>
+                                    <span id="theme-alpha-label" class="text-[10.5px] font-extrabold font-mono" style="color:var(--spj-accent, #2c5bf2);">100% Solid</span>
+                                </div>
+                                <input type="range" id="theme-card-alpha" min="25" max="100" step="5" value="100"
+                                    oninput="setSpjCardAlpha(this.value)"
+                                    class="w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer accent-[#2c5bf2]">
+                                <div class="flex justify-between text-[9.5px] text-slate-400 mt-1">
+                                    <span>Lebih Transparan</span>
+                                    <span>Lebih Pekat</span>
+                                </div>
+                            </div>
+
+                            <!-- Tombol Simpan -->
+                            <button type="button" onclick="saveSpjThemeExplicit()"
+                                class="w-full py-2 rounded-lg text-xs font-bold text-white shadow-sm flex items-center justify-center gap-1.5 transition-all"
+                                style="background:var(--spj-accent, #2c5bf2);">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                <span>Simpan Pengaturan Tema</span>
+                            </button>
                         </div>
                     </div>
                     <button onclick="refreshCloudData()"
@@ -709,7 +781,7 @@
     <!-- ==================== MODULAR CLOUD JAVASCRIPT SYSTEM ==================== -->
     <script src="./js/api-bridge.js?v=3.2.1"></script>
     <script src="./js/auth-rbac.js?v=3.2.5"></script>
-    <script src="./js/core-ui.js?v=3.2.6"></script>
+    <script src="./js/core-ui.js?v=3.2.7"></script>
     <script src="./js/dashboard.js?v=3.2.3"></script>
     <script src="./js/master.js?v=3.2.1"></script>
     <script src="./js/lelang.js?v=3.2.3"></script>
