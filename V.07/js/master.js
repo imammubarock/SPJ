@@ -263,6 +263,8 @@
                 setSumberDanaKegiatanUI(match.sumber);
                 document.getElementById('m-kegiatan-pelaksana').value = match.pelaksanaId;
                 document.getElementById('m-kegiatan-tahun').value = match.tahun;
+                const stEl = document.getElementById('m-kegiatan-status-pelaksanaan');
+                if (stEl) stEl.value = (match.statusPelaksanaan === 'Tidak Dilaksanakan') ? 'Tidak Dilaksanakan' : 'Aktif';
             } else if (type === 'pejabat') {
                 document.getElementById('m-pejabat-nama').value = match.nama;
                 document.getElementById('m-pejabat-jabatan').value = match.jabatan;
@@ -345,7 +347,8 @@
                 realisasiP: existingKeg ? (existingKeg.realisasiP ?? '') : '',
                 realisasiL: existingKeg ? (existingKeg.realisasiL ?? '') : '',
                 realisasiT: existingKeg ? (existingKeg.realisasiT ?? '') : '',
-                realisasiUnit: existingKeg ? (existingKeg.realisasiUnit || '') : ''
+                realisasiUnit: existingKeg ? (existingKeg.realisasiUnit || '') : '',
+                statusPelaksanaan: (document.getElementById('m-kegiatan-status-pelaksanaan') && document.getElementById('m-kegiatan-status-pelaksanaan').value) || 'Aktif'
             };
 
             if (!payload.nama || !payload.pagu || !payload.sumber) {
@@ -507,16 +510,23 @@
                     sisaClass = 'text-amber-600 font-bold';
                 }
 
+                const isTidakDilaksanakan = String(x.statusPelaksanaan || '').trim().toLowerCase() === 'tidak dilaksanakan';
                 const canEditKeg = perms.masterAllowed && perms.masterAllowed.includes('kegiatan');
+                const btnToggleStatus = canEditKeg
+                    ? `<button onclick="toggleStatusPelaksanaanKegiatan('${x.id}')" class="${isTidakDilaksanakan ? 'text-emerald-600 hover:text-emerald-800' : 'text-amber-600 hover:text-amber-800'} mx-1" title="${isTidakDilaksanakan ? 'Aktifkan kembali kegiatan ini' : 'Tandai sebagai Tidak Dilaksanakan (keluarkan dari daftar belum dikerjakan)'}"><i class="fa-solid ${isTidakDilaksanakan ? 'fa-rotate-left' : 'fa-ban'}"></i></button>`
+                    : '';
                 const btnEdit = canEditKeg ? `<button onclick="editMaster('kegiatan', '${x.id}')" class="text-blue-500 hover:text-blue-700 mx-1" title="Edit"><i class="fa-solid fa-pen"></i></button>` : '';
                 const btnDel = canDelete ? `<button onclick="deleteItem('kegiatan', '${x.id}')" class="text-rose-500 hover:text-rose-700 mx-1" title="Hapus"><i class="fa-solid fa-trash-can"></i></button>` : '';
-                const actionsContent = (btnEdit || btnDel) ? `${btnEdit}${btnDel}` : '<span class="text-[10px] text-slate-400 font-mono">-</span>';
+                const actionsContent = (btnToggleStatus || btnEdit || btnDel) ? `${btnToggleStatus}${btnEdit}${btnDel}` : '<span class="text-[10px] text-slate-400 font-mono">-</span>';
+                const statusTagHtml = isTidakDilaksanakan
+                    ? `<span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[9.5px] font-bold uppercase"><i class="fa-solid fa-ban text-[8.5px] text-rose-500"></i> Tidak Dilaksanakan</span>`
+                    : '';
 
                 htmlKeg += `
-                    <tr class="hover:bg-slate-50">
+                    <tr class="hover:bg-slate-50 ${isTidakDilaksanakan ? 'bg-slate-50/80 opacity-80' : ''}">
                         <td class="p-2 border-b border-slate-100 text-center">${index + 1}</td>
                         <td class="p-2 border-b border-slate-100 font-mono font-semibold">${x.kode}</td>
-                        <td class="p-2 border-b border-slate-100 font-bold">${x.nama}</td>
+                        <td class="p-2 border-b border-slate-100 font-bold ${isTidakDilaksanakan ? 'text-slate-500' : ''}"><span class="${isTidakDilaksanakan ? 'line-through' : ''}">${x.nama}</span>${statusTagHtml ? '<br>' + statusTagHtml : ''}</td>
                         <td class="p-2 border-b border-slate-100 text-right font-semibold text-slate-700">${formatRupiah(x.pagu)}</td>
                         <td class="p-2 border-b border-slate-100 text-right font-semibold text-slate-500">${formatRupiah(usage.used)}</td>
                         <td class="p-2 border-b border-slate-100 text-right ${sisaClass}">${formatRupiah(usage.remaining)}${sisaBadge}</td>
@@ -880,4 +890,25 @@
             const nextStatus = String(t.status || '').toLowerCase() === 'terkunci' ? 'aktif' : 'terkunci';
             const payload = Object.assign({}, t, { status: nextStatus });
             submitMasterCloud('tahun_anggaran', schemas.tahun_anggaran, payload);
+        }
+
+
+        function toggleStatusPelaksanaanKegiatan(id) {
+            if (isActiveYearLocked()) {
+                showToast('Tahun Anggaran ' + currentActiveYear + ' sedang DIKUNCI (Mode Arsip).', 'warning');
+                return;
+            }
+            const k = (appState.kegiatan || []).find(item => item.id === id);
+            if (!k) return;
+
+            const isCurrentlySkipped = String(k.statusPelaksanaan || '').trim().toLowerCase() === 'tidak dilaksanakan';
+            const nextStatus = isCurrentlySkipped ? 'Aktif' : 'Tidak Dilaksanakan';
+            const msg = isCurrentlySkipped
+                ? `Aktifkan kembali kegiatan "${k.nama}" agar masuk kembali ke pemantauan pelaksanaan?`
+                : `Tandai kegiatan "${k.nama}" sebagai TIDAK DILAKSANAKAN?\n\nKegiatan ini akan dikeluarkan dari daftar & tulisan berjalan "Kegiatan Belum Jalan", namun tetap tersimpan di Master Data.`;
+
+            if (!confirm(msg)) return;
+
+            const payload = Object.assign({}, k, { statusPelaksanaan: nextStatus });
+            submitMasterCloud('kegiatan', schemas.kegiatan, payload);
         }

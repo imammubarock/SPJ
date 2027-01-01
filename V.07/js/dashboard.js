@@ -286,10 +286,14 @@
             if (!tbody || !tickerTrack) return;
 
             // Filter kegiatan yang belum dikerjakan sama sekali (used === 0)
+            // Abaikan kegiatan yang memang sengaja ditandai "Tidak Dilaksanakan"
             const unworked = [];
             let totalUnworkedPagu = 0;
 
             (appState.kegiatan || []).forEach(k => {
+                if (String(k.statusPelaksanaan || '').trim().toLowerCase() === 'tidak dilaksanakan') {
+                    return;
+                }
                 const usage = getKegiatanBudgetUsage(k.id);
                 if (usage.used === 0) {
                     const pel = (appState.pelaksana || []).find(p => p.id === k.pelaksanaId);

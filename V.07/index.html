@@ -470,6 +470,12 @@
                                 <i class="fa-solid fa-calendar-plus text-[10px] w-3.5 text-center text-amber-600"></i>
                                 <span class="truncate">Tahun Anggaran</span>
                             </button>
+                            <button type="button" id="side-sub-setting" onclick="openMasterFromSidebar('setting')"
+                                class="side-sub-btn">
+                                <span class="side-sub-dot"></span>
+                                <i class="fa-solid fa-sliders text-[10px] w-3.5 text-center text-[#2c5bf2]"></i>
+                                <span class="truncate">Pengaturan &amp; Drive</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -536,11 +542,6 @@
                         style="background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;">
                         WIB
                     </span>
-                    <button onclick="rapikanDrivePdfAdmin()" id="btn-rapikan-drive-pdf"
-                        title="Rapikan folder PDF Drive per modul & hapus file PDF yang tidak terpakai"
-                        class="text-[11px] text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 px-2.5 py-1.5 rounded font-semibold flex items-center gap-1 transition-all">
-                        <i class="fa-solid fa-folder-tree text-[#2c5bf2]"></i> <span class="hidden lg:inline">Rapikan Drive</span>
-                    </button>
                     <button onclick="refreshCloudData()"
                         class="text-[11px] text-white px-3 py-1.5 rounded font-semibold flex items-center gap-1 shadow-sm transition-all"
                         style="background:#1e3a8a;" onmouseover="this.style.background='#1e40af'"
