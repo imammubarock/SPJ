@@ -9,29 +9,29 @@
 (function () {
   'use strict';
 
-  var STORAGE_KEY = 'SPJ_LIQUID_THEME_V7';
+  var STORAGE_KEY = 'SPJ_MATERIAL_THEME_V7';
 
   var ACCENT_PRESETS = [
-    { name: 'Mint', hex: '#10b981' },
-    { name: 'Biru', hex: '#2563eb' },
-    { name: 'Indigo', hex: '#4f46e5' },
-    { name: 'Ungu', hex: '#7c3aed' },
-    { name: 'Rose', hex: '#e11d48' },
-    { name: 'Emas', hex: '#d97706' }
+    { name: 'Material Purple', hex: '#6200ea' },
+    { name: 'Teal', hex: '#009688' },
+    { name: 'Biru', hex: '#1976d2' },
+    { name: 'Magenta', hex: '#9c27b0' },
+    { name: 'Amber', hex: '#f57c00' },
+    { name: 'Emerald', hex: '#10b981' }
   ];
 
   var BG_PRESETS = [
+    {
+      id: 'material',
+      name: 'Material Clean',
+      light: 'none',
+      dark: 'none'
+    },
     {
       id: 'silver',
       name: 'Silver Mist',
       light: 'linear-gradient(135deg, #cfd8e3 0%, #b4c3d4 48%, #93a7be 100%)',
       dark: 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0b1120 100%)'
-    },
-    {
-      id: 'raven',
-      name: 'Raven Glow',
-      light: 'linear-gradient(135deg, #dbeafe 0%, #e0e7ff 48%, #fae8ff 100%)',
-      dark: 'radial-gradient(circle at 75% 12%, rgba(139, 92, 246, 0.34) 0%, transparent 45%), radial-gradient(circle at 15% 22%, rgba(234, 88, 12, 0.24) 0%, transparent 40%), linear-gradient(145deg, #090c14 0%, #111827 55%, #070a12 100%)'
     },
     {
       id: 'mint',
@@ -61,13 +61,13 @@
 
   var DEFAULT_THEME = {
     darkMode: false,
-    accentHex: '#10b981',
-    glassOpacity: 56,
-    bgType: 'preset',   // 'preset' | 'color' | 'image'
-    bgPreset: 'silver',
-    bgColor1: '#b8c7d9',
-    bgColor2: '#8ea3bc',
-    bgSolidOnly: false,
+    accentHex: '#6200ea',
+    glassOpacity: 100,
+    bgType: 'preset',
+    bgPreset: 'material',
+    bgColor1: '#f5f5f5',
+    bgColor2: '#e8eaf6',
+    bgSolidOnly: true,
     bgImage: '',
     bgDim: 18,
     bgBlur: 0
@@ -106,11 +106,11 @@
 
   function applyTheme(t) {
     var root = document.documentElement;
-    var safeAccent = /^#[0-9a-fA-F]{6}$/.test(t.accentHex) ? t.accentHex : '#2563eb';
-    var opPct = Math.max(28, Math.min(94, Number(t.glassOpacity) || 62));
+    var safeAccent = /^#[0-9a-fA-F]{6}$/.test(t.accentHex) ? t.accentHex : '#6200ea';
+    var opPct = Math.max(30, Math.min(100, Number(t.glassOpacity) || 100));
     var alpha = (opPct / 100).toFixed(2);
-    var cardAlpha = Math.min(0.95, opPct / 100 + 0.08).toFixed(2);
-    var blurPx = Math.round(12 + ((94 - opPct) / 66) * 14);
+    var cardAlpha = opPct >= 98 ? '1' : Math.min(0.98, opPct / 100 + 0.06).toFixed(2);
+    var blurPx = opPct >= 98 ? 0 : Math.round(10 + ((100 - opPct) / 70) * 14);
     var isDark = Boolean(t.darkMode);
 
     root.setAttribute('data-dark', isDark ? 'true' : 'false');
@@ -257,7 +257,7 @@
       + '  </div>'
       + '  <div class="space-y-1.5">'
       + '    <div class="flex justify-between text-[11px] font-bold"><span>Transparansi Kaca</span><span id="tcAlphaVal">' + state.glassOpacity + '%</span></div>'
-      + '    <input type="range" id="tcGlassAlpha" min="28" max="94" value="' + state.glassOpacity + '" class="w-full">'
+      + '    <input type="range" id="tcGlassAlpha" min="30" max="100" value="' + state.glassOpacity + '" class="w-full">'
       + '    <div class="flex justify-between text-[9.5px] opacity-70"><span>Lebih Bening</span><span>Lebih Pekat</span></div>'
       + '  </div>'
       + '  <div class="space-y-2">'

@@ -1,101 +1,94 @@
-                <!-- ==================== TAB 0: DASHBOARD ==================== -->
-                <section id="tab-dashboard" class="tab-content block space-y-5">
-                    <!-- Airy Liquid Crystal Welcome Card (Persis Proyek Keuangan) -->
-                    <div class="spj-crystal-banner p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div class="pl-2">
-                            <div class="flex items-center gap-2.5 flex-wrap">
-                                <h2 class="text-lg md:text-xl font-extrabold tracking-tight text-slate-900">SIPAB Desa Tegalsari</h2>
-                                <span
-                                    class="text-xs font-extrabold px-3 py-0.5 rounded-full flex items-center gap-1.5"
-                                    style="background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-border);">
-                                    <i class="fa-solid fa-calendar-days text-[11px]"></i> Tahun Anggaran <span
-                                        id="dash-banner-tahun">2026</span>
-                                </span>
-                            </div>
-                            <p class="text-xs text-slate-600 mt-1.5 max-w-3xl leading-relaxed">Tata kelola administrasi pengadaan barang/jasa, SPJ pekerja, dan BAST desa berbasis komputasi awan.</p>
+                <!-- ==================== TAB 0: DASHBOARD (MATERIAL ADMIN PRO) ==================== -->
+                <section id="tab-dashboard" class="tab-content block space-y-6">
+                    <!-- Page Heading Row (Persis Material Admin Pro: Dashboard + Subtitle + Outlined Controls) -->
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                        <div>
+                            <h2 class="text-[26px] font-normal tracking-tight text-slate-900 leading-tight m-0">Dashboard</h2>
+                            <p class="text-xs text-slate-500 mt-1 m-0">Ringkasan pengadaan barang/jasa &amp; realisasi SPJ Desa — Tahun Anggaran <strong id="dash-banner-tahun" class="text-slate-700">2026</strong></p>
                         </div>
-                        <div class="flex items-center gap-2 shrink-0">
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <button type="button" onclick="switchTab('rekap')"
+                                class="px-3.5 py-2 rounded border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 inline-flex items-center gap-2 transition-colors cursor-pointer">
+                                <i class="fa-solid fa-file-excel text-emerald-600"></i>
+                                <span>Ekspor Rekap</span>
+                            </button>
                             <button type="button" onclick="toggleSpjThemePanel()"
-                                class="px-3.5 py-2 rounded-full text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
-                                style="background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 78%,#0f172a));box-shadow:0 6px 16px var(--accent-glow);">
+                                class="px-3.5 py-2 rounded text-white text-xs font-medium inline-flex items-center gap-2 shadow-sm transition-opacity hover:opacity-95 cursor-pointer"
+                                style="background:var(--accent);">
                                 <i class="fa-solid fa-palette"></i>
-                                <span>Tema &amp; Latar</span>
+                                <span>Atur Tema</span>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Running Ticker Alert: Kegiatan Belum Dikerjakan (Frosted Crystal Pill) -->
-                    <div id="dash-ticker-wrapper"
-                        class="p-2 px-3 flex items-center gap-3 overflow-hidden">
-                        <div
-                            class="flex-shrink-0 flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-rose-500 text-white text-[10px] md:text-[11px] font-bold px-3 py-1 rounded-full shadow-sm select-none">
-                            <span class="relative flex h-2 w-2">
-                                <span
-                                    class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
-                            </span>
-                            <i class="fa-solid fa-bullhorn text-xs"></i>
-                            <span id="dash-ticker-badge-text">KEGIATAN BELUM JALAN</span>
-                        </div>
-                        <div class="dash-ticker-track-container flex-1">
-                            <div id="dash-ticker-track"
-                                class="dash-ticker-track-moving flex items-center gap-4 text-xs font-semibold">
-                                <span class="opacity-60 italic text-[11px]">Memuat status kegiatan
-                                    berjalan...</span>
-                            </div>
-                            <div id="dash-ticker-track-dup"
-                                class="dash-ticker-track-moving flex items-center gap-4 text-xs font-semibold"
-                                aria-hidden="true">
-                                <span class="opacity-60 italic text-[11px]">Memuat status kegiatan
-                                    berjalan...</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Modern Liquid Glass KPI Cards -->
-                    <div class="spj-kpi-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                        <div onclick="switchTab('lelang')" class="spj-glass-card spj-kpi-card flex items-center justify-between gap-3 cursor-pointer" style="--kpi-accent:#3b82f6;--kpi-grad:linear-gradient(135deg,#2563eb,#1d4ed8);--kpi-glow:rgba(37,99,235,0.35);">
+                    <!-- 4 Iconic Material Admin Pro KPI Cards (4px Left Accent Border + Circular Icon Badge) -->
+                    <div class="spj-kpi-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        <div onclick="switchTab('lelang')" class="map-kpi-card" style="--kpi-color:#6200ea;">
                             <div class="min-w-0">
-                                <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider block">Lelang TPK Berjalan</span>
-                                <span id="stat-lelang" class="text-xl font-black text-slate-900 block mt-1 tabular-nums">0</span>
-                                <span class="text-[10px] text-slate-500 font-semibold block mt-0.5">Tender Disahkan</span>
+                                <div id="stat-lelang" class="map-kpi-value truncate">0</div>
+                                <div class="map-kpi-label">Lelang TPK Berjalan</div>
+                                <div class="map-kpi-sub"><i class="fa-solid fa-arrow-up text-[9px] mr-1"></i>Tender Disahkan</div>
                             </div>
-                            <span class="spj-kpi-icon">
+                            <span class="map-kpi-circle">
                                 <i class="fa-solid fa-gavel"></i>
                             </span>
                         </div>
 
-                        <div onclick="switchTab('spj-barang')" class="spj-glass-card spj-kpi-card flex items-center justify-between gap-3 cursor-pointer" style="--kpi-accent:#10b981;--kpi-grad:linear-gradient(135deg,#10b981,#059669);--kpi-glow:rgba(16,185,129,0.35);">
+                        <div onclick="switchTab('spj-barang')" class="map-kpi-card" style="--kpi-color:#ffb300;">
                             <div class="min-w-0">
-                                <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider block">SPJ Belanja Barang</span>
-                                <span id="stat-spj-barang" class="text-xl font-black text-slate-900 block mt-1 tabular-nums truncate">Rp 0</span>
-                                <span class="text-[10px] text-slate-500 font-semibold block mt-0.5">Total Belanja</span>
+                                <div id="stat-spj-barang" class="map-kpi-value truncate">Rp 0</div>
+                                <div class="map-kpi-label">SPJ Belanja Barang</div>
+                                <div class="map-kpi-sub"><i class="fa-solid fa-arrow-up text-[9px] mr-1"></i>Total Belanja</div>
                             </div>
-                            <span class="spj-kpi-icon">
+                            <span class="map-kpi-circle">
                                 <i class="fa-solid fa-boxes-packing"></i>
                             </span>
                         </div>
 
-                        <div onclick="switchTab('spj-pekerja')" class="spj-glass-card spj-kpi-card flex items-center justify-between gap-3 cursor-pointer" style="--kpi-accent:#f59e0b;--kpi-grad:linear-gradient(135deg,#f59e0b,#d97706);--kpi-glow:rgba(245,158,11,0.35);">
+                        <div onclick="switchTab('spj-pekerja')" class="map-kpi-card" style="--kpi-color:#9c27b0;">
                             <div class="min-w-0">
-                                <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider block">Upah Bersih Pekerja</span>
-                                <span id="stat-spj-pekerja" class="text-xl font-black text-slate-900 block mt-1 tabular-nums truncate">Rp 0</span>
-                                <span class="text-[10px] text-slate-500 font-semibold block mt-0.5">Netto yang Diserahkan</span>
+                                <div id="stat-spj-pekerja" class="map-kpi-value truncate">Rp 0</div>
+                                <div class="map-kpi-label">Upah Bersih Pekerja</div>
+                                <div class="map-kpi-sub"><i class="fa-solid fa-arrow-up text-[9px] mr-1"></i>Netto Diserahkan</div>
                             </div>
-                            <span class="spj-kpi-icon">
+                            <span class="map-kpi-circle">
                                 <i class="fa-solid fa-person-digging"></i>
                             </span>
                         </div>
 
-                        <div onclick="switchTab('bast')" class="spj-glass-card spj-kpi-card flex items-center justify-between gap-3 cursor-pointer" style="--kpi-accent:#8b5cf6;--kpi-grad:linear-gradient(135deg,#8b5cf6,#6d28d9);--kpi-glow:rgba(139,92,246,0.35);">
+                        <div onclick="switchTab('bast')" class="map-kpi-card" style="--kpi-color:#009688;">
                             <div class="min-w-0">
-                                <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider block">BAST Resmi Terbit</span>
-                                <span id="stat-bast" class="text-xl font-black text-slate-900 block mt-1 tabular-nums">0</span>
-                                <span class="text-[10px] text-slate-500 font-semibold block mt-0.5">Dokumen Berita Acara</span>
+                                <div id="stat-bast" class="map-kpi-value truncate">0</div>
+                                <div class="map-kpi-label">BAST Resmi Terbit</div>
+                                <div class="map-kpi-sub"><i class="fa-solid fa-check text-[9px] mr-1"></i>Berita Acara Sah</div>
                             </div>
-                            <span class="spj-kpi-icon">
+                            <span class="map-kpi-circle">
                                 <i class="fa-solid fa-file-contract"></i>
                             </span>
+                        </div>
+                    </div>
+
+                    <!-- Running Ticker Alert: Kegiatan Belum Dikerjakan (Clean Material Bar) -->
+                    <div id="dash-ticker-wrapper"
+                        class="p-2 px-3 flex items-center gap-3 overflow-hidden">
+                        <div
+                            class="flex-shrink-0 flex items-center gap-1.5 bg-amber-500 text-white text-[10px] font-bold px-2.5 py-1 rounded select-none">
+                            <span class="relative flex h-2 w-2">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+                            </span>
+                            <span id="dash-ticker-badge-text">KEGIATAN BELUM JALAN</span>
+                        </div>
+                        <div class="dash-ticker-track-container flex-1">
+                            <div id="dash-ticker-track"
+                                class="dash-ticker-track-moving flex items-center gap-4 text-xs font-medium">
+                                <span class="opacity-60 italic text-[11px]">Memuat status kegiatan berjalan...</span>
+                            </div>
+                            <div id="dash-ticker-track-dup"
+                                class="dash-ticker-track-moving flex items-center gap-4 text-xs font-medium"
+                                aria-hidden="true">
+                                <span class="opacity-60 italic text-[11px]">Memuat status kegiatan berjalan...</span>
+                            </div>
                         </div>
                     </div>
 
@@ -150,85 +143,20 @@
                         </div>
                     </div>
 
-                    <!-- Grafik Visualisasi Interaktif Dashboard (Donut & Bar Chart) -->
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                        <!-- Chart 1: Komposisi Realisasi APBDes (Donut) -->
+                    <!-- Grafik Visualisasi Interaktif Dashboard (Bar Left + Donut Right persis Material Admin Pro) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        <!-- Chart 1 (Kiri): Progres Serapan per Kegiatan (Bar Chart ala Revenue Breakdown) -->
                         <div
-                            class="lg:col-span-5 bg-white rounded-xl shadow-sm border border-lte-border border-t-2 border-emerald-500 overflow-hidden flex flex-col">
-                            <div
-                                class="px-4 py-3 border-b border-lte-border flex items-center justify-between bg-slate-50">
+                            class="lg:col-span-8 bg-white overflow-hidden flex flex-col">
+                            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between flex-wrap gap-2">
                                 <div>
-                                    <h3
-                                        class="font-bold text-slate-800 text-xs uppercase tracking-wider flex items-center gap-1.5">
-                                        <i class="fa-solid fa-chart-pie text-emerald-600"></i> Komposisi Anggaran Desa
-                                    </h3>
-                                    <p class="text-[10px] text-slate-400 mt-0.5">Proporsi Belanja Barang, Upah Pekerja &
-                                        Sisa Pagu</p>
-                                </div>
-                                <span id="dash-chart-donut-badge"
-                                    class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">LIVE</span>
-                            </div>
-                            <div class="p-4 flex-1 flex flex-col justify-between gap-4">
-                                <div class="relative mx-auto w-full" style="max-width: 220px; height: 210px;">
-                                    <canvas id="dash-chart-composition"></canvas>
-                                    <div
-                                        class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                                        <span
-                                            class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Serapan</span>
-                                        <span id="dash-donut-center-pct"
-                                            class="text-xl font-black text-slate-800 font-mono leading-tight">0.0%</span>
-                                    </div>
-                                </div>
-                                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center">
-                                    <div class="p-2 rounded-lg bg-emerald-50/70 border border-emerald-100">
-                                        <span
-                                            class="flex items-center justify-center gap-1 text-[9px] font-bold text-emerald-700 uppercase">
-                                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Barang
-                                        </span>
-                                        <p id="dash-legend-barang"
-                                            class="text-[11px] font-extrabold text-slate-800 font-mono mt-0.5 truncate">
-                                            Rp 0</p>
-                                    </div>
-                                    <div class="p-2 rounded-lg bg-amber-50/70 border border-amber-100">
-                                        <span
-                                            class="flex items-center justify-center gap-1 text-[9px] font-bold text-amber-700 uppercase">
-                                            <span class="w-2 h-2 rounded-full bg-amber-500"></span> Upah
-                                        </span>
-                                        <p id="dash-legend-upah"
-                                            class="text-[11px] font-extrabold text-slate-800 font-mono mt-0.5 truncate">
-                                            Rp 0</p>
-                                    </div>
-                                    <div class="p-2 rounded-lg bg-slate-100/80 border border-slate-200">
-                                        <span
-                                            class="flex items-center justify-center gap-1 text-[9px] font-bold text-slate-600 uppercase">
-                                            <span class="w-2 h-2 rounded-full bg-blue-400"></span> Sisa
-                                        </span>
-                                        <p id="dash-legend-sisa"
-                                            class="text-[11px] font-extrabold text-slate-800 font-mono mt-0.5 truncate">
-                                            Rp 0</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Chart 2: Progres Serapan per Kegiatan (Horizontal Bar) -->
-                        <div
-                            class="lg:col-span-7 bg-white rounded-xl shadow-sm border border-lte-border border-t-2 border-blue-600 overflow-hidden flex flex-col">
-                            <div
-                                class="px-4 py-3 border-b border-lte-border flex items-center justify-between flex-wrap gap-2 bg-slate-50">
-                                <div>
-                                    <h3
-                                        class="font-bold text-slate-800 text-xs uppercase tracking-wider flex items-center gap-1.5">
-                                        <i class="fa-solid fa-chart-bar text-blue-600"></i> Progres Serapan per Kegiatan
-                                    </h3>
-                                    <p class="text-[10px] text-slate-400 mt-0.5">Klik batang kegiatan untuk melihat
-                                        rincian laporan realisasinya</p>
+                                    <h3 class="font-semibold text-slate-800 text-sm m-0">Progres Serapan per Kegiatan</h3>
+                                    <p class="text-[11px] text-slate-500 mt-0.5 m-0">Klik batang kegiatan untuk melihat rincian laporan realisasinya</p>
                                 </div>
                                 <span id="dash-chart-bar-count"
-                                    class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">0
-                                    Kegiatan</span>
+                                    class="px-2.5 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">0 Kegiatan</span>
                             </div>
-                            <div class="p-4 flex-1 flex flex-col justify-center">
+                            <div class="p-5 flex-1 flex flex-col justify-center">
                                 <div id="dash-chart-bar-wrap" class="relative w-full" style="height: 270px;">
                                     <canvas id="dash-chart-kegiatan"></canvas>
                                 </div>
@@ -237,6 +165,58 @@
                                     <i class="fa-solid fa-chart-simple text-3xl text-slate-300 mb-2 block"></i>
                                     Belum ada kegiatan pada Tahun Anggaran ini untuk ditampilkan dalam grafik.
                                 </div>
+                            </div>
+                            <div onclick="switchTab('rekap')" class="map-card-footer-link">
+                                <span>Buka Laporan Rekap</span>
+                                <i class="fa-solid fa-chevron-right text-[10px] ml-1.5"></i>
+                            </div>
+                        </div>
+
+                        <!-- Chart 2 (Kanan): Komposisi Anggaran Desa (Donut Chart ala Segments) -->
+                        <div
+                            class="lg:col-span-4 bg-white overflow-hidden flex flex-col">
+                            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-semibold text-slate-800 text-sm m-0">Komposisi Anggaran</h3>
+                                    <p class="text-[11px] text-slate-500 mt-0.5 m-0">Belanja Barang, Upah &amp; Sisa Pagu</p>
+                                </div>
+                                <span id="dash-chart-donut-badge"
+                                    class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">LIVE</span>
+                            </div>
+                            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+                                <div class="relative mx-auto w-full" style="max-width: 215px; height: 205px;">
+                                    <canvas id="dash-chart-composition"></canvas>
+                                    <div
+                                        class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                                        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Serapan</span>
+                                        <span id="dash-donut-center-pct"
+                                            class="text-xl font-bold text-slate-800 font-mono leading-tight">0.0%</span>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-center">
+                                    <div class="p-1.5 rounded bg-slate-50 border border-slate-200">
+                                        <span class="flex items-center justify-center gap-1 text-[9.5px] font-semibold text-slate-600">
+                                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Barang
+                                        </span>
+                                        <p id="dash-legend-barang" class="text-[10.5px] font-bold text-slate-800 font-mono mt-0.5 truncate">Rp 0</p>
+                                    </div>
+                                    <div class="p-1.5 rounded bg-slate-50 border border-slate-200">
+                                        <span class="flex items-center justify-center gap-1 text-[9.5px] font-semibold text-slate-600">
+                                            <span class="w-2 h-2 rounded-full bg-amber-500"></span> Upah
+                                        </span>
+                                        <p id="dash-legend-upah" class="text-[10.5px] font-bold text-slate-800 font-mono mt-0.5 truncate">Rp 0</p>
+                                    </div>
+                                    <div class="p-1.5 rounded bg-slate-50 border border-slate-200">
+                                        <span class="flex items-center justify-center gap-1 text-[9.5px] font-semibold text-slate-600">
+                                            <span class="w-2 h-2 rounded-full bg-blue-500"></span> Sisa
+                                        </span>
+                                        <p id="dash-legend-sisa" class="text-[10.5px] font-bold text-slate-800 font-mono mt-0.5 truncate">Rp 0</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div onclick="switchTab('spj-barang')" class="map-card-footer-link">
+                                <span>Lihat Rincian SPJ</span>
+                                <i class="fa-solid fa-chevron-right text-[10px] ml-1.5"></i>
                             </div>
                         </div>
                     </div>
