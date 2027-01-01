@@ -323,6 +323,7 @@
 
         function updateMasterKegiatanPaguCheck() {
             const box = document.getElementById('m-kegiatan-pagu-check');
+            const saveBtn = document.getElementById('btn-save-master-kegiatan');
             if (!box) return;
             const totalPagu = Number(document.getElementById('m-kegiatan-pagu')?.value) || 0;
             const rawMat = (document.getElementById('m-kegiatan-pagu-material')?.value || '').trim();
@@ -330,21 +331,44 @@
             const paguMat = rawMat !== '' ? (Number(rawMat) || 0) : 0;
             const paguHok = rawHok !== '' ? (Number(rawHok) || 0) : 0;
 
+            const setBtnLocked = function (locked, label) {
+                if (!saveBtn) return;
+                saveBtn.disabled = !!locked;
+                if (locked) {
+                    saveBtn.className = 'px-4 py-1 bg-rose-400 text-white rounded font-semibold text-[10px] cursor-not-allowed opacity-85';
+                    saveBtn.textContent = label || 'Sisa Pagu Harus Rp 0';
+                } else {
+                    saveBtn.className = 'px-4 py-1 bg-teal-600 hover:bg-teal-700 text-white rounded font-semibold text-[10px]';
+                    saveBtn.textContent = 'Simpan Data';
+                }
+            };
+
             if (rawMat === '' && rawHok === '') {
                 box.classList.add('hidden');
+                setBtnLocked(false);
                 return;
             }
+
             const sumSub = paguMat + paguHok;
-            const sisaLain = totalPagu - sumSub;
+            const selisih = totalPagu - sumSub;
             box.classList.remove('hidden');
 
-            if (totalPagu > 0 && sumSub > totalPagu) {
+            if (totalPagu > 0 && selisih < 0) {
                 box.className = 'px-3 py-2 rounded border text-[11px] font-semibold bg-rose-50 border-rose-300 text-rose-700';
-                box.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Total Pagu Material + Upah (${formatRupiah(sumSub)}) melebihi Nilai Anggaran Kegiatan (${formatRupiah(totalPagu)}) sebesar <strong>${formatRupiah(sumSub - totalPagu)}</strong>!`;
+                box.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Total Material + Upah (<strong>${formatRupiah(sumSub)}</strong>) melebihi Pagu Kegiatan (<strong>${formatRupiah(totalPagu)}</strong>) sebesar <strong>${formatRupiah(Math.abs(selisih))}</strong>. Sisa harus <strong>Rp 0</strong> agar bisa disimpan!`;
+                setBtnLocked(true, 'Melebihi Pagu (Sisa ≠ 0)');
+            } else if (totalPagu > 0 && selisih > 0) {
+                box.className = 'px-3 py-2 rounded border text-[11px] font-semibold bg-rose-50 border-rose-300 text-rose-700';
+                box.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Total Material + Upah (<strong>${formatRupiah(sumSub)}</strong>) belum sesuai Pagu Kegiatan (<strong>${formatRupiah(totalPagu)}</strong>). Masih ada sisa <strong>${formatRupiah(selisih)}</strong> — sisa harus <strong>Rp 0</strong> agar bisa disimpan!`;
+                setBtnLocked(true, 'Belum Sesuai Pagu (Sisa ≠ 0)');
+            } else if (totalPagu > 0 && selisih === 0) {
+                box.className = 'px-3 py-2 rounded border text-[11px] font-semibold bg-emerald-50 border-emerald-300 text-emerald-800';
+                box.innerHTML = `<i class="fa-solid fa-circle-check mr-1 text-emerald-600"></i> Sesuai Pagu! Material (<strong>${formatRupiah(paguMat)}</strong>) + Upah (<strong>${formatRupiah(paguHok)}</strong>) = <strong>${formatRupiah(sumSub)}</strong> &bull; Sisa: <strong>Rp 0</strong> (Siap Disimpan).`;
+                setBtnLocked(false);
             } else {
-                box.className = 'px-3 py-2 rounded border text-[11px] font-semibold bg-blue-50 border-blue-200 text-blue-800';
-                box.innerHTML = `<i class="fa-solid fa-circle-info mr-1"></i> Alokasi: Material <strong>${formatRupiah(paguMat)}</strong> + Upah <strong>${formatRupiah(paguHok)}</strong> = <strong>${formatRupiah(sumSub)}</strong>` +
-                    (totalPagu > 0 ? ` &bull; Sisa alokasi lain/operasional: <strong>${formatRupiah(sisaLain)}</strong>` : '');
+                box.className = 'px-3 py-2 rounded border text-[11px] font-semibold bg-amber-50 border-amber-300 text-amber-800';
+                box.innerHTML = `<i class="fa-solid fa-circle-info mr-1"></i> Isi Nilai Anggaran (Pagu) terlebih dahulu agar kecocokan Material + Upah dapat diverifikasi.`;
+                setBtnLocked(true, 'Isi Nilai Pagu Dulu');
             }
         }
 
@@ -374,9 +398,16 @@
             const paguMatVal = rawPaguMat !== '' ? Math.max(0, Number(rawPaguMat) || 0) : '';
             const paguHokVal = rawPaguHok !== '' ? Math.max(0, Number(rawPaguHok) || 0) : '';
 
-            if (paguTotalVal > 0 && ((Number(paguMatVal) || 0) + (Number(paguHokVal) || 0)) > paguTotalVal) {
-                showToast(`Jumlah Pagu Material + Upah (${formatRupiah((Number(paguMatVal) || 0) + (Number(paguHokVal) || 0))}) tidak boleh melebihi Nilai Anggaran Kegiatan (${formatRupiah(paguTotalVal)})!`, 'error');
-                return;
+            if ((rawPaguMat !== '' || rawPaguHok !== '') && paguTotalVal > 0) {
+                const sumMatHok = (Number(paguMatVal) || 0) + (Number(paguHokVal) || 0);
+                const selisihPagu = paguTotalVal - sumMatHok;
+                if (selisihPagu !== 0) {
+                    const ketSelisih = selisihPagu > 0
+                        ? `masih tersisa ${formatRupiah(selisihPagu)}`
+                        : `melebihi pagu sebesar ${formatRupiah(Math.abs(selisihPagu))}`;
+                    showToast(`Tidak dapat disimpan! Total Pagu Material + Upah (${formatRupiah(sumMatHok)}) belum sesuai Nilai Anggaran (${formatRupiah(paguTotalVal)}) — ${ketSelisih}. Sisa harus Rp 0.`, 'error');
+                    return;
+                }
             }
 
             const parseOptDim = function (elId, fallbackVal) {
