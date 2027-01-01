@@ -259,6 +259,8 @@
             if (type === 'kegiatan') {
                 populateSelectOptions('m-kegiatan-pelaksana', appState.pelaksana, 'id', 'nama');
                 document.getElementById('m-kegiatan-nama').value = match.nama;
+                const lokEl = document.getElementById('m-kegiatan-lokasi');
+                if (lokEl) lokEl.value = match.lokasi || '';
                 document.getElementById('m-kegiatan-pagu').value = match.pagu;
                 const matEl = document.getElementById('m-kegiatan-pagu-material');
                 const hokEl = document.getElementById('m-kegiatan-pagu-hok');
@@ -433,7 +435,7 @@
                 pelaksanaId: document.getElementById('m-kegiatan-pelaksana').value,
                 tahun: Number(document.getElementById('m-kegiatan-tahun').value),
                 isFisik: existingKeg ? (existingKeg.isFisik || '') : '',
-                lokasi: existingKeg ? (existingKeg.lokasi || '') : '',
+                lokasi: (document.getElementById('m-kegiatan-lokasi')?.value || '').trim(),
                 paguMaterial: paguMatVal,
                 paguHok: paguHokVal,
                 rencanaP: rencanaPVal,
@@ -631,12 +633,15 @@
                 const volTagHtml = volParts.length > 0
                     ? `<span class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[9.5px] font-mono font-semibold"><i class="fa-solid fa-ruler-combined text-[8.5px]"></i> Vol: ${volParts.join(' &times; ')}${x.rencanaUnit ? ' ' + x.rencanaUnit : ''}</span>`
                     : '';
+                const lokTagHtml = x.lokasi
+                    ? `<span class="inline-flex items-center gap-1 mt-1 ml-1 px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[9.5px] font-semibold"><i class="fa-solid fa-location-dot text-[8.5px]"></i> ${x.lokasi}</span>`
+                    : '';
 
                 htmlKeg += `
                     <tr class="hover:bg-slate-50 ${isTidakDilaksanakan ? 'bg-slate-50/80 opacity-80' : ''}">
                         <td class="p-2 border-b border-slate-100 text-center">${index + 1}</td>
                         <td class="p-2 border-b border-slate-100 font-mono font-semibold">${x.kode}</td>
-                        <td class="p-2 border-b border-slate-100 font-bold ${isTidakDilaksanakan ? 'text-slate-500' : ''}"><span class="${isTidakDilaksanakan ? 'line-through' : ''}">${x.nama}</span>${volTagHtml ? '<br>' + volTagHtml : ''}${statusTagHtml ? '<br>' + statusTagHtml : ''}</td>
+                        <td class="p-2 border-b border-slate-100 font-bold ${isTidakDilaksanakan ? 'text-slate-500' : ''}"><span class="${isTidakDilaksanakan ? 'line-through' : ''}">${x.nama}</span>${(volTagHtml || lokTagHtml) ? '<br>' + volTagHtml + lokTagHtml : ''}${statusTagHtml ? '<br>' + statusTagHtml : ''}</td>
                         <td class="p-2 border-b border-slate-100 text-right font-semibold text-slate-700">${formatRupiah(x.pagu)}${subPaguHtml}</td>
                         <td class="p-2 border-b border-slate-100 text-right font-semibold text-slate-500">${formatRupiah(usage.used)}</td>
                         <td class="p-2 border-b border-slate-100 text-right ${sisaClass}">${formatRupiah(usage.remaining)}${sisaBadge}</td>
