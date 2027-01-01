@@ -1723,7 +1723,8 @@ function createDraftDoc(type, id, userRole) {
     }
 
     const ss = getDatabase();
-    const pdfFolder = getOrCreateModulePdfFolder(type);
+    const rootPdfFolder = DriveApp.getFolderById(FOLDER_PDF_ID);
+    const pdfFolder = getOrCreateModulePdfFolder(rootPdfFolder, type);
     const allData = getAllData();
 
     let dataObj = null;
@@ -1819,7 +1820,8 @@ function finalizeDraftToPdf(type, id, draftId, userRole) {
     }
     if (!draftId) throw new Error('ID draf Google Docs tidak ditemukan.');
 
-    const pdfFolder = getOrCreateModulePdfFolder(type);
+    const rootPdfFolder = DriveApp.getFolderById(FOLDER_PDF_ID);
+    const pdfFolder = getOrCreateModulePdfFolder(rootPdfFolder, type);
     const allData = getAllData();
 
     let dataObj = null;
