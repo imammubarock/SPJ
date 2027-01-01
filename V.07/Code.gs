@@ -1749,6 +1749,7 @@ function compactSignatureBlocksInDoc(body) {
     const colParas = [];
     for (let c = 0; c < numCols; c++) colParas.push([]);
 
+    let prevRowWasEmpty = false;
     for (let r = 0; r < numRows; r++) {
       const row = tbl.getRow(r);
       // Cek apakah baris ini baris kosong pemisah ruang tanda tangan
@@ -1760,22 +1761,28 @@ function compactSignatureBlocksInDoc(body) {
         }
       }
 
-      for (let c = 0; c < numCols; c++) {
-        const cell = row.getCell(c);
-        const childCount = cell.getNumChildren();
-        if (!rowHasText) {
-          // Baris ruang tanda tangan: tambahkan 2 baris kosong yang rapi (cukup untuk TTD)
-          const pBlank = cell.getChild(0);
-          if (pBlank && pBlank.getType() === DocumentApp.ElementType.PARAGRAPH) {
-            colParas[c].push(pBlank.copy());
-            colParas[c].push(pBlank.copy());
+      if (!rowHasText) {
+        // Gabungkan beberapa baris kosong berurutan menjadi 1 ruang tanda tangan lega (4 baris kosong ~2 cm untuk TTD & stempel)
+        if (!prevRowWasEmpty) {
+          for (let c = 0; c < numCols; c++) {
+            const pBlank = row.getCell(c).getChild(0);
+            if (pBlank && pBlank.getType() === DocumentApp.ElementType.PARAGRAPH) {
+              for (let b = 0; b < 4; b++) {
+                colParas[c].push(pBlank.copy());
+              }
+            }
           }
-        } else {
+        }
+        prevRowWasEmpty = true;
+      } else {
+        prevRowWasEmpty = false;
+        for (let c = 0; c < numCols; c++) {
+          const cell = row.getCell(c);
+          const childCount = cell.getNumChildren();
           for (let ch = 0; ch < childCount; ch++) {
             const child = cell.getChild(ch);
             if (child.getType() === DocumentApp.ElementType.PARAGRAPH) {
               const txt = (child.asParagraph().getText() || '').trim();
-              // Lewati paragraf kosong berlebih di dalam sel yang sudah ada teksnya
               if (txt === '' && childCount > 1) continue;
               colParas[c].push(child.copy());
             }
@@ -1791,8 +1798,8 @@ function compactSignatureBlocksInDoc(body) {
     for (let c = 0; c < numCols; c++) {
       const targetCell = targetRow.getCell(c);
       try {
-        targetCell.setPaddingTop(2);
-        targetCell.setPaddingBottom(2);
+        targetCell.setPaddingTop(4);
+        targetCell.setPaddingBottom(4);
       } catch (ePad) {}
 
       const items = colParas[c];
@@ -1804,7 +1811,7 @@ function compactSignatureBlocksInDoc(body) {
         const appended = targetCell.appendParagraph(items[k]);
         try {
           appended.setSpacingBefore(0);
-          appended.setSpacingAfter(1);
+          appended.setSpacingAfter(2);
         } catch (eSp) {}
       }
       // Hapus paragraf kosong bawaan pertama hasil clear()
