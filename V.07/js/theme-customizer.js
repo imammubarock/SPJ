@@ -12,12 +12,12 @@
   var STORAGE_KEY = 'SPJ_LIQUID_THEME_V7';
 
   var ACCENT_PRESETS = [
-    { name: 'Biru', hex: '#2563eb' },
     { name: 'Mint', hex: '#10b981' },
+    { name: 'Biru', hex: '#2563eb' },
     { name: 'Indigo', hex: '#4f46e5' },
     { name: 'Ungu', hex: '#7c3aed' },
-    { name: 'Oranye', hex: '#ea580c' },
-    { name: 'Rose', hex: '#e11d48' }
+    { name: 'Rose', hex: '#e11d48' },
+    { name: 'Emas', hex: '#d97706' }
   ];
 
   var BG_PRESETS = [
@@ -61,8 +61,8 @@
 
   var DEFAULT_THEME = {
     darkMode: false,
-    accentHex: '#2563eb',
-    glassOpacity: 62,
+    accentHex: '#10b981',
+    glassOpacity: 56,
     bgType: 'preset',   // 'preset' | 'color' | 'image'
     bgPreset: 'silver',
     bgColor1: '#b8c7d9',
@@ -156,10 +156,14 @@
     root.style.setProperty('--app-bg-overlay', overlay);
     root.style.setProperty('--app-bg-blur', bgBlur);
 
-    // Sinkronkan ikon tombol quick dark mode di navbar
+    // Sinkronkan ikon & label tombol quick dark mode di navbar
     var darkIcon = document.getElementById('icon-quick-dark');
     if (darkIcon) {
-      darkIcon.className = isDark ? 'fa-solid fa-sun text-sm text-amber-400' : 'fa-solid fa-moon text-sm';
+      darkIcon.textContent = isDark ? '☀️' : '🌙';
+    }
+    var darkLbl = document.getElementById('label-quick-dark');
+    if (darkLbl) {
+      darkLbl.textContent = isDark ? 'Light' : 'Dark';
     }
   }
 

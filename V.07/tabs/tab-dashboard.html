@@ -1,33 +1,34 @@
                 <!-- ==================== TAB 0: DASHBOARD ==================== -->
                 <section id="tab-dashboard" class="tab-content block space-y-5">
-                    <div
-                        class="spj-dash-hero text-white p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div class="relative z-10">
+                    <!-- Airy Liquid Crystal Welcome Card (Persis Proyek Keuangan) -->
+                    <div class="spj-crystal-banner p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="pl-2">
                             <div class="flex items-center gap-2.5 flex-wrap">
-                                <h2 class="text-xl md:text-2xl font-extrabold tracking-tight">SIPAB Desa Cloud</h2>
+                                <h2 class="text-lg md:text-xl font-extrabold tracking-tight text-slate-900">SIPAB Desa Tegalsari</h2>
                                 <span
-                                    class="bg-amber-400 text-slate-950 text-xs font-black px-2.5 py-0.5 rounded-full shadow-sm flex items-center gap-1">
-                                    <i class="fa-solid fa-calendar-days"></i> Tahun Anggaran <span
+                                    class="text-xs font-extrabold px-3 py-0.5 rounded-full flex items-center gap-1.5"
+                                    style="background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-border);">
+                                    <i class="fa-solid fa-calendar-days text-[11px]"></i> Tahun Anggaran <span
                                         id="dash-banner-tahun">2026</span>
                                 </span>
                             </div>
-                            <p class="text-xs text-slate-200/90 mt-1.5 max-w-3xl leading-relaxed">Penerapan tata kelola administrasi desa
-                                berbasis komputasi awan. Seluruh modul lelang, SPJ pengadaan barang, kuitansi upah, dan
-                                dokumen BAST disaring sesuai tahun anggaran aktif.</p>
+                            <p class="text-xs text-slate-600 mt-1.5 max-w-3xl leading-relaxed">Tata kelola administrasi pengadaan barang/jasa, SPJ pekerja, dan BAST desa berbasis komputasi awan.</p>
                         </div>
-                        <div class="relative z-10 flex items-center gap-2 shrink-0">
-                            <button type="button" onclick="toggleSpjThemePanel()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer">
-                                <i class="fa-solid fa-wand-magic-sparkles"></i>
-                                <span>Atur Tema Glass</span>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="toggleSpjThemePanel()"
+                                class="px-3.5 py-2 rounded-full text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
+                                style="background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 78%,#0f172a));box-shadow:0 6px 16px var(--accent-glow);">
+                                <i class="fa-solid fa-palette"></i>
+                                <span>Tema &amp; Latar</span>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Running Ticker Alert: Kegiatan Belum Dikerjakan -->
+                    <!-- Running Ticker Alert: Kegiatan Belum Dikerjakan (Frosted Crystal Pill) -->
                     <div id="dash-ticker-wrapper"
-                        class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-2.5 shadow-sm flex items-center gap-3 overflow-hidden backdrop-blur-md">
+                        class="p-2 px-3 flex items-center gap-3 overflow-hidden">
                         <div
-                            class="flex-shrink-0 flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-rose-600 text-white text-[10px] md:text-[11px] font-bold px-3 py-1.5 rounded-xl shadow-sm select-none">
+                            class="flex-shrink-0 flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-rose-500 text-white text-[10px] md:text-[11px] font-bold px-3 py-1 rounded-full shadow-sm select-none">
                             <span class="relative flex h-2 w-2">
                                 <span
                                     class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
@@ -38,14 +39,14 @@
                         </div>
                         <div class="dash-ticker-track-container flex-1">
                             <div id="dash-ticker-track"
-                                class="dash-ticker-track-moving flex items-center gap-4 text-xs text-slate-200">
-                                <span class="text-slate-400 italic text-[11px]">Memuat status kegiatan
+                                class="dash-ticker-track-moving flex items-center gap-4 text-xs font-semibold">
+                                <span class="opacity-60 italic text-[11px]">Memuat status kegiatan
                                     berjalan...</span>
                             </div>
                             <div id="dash-ticker-track-dup"
-                                class="dash-ticker-track-moving flex items-center gap-4 text-xs text-slate-200"
+                                class="dash-ticker-track-moving flex items-center gap-4 text-xs font-semibold"
                                 aria-hidden="true">
-                                <span class="text-slate-400 italic text-[11px]">Memuat status kegiatan
+                                <span class="opacity-60 italic text-[11px]">Memuat status kegiatan
                                     berjalan...</span>
                             </div>
                         </div>

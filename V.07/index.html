@@ -45,7 +45,7 @@
         }
     </script>
     <link rel="stylesheet" href="./css/style.css?v=3.2.1">
-    <link rel="stylesheet" href="./css/glass-theme.css?v=3.3.0">
+    <link rel="stylesheet" href="./css/glass-theme.css?v=3.4.0">
 </head>
 
 <body class="glass-theme bg-lte-bg text-slate-800 font-sans h-screen overflow-hidden flex flex-col">
@@ -327,16 +327,14 @@
             class="w-64 h-screen transition-all duration-300 ease-in-out z-40 flex flex-col shrink-0 fixed md:sticky top-0 -translate-x-full md:translate-x-0 overflow-hidden"
             style="color:#bfdbfe;">
             <!-- Brand Logo Header -->
-            <div class="sidebar-header-row flex items-center justify-between gap-2 px-3.5 h-14 select-none shrink-0"
-                style="background:rgba(0,0,0,0.16);border-bottom:1px solid rgba(255,255,255,0.12);">
+            <div class="sidebar-header-row flex items-center justify-between gap-2 px-4 select-none shrink-0">
                 <div class="sidebar-brand-wrap flex items-center gap-2.5 min-w-0">
-                    <div
-                        style="padding:6px;background:linear-gradient(135deg,#3b82f6,#60a5fa);border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(59,130,246,0.45);flex-shrink:0;">
-                        <i class="fa-solid fa-cloud-arrow-up text-sm text-white animate-pulse"></i>
+                    <div class="spj-brand-badge">
+                        <i class="fa-solid fa-file-invoice-dollar text-sm text-white"></i>
                     </div>
-                    <div class="sidebar-brand-text truncate">
-                        <span class="font-extrabold text-sm tracking-wider text-white">SIPAB <span
-                                class="font-normal text-xs" style="color:#93c5fd;">Cloud v3.2</span></span>
+                    <div class="sidebar-brand-text min-w-0">
+                        <span class="font-extrabold text-[14.5px] tracking-tight block leading-tight truncate">SIPAB Desa</span>
+                        <span class="sidebar-brand-sub text-[10.5px] font-semibold block leading-tight truncate">SPJ &amp; Pengadaan</span>
                     </div>
                 </div>
                 <button type="button" id="btn-collapse-sidebar" onclick="toggleSidebarCollapse()"
@@ -346,25 +344,21 @@
             </div>
 
             <!-- User Status / Profil -->
-            <div class="sidebar-profile-row flex items-center gap-3 p-3.5 shrink-0"
-                style="border-bottom:1px solid rgba(255,255,255,0.12);">
+            <div class="sidebar-profile-row flex items-center gap-2.5 px-4 py-3 shrink-0">
                 <div id="sidebar-user-avatar"
-                    style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#60a5fa);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:0.75rem;box-shadow:0 3px 10px rgba(59,130,246,0.45);flex-shrink:0;">
+                    style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:0.75rem;flex-shrink:0;">
                     AD
                 </div>
                 <div class="sidebar-user-info flex-grow min-w-0">
-                    <p id="sidebar-user-name" class="text-xs font-bold text-white truncate">Administrator</p>
-                    <p id="sidebar-user-role" class="text-[10px] truncate" style="color:#93c5fd;">Admin / Kaur Desa</p>
-                    <div class="mt-1 flex items-center gap-1 text-[10px] px-2 py-0.5 rounded font-bold w-fit"
-                        style="background:rgba(255,255,255,0.12);color:#fcd34d;border:1px solid rgba(253,211,77,0.28);">
-                        <i class="fa-solid fa-calendar-check" style="color:#fbbf24;"></i>
-                        <span>TA: <strong id="sidebar-active-tahun">2026</strong></span>
+                    <p id="sidebar-user-name" class="text-xs font-extrabold truncate m-0">Administrator</p>
+                    <p id="sidebar-user-role" class="text-[10px] font-semibold truncate m-0">Admin / Kaur Desa</p>
+                    <div class="spj-ta-chip mt-1 inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-bold">
+                        <i class="fa-solid fa-calendar-check text-[9px]"></i>
+                        <span>TA <strong id="sidebar-active-tahun">2026</strong></span>
                     </div>
                 </div>
                 <button onclick="confirmLogout()" title="Keluar dari Aplikasi"
-                    class="sidebar-logout-btn p-1.5 rounded transition-colors shrink-0" style="color:#93c5fd;"
-                    onmouseover="this.style.color='#fca5a5';this.style.background='rgba(220,38,38,0.15)'"
-                    onmouseout="this.style.color='#93c5fd';this.style.background='transparent'">
+                    class="sidebar-logout-btn p-1.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-500/10 transition-colors shrink-0">
                     <i class="fa-solid fa-right-from-bracket text-sm"></i>
                 </button>
             </div>
@@ -523,14 +517,12 @@
             </nav>
 
             <!-- Bottom Version Info -->
-            <div class="p-3 text-[10px] text-center shrink-0"
-                style="background:rgba(0,0,0,0.18);border-top:1px solid rgba(255,255,255,0.12);color:rgba(147,197,253,0.68);">
-                <div class="sidebar-footer-full">
-                    <p>Google Workspace Integration</p>
-                    <p class="font-bold" style="color:#93c5fd;">SIPAB Cloud v3.2</p>
+            <div class="sidebar-footer-box px-4 py-3 text-[11px] flex items-center justify-between shrink-0">
+                <div class="sidebar-footer-full flex items-center justify-between w-full">
+                    <span class="font-semibold">SIPAB Desa</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-border);">V.07</span>
                 </div>
-                <p class="sidebar-footer-mini hidden font-black text-[9px] tracking-wider" style="color:#93c5fd;">v3.2
-                </p>
+                <p class="sidebar-footer-mini hidden font-black text-[9px] tracking-wider mx-auto" style="color:var(--accent);">V.07</p>
             </div>
         </aside>
 
@@ -541,58 +533,50 @@
         <!-- MAIN CONTENT CONTAINER -->
         <div class="spj-workspace flex-grow flex flex-col min-w-0 h-screen overflow-hidden">
 
-            <!-- Navbar Header -->
-            <header id="main-header" class="h-14 flex items-center justify-between px-4 sticky top-0 z-20">
-                <div class="flex items-center gap-3">
-                    <button onclick="toggleSidebar()" class="p-1.5 rounded-lg transition-colors" style="color:#1e40af;"
-                        onmouseover="this.style.background='#dbeafe'" onmouseout="this.style.background='transparent'">
-                        <i class="fa-solid fa-bars text-lg"></i>
+            <!-- Navbar Header (Floating Glass Pill persis Proyek Keuangan) -->
+            <header id="main-header" class="h-14 flex items-center justify-between px-4 sticky top-0 z-20 shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <button onclick="toggleSidebar()" class="spj-topbar-pill w-8 h-8 flex items-center justify-center shrink-0" title="Buka / Lipat Menu">
+                        <i class="fa-solid fa-bars text-sm"></i>
                     </button>
-                    <span class="text-xs font-medium hidden sm:inline-block" style="color:#93c5fd;">SIPAB Cloud
-                        Engine</span>
-                    <span class="text-xs hidden sm:inline-block" style="color:#bfdbfe;">/</span>
-                    <span id="breadcrumb-title" class="text-xs font-bold" style="color:#1e3a8a;">Dashboard</span>
+                    <span id="breadcrumb-title" class="text-sm font-extrabold tracking-tight truncate">Dashboard</span>
                 </div>
-                <div class="flex items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <!-- Selector Tahun Anggaran Aktif -->
-                    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-bold shadow-sm"
-                        style="background:#fffbeb;border:1px solid #fcd34d;color:#78350f;" title="Tahun Anggaran Aktif">
-                        <i class="fa-solid fa-calendar-days text-xs" style="color:#d97706;"></i>
-                        <span class="hidden sm:inline text-[10px] uppercase tracking-wide"
-                            style="color:#92400e;">TA:</span>
+                    <div class="spj-topbar-pill flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold" title="Tahun Anggaran Aktif">
+                        <i class="fa-solid fa-calendar-days text-xs" style="color:var(--accent);"></i>
+                        <span class="hidden sm:inline text-[10px] uppercase tracking-wide opacity-75">TA</span>
                         <select id="header-active-tahun" onchange="changeActiveYear(this.value)"
-                            class="bg-transparent font-black text-xs border-none focus:outline-none cursor-pointer py-0 px-0.5"
-                            style="color:#78350f;">
+                            class="bg-transparent font-extrabold text-xs border-none focus:outline-none cursor-pointer py-0 px-0.5 text-current">
                             <option value="2026">2026</option>
                         </select>
                     </div>
 
-                    <span id="currentTime" class="hidden lg:inline-block text-[11px] font-bold px-3 py-1.5 rounded"
-                        style="background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;">
+                    <button type="button" id="btn-quick-dark" onclick="toggleSpjDarkMode()" class="spj-topbar-pill px-3 py-1.5 text-xs font-bold flex items-center gap-1.5" title="Ganti Mode Gelap / Terang">
+                        <span id="icon-quick-dark" class="text-xs leading-none">🌙</span>
+                        <span id="label-quick-dark" class="hidden xl:inline">Dark</span>
+                    </button>
+
+                    <button type="button" id="btn-open-theme" onclick="toggleSpjThemePanel()" class="spj-topbar-pill px-3 py-1.5 text-xs font-bold flex items-center gap-1.5" title="Kustomisasi Tema Glass, Warna & Gambar Latar">
+                        <i class="fa-solid fa-palette text-xs" style="color:var(--accent);"></i>
+                        <span class="hidden xl:inline">Tema</span>
+                    </button>
+
+                    <span id="currentTime" class="hidden 2xl:inline-flex items-center text-[11px] font-bold spj-topbar-pill px-3 py-1.5">
                         WIB
                     </span>
-                    <button type="button" id="btn-quick-dark" onclick="toggleSpjDarkMode()" class="spj-top-icon-btn" title="Ganti Mode Gelap / Terang">
-                        <i id="icon-quick-dark" class="fa-solid fa-moon text-sm"></i>
+
+                    <button id="btn-refresh-db" onclick="refreshCloudData()"
+                        class="spj-topbar-pill text-[11px] px-3 py-1.5 font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate text-[11px]"></i> <span class="hidden sm:inline">Refresh</span>
                     </button>
-                    <button type="button" id="btn-open-theme" onclick="toggleSpjThemePanel()" class="spj-top-icon-btn" title="Kustomisasi Tema Glass, Warna & Gambar Latar">
-                        <i class="fa-solid fa-palette text-sm"></i>
+
+                    <!-- User Profile & Logout Pill -->
+                    <button id="btn-navbar-logout" onclick="confirmLogout()" title="Keluar dari Aplikasi"
+                        class="spj-topbar-pill px-2.5 py-1.5 text-xs font-bold flex items-center gap-2">
+                        <span id="nav-user-name" class="hidden md:inline-block text-[11px] font-extrabold truncate max-w-[110px]">Admin</span>
+                        <i class="fa-solid fa-right-from-bracket text-xs text-rose-500"></i>
                     </button>
-                    <button onclick="refreshCloudData()"
-                        class="text-[11px] text-white px-3 py-1.5 rounded font-semibold flex items-center gap-1 shadow-sm transition-all"
-                        style="background:#1e3a8a;" onmouseover="this.style.background='#1e40af'"
-                        onmouseout="this.style.background='#1e3a8a'">
-                        <i class="fa-solid fa-rotate mr-0.5"></i> <span class="hidden sm:inline">Refresh DB</span>
-                    </button>
-                    <!-- User Profile & Logout on Navbar -->
-                    <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
-                        <span id="nav-user-name"
-                            class="hidden md:inline-block text-xs font-bold text-slate-700 truncate max-w-[120px]">Admin</span>
-                        <button onclick="confirmLogout()" title="Keluar dari Aplikasi"
-                            class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 px-2.5 py-1.5 rounded font-bold flex items-center gap-1.5 shadow-sm transition-colors">
-                            <i class="fa-solid fa-right-from-bracket"></i>
-                            <span class="hidden sm:inline">Keluar</span>
-                        </button>
-                    </div>
                 </div>
             </header>
 
@@ -622,7 +606,7 @@
     <script src="./js/api-bridge.js?v=3.2.1"></script>
     <script src="./js/auth-rbac.js?v=3.2.1"></script>
     <script src="./js/core-ui.js?v=3.3.0"></script>
-    <script src="./js/theme-customizer.js?v=3.3.0"></script>
+    <script src="./js/theme-customizer.js?v=3.4.0"></script>
     <script src="./js/dashboard.js?v=3.2.1"></script>
     <script src="./js/master.js?v=3.2.1"></script>
     <script src="./js/lelang.js?v=3.2.1"></script>
