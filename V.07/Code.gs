@@ -1712,43 +1712,111 @@ function getFileIdFromUrl(url) {
 }
 
 /**
- * Memadatkan padding & baris kosong berlebih pada tabel tanda tangan (DocumentApp)
- * agar blok tanda tangan lebih ringkas dan tidak mudah terpotong antar halaman PDF.
+ * Menggabungkan tabel tanda tangan multi-baris (mis. 4 baris / 9 baris) menjadi 1 BARIS UTUH
+ * dengan mempertahankan baris yang sudah memiliki properti preventOverflow=true dari template.
+ * Karena seluruh blok tanda tangan (jabatan, ruang TTD, nama) berada di 1 baris tunggal,
+ * Google Docs tidak akan pernah bisa memotongnya di tengah halaman saat ekspor PDF.
  */
 function compactSignatureBlocksInDoc(body) {
   const sigRegex = /mengetahui|kepala desa|pelaksana kegiatan|ketua tpk|pihak pertama|pihak kedua|yang menerima|yang menyerahkan|disetujui|diperiksa/i;
+  const dataTableRegex = /no\.\s*nama|jumlah hari kerja|upah\/hari|harga satuan|volume/i;
   const tables = body.getTables();
+
   for (let t = 0; t < tables.length; t++) {
     const tbl = tables[t];
     const numRows = tbl.getNumRows();
-    if (numRows === 0 || numRows > 12) continue;
+    if (numRows <= 1 || numRows > 12) continue;
+
     const tblText = tbl.getText() || '';
     if (!sigRegex.test(tblText)) continue;
+    // Jangan sentuh tabel data utama (daftar pekerja / daftar barang)
+    if (dataTableRegex.test(tblText)) continue;
+
+    const numCols = tbl.getRow(0).getNumCells();
+    if (numCols === 0) continue;
+
+    // Pastikan semua baris punya jumlah kolom seragam sebelum digabung
+    let uniformCols = true;
+    for (let r = 0; r < numRows; r++) {
+      if (tbl.getRow(r).getNumCells() !== numCols) {
+        uniformCols = false;
+        break;
+      }
+    }
+    if (!uniformCols) continue;
+
+    // Kumpulkan seluruh salinan paragraf per kolom dari baris 0..N-1 (dengan format asli tetap utuh)
+    const colParas = [];
+    for (let c = 0; c < numCols; c++) colParas.push([]);
 
     for (let r = 0; r < numRows; r++) {
       const row = tbl.getRow(r);
-      for (let c = 0; c < row.getNumCells(); c++) {
+      // Cek apakah baris ini baris kosong pemisah ruang tanda tangan
+      let rowHasText = false;
+      for (let c = 0; c < numCols; c++) {
+        if ((row.getCell(c).getText() || '').trim() !== '') {
+          rowHasText = true;
+          break;
+        }
+      }
+
+      for (let c = 0; c < numCols; c++) {
         const cell = row.getCell(c);
-        try {
-          cell.setPaddingTop(2);
-          cell.setPaddingBottom(2);
-        } catch (ePad) {}
-        // Batasi baris kosong berturut-turut maks 3 agar ruang tanda tangan tidak terlalu tinggi
-        let emptyStreak = 0;
-        for (let ch = cell.getNumChildren() - 1; ch >= 0; ch--) {
-          const child = cell.getChild(ch);
-          if (child.getType() === DocumentApp.ElementType.PARAGRAPH) {
-            const pTxt = (child.asParagraph().getText() || '').trim();
-            if (pTxt === '') {
-              emptyStreak++;
-              if (emptyStreak > 3 && cell.getNumChildren() > 1) {
-                try { cell.removeChild(child); } catch (eRm) {}
-              }
-            } else {
-              emptyStreak = 0;
+        const childCount = cell.getNumChildren();
+        if (!rowHasText) {
+          // Baris ruang tanda tangan: tambahkan 2 baris kosong yang rapi (cukup untuk TTD)
+          const pBlank = cell.getChild(0);
+          if (pBlank && pBlank.getType() === DocumentApp.ElementType.PARAGRAPH) {
+            colParas[c].push(pBlank.copy());
+            colParas[c].push(pBlank.copy());
+          }
+        } else {
+          for (let ch = 0; ch < childCount; ch++) {
+            const child = cell.getChild(ch);
+            if (child.getType() === DocumentApp.ElementType.PARAGRAPH) {
+              const txt = (child.asParagraph().getText() || '').trim();
+              // Lewati paragraf kosong berlebih di dalam sel yang sudah ada teksnya
+              if (txt === '' && childCount > 1) continue;
+              colParas[c].push(child.copy());
             }
           }
         }
+      }
+    }
+
+    // Pertahankan Row 1 (karena di template Row 1 sudah memiliki preventOverflow=true)
+    const keepRowIdx = numRows >= 2 ? 1 : 0;
+    const targetRow = tbl.getRow(keepRowIdx);
+
+    for (let c = 0; c < numCols; c++) {
+      const targetCell = targetRow.getCell(c);
+      try {
+        targetCell.setPaddingTop(2);
+        targetCell.setPaddingBottom(2);
+      } catch (ePad) {}
+
+      const items = colParas[c];
+      if (items.length === 0) continue;
+
+      // Hapus isi lama targetCell lalu masukkan semua paragraf yang sudah dikumpulkan
+      targetCell.clear();
+      for (let k = 0; k < items.length; k++) {
+        const appended = targetCell.appendParagraph(items[k]);
+        try {
+          appended.setSpacingBefore(0);
+          appended.setSpacingAfter(1);
+        } catch (eSp) {}
+      }
+      // Hapus paragraf kosong bawaan pertama hasil clear()
+      if (targetCell.getNumChildren() > items.length) {
+        try { targetCell.removeChild(targetCell.getChild(0)); } catch (eRm0) {}
+      }
+    }
+
+    // Hapus semua baris lain selain keepRowIdx (dari bawah ke atas)
+    for (let r = numRows - 1; r >= 0; r--) {
+      if (r !== keepRowIdx) {
+        try { tbl.removeRow(r); } catch (eRmR) {}
       }
     }
   }
