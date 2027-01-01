@@ -97,8 +97,27 @@
                                             <label class="block text-[9px] font-bold uppercase mb-1">Nilai Anggaran
                                                 (Rp)</label>
                                             <input type="number" id="m-kegiatan-pagu" required
+                                                oninput="if(typeof updateMasterKegiatanPaguCheck==='function') updateMasterKegiatanPaguCheck()"
                                                 class="w-full border border-slate-300 rounded p-1.5 font-semibold text-slate-700"
                                                 placeholder="Contoh: 150000000">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[9px] font-bold uppercase mb-1 text-blue-700">
+                                                <i class="fa-solid fa-boxes-stacked mr-0.5"></i> Pagu Material / Bahan Baku (Rp)
+                                            </label>
+                                            <input type="number" id="m-kegiatan-pagu-material" min="0"
+                                                oninput="if(typeof updateMasterKegiatanPaguCheck==='function') updateMasterKegiatanPaguCheck()"
+                                                class="w-full border border-blue-300 bg-blue-50/30 rounded p-1.5 font-semibold text-slate-700"
+                                                placeholder="Opsional (batas SPJ Barang)">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[9px] font-bold uppercase mb-1 text-emerald-700">
+                                                <i class="fa-solid fa-person-digging mr-0.5"></i> Pagu Upah / Tenaga (Rp)
+                                            </label>
+                                            <input type="number" id="m-kegiatan-pagu-hok" min="0"
+                                                oninput="if(typeof updateMasterKegiatanPaguCheck==='function') updateMasterKegiatanPaguCheck()"
+                                                class="w-full border border-emerald-300 bg-emerald-50/30 rounded p-1.5 font-semibold text-slate-700"
+                                                placeholder="Opsional (batas SPJ Upah)">
                                         </div>
                                         <div>
                                             <div class="flex items-center justify-between mb-1">
@@ -162,6 +181,7 @@
                                             </select>
                                         </div>
                                     </div>
+                                    <div id="m-kegiatan-pagu-check" class="hidden px-3 py-2 rounded border text-[11px] font-semibold"></div>
                                     <div class="flex justify-end gap-2 pt-2">
                                         <button onclick="toggleMasterForm('kegiatan')"
                                             class="px-3 py-1 bg-slate-200 hover:bg-slate-300 rounded font-semibold text-[10px]">Batal</button>

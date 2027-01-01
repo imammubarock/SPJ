@@ -142,12 +142,12 @@
             if (matchKeg) {
                 const matchPel = (appState.pelaksana || []).find(p => p.id === matchKeg.pelaksanaId);
                 if (pelInput) pelInput.value = matchPel ? `${matchPel.nama} (${matchPel.jabatan || 'PKA'})` : '-';
-                const usage = getKegiatanBudgetUsage(matchKeg.id);
-                showBudgetWarningWidget(warningEl, usage);
+                recalcAllSpjTotals();
                 if (warningContainer) warningContainer.classList.remove('hidden');
             } else {
                 if (pelInput) pelInput.value = '';
                 if (warningContainer) warningContainer.classList.add('hidden');
+                recalcAllSpjTotals();
             }
         }
 
@@ -265,7 +265,26 @@
             const warningBanner = document.getElementById('spj-regulasi-warning');
             const warningTotalLabel = document.getElementById('warning-total-label');
             const submitBtn = document.getElementById('btn-submit-spj-barang');
-            const isEditing = !!(document.getElementById('spj-barang-edit-id')?.value);
+            const editId = document.getElementById('spj-barang-edit-id')?.value || '';
+            const isEditing = !!editId;
+
+            // Evaluasi live terhadap Pagu Material/Bahan Baku & Total Pagu Kegiatan
+            const kegVal = document.getElementById('spj-barang-kegiatan')?.value || '';
+            const matchKeg = (appState.kegiatan || []).find(k => k.id === kegVal || k.nama === kegVal);
+            let overMaterial = false;
+            let overTotal = false;
+            if (matchKeg) {
+                const usage = getKegiatanBudgetUsage(matchKeg.id, {
+                    excludeProcurementId: editId,
+                    pendingBarang: grandTotal
+                });
+                overMaterial = !!usage.overMaterial;
+                overTotal = usage.pagu > 0 && usage.remaining < 0;
+                const warningEl = document.getElementById('spj-barang-budget-warning');
+                const warningContainer = document.getElementById('spj-barang-budget-warning-container');
+                showBudgetWarningWidget(warningEl, usage, 'barang');
+                if (warningContainer) warningContainer.classList.remove('hidden');
+            }
 
             if (metode === 'langsung' && grandTotal > 10000000) {
                 if (warningTotalLabel) warningTotalLabel.textContent = formatRupiah(grandTotal);
@@ -274,6 +293,13 @@
                     submitBtn.disabled = true;
                     submitBtn.className = "px-5 py-2 font-bold text-white bg-slate-400 cursor-not-allowed rounded text-xs shadow-sm";
                     submitBtn.textContent = "Melebihi Batas Rp 10 Juta";
+                }
+            } else if (overMaterial || overTotal) {
+                if (warningBanner) warningBanner.classList.add('hidden');
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.className = "px-5 py-2 font-bold text-white bg-rose-400 cursor-not-allowed rounded text-xs shadow-sm";
+                    submitBtn.textContent = overMaterial ? "Melebihi Pagu Material" : "Melebihi Pagu Kegiatan";
                 }
             } else {
                 if (warningBanner) warningBanner.classList.add('hidden');
@@ -361,6 +387,22 @@
 
             if (!itemsValid) {
                 showToast('Mohon lengkapi seluruh isian barang belanja (kuantitas harus > 0)!', 'error');
+                return;
+            }
+
+            // Proteksi keras anti Over-Budget Pagu Material & Total Pagu Kegiatan
+            const budgetCheck = getKegiatanBudgetUsage(matchKeg.id, {
+                excludeProcurementId: editId,
+                pendingBarang: totalAll
+            });
+            if (budgetCheck.overMaterial) {
+                const sisaMat = Math.max(0, budgetCheck.paguMaterial - budgetCheck.spentBarangExisting);
+                showToast(`Gagal simpan! Total belanja (${formatRupiah(totalAll)}) melebihi sisa Pagu Material/Bahan Baku (${formatRupiah(sisaMat)}) sebesar ${formatRupiah(Math.abs(budgetCheck.remainingMaterial))}.`, 'error');
+                return;
+            }
+            if (budgetCheck.pagu > 0 && budgetCheck.remaining < 0) {
+                const sisaTot = Math.max(0, budgetCheck.pagu - (budgetCheck.spentBarangExisting + budgetCheck.spentPekerjaExisting));
+                showToast(`Gagal simpan! Total belanja melebihi sisa Total Pagu Kegiatan (${formatRupiah(sisaTot)}) sebesar ${formatRupiah(Math.abs(budgetCheck.remaining))}.`, 'error');
                 return;
             }
 

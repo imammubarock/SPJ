@@ -73,30 +73,53 @@
             return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
         }
 
-        function getKegiatanBudgetUsage(kegIdOrName) {
-            const keg = appState.kegiatan.find(k => k.id === kegIdOrName || k.nama === kegIdOrName);
-            if (!keg) return { pagu: 0, used: 0, remaining: 0, percent: 0, status: 'safe' };
+        function getKegiatanBudgetUsage(kegIdOrName, opts) {
+            const o = opts || {};
+            const keg = (appState.kegiatan || []).find(k => k.id === kegIdOrName || k.nama === kegIdOrName);
+            if (!keg) {
+                return {
+                    pagu: 0, used: 0, remaining: 0, percent: 0, status: 'safe',
+                    paguMaterial: 0, spentBarang: 0, remainingMaterial: 0, percentMaterial: 0, overMaterial: false,
+                    paguHok: 0, spentPekerja: 0, remainingHok: 0, percentHok: 0, overHok: false
+                };
+            }
 
             const pagu = Number(keg.pagu) || 0;
+            const paguMaterial = Number(keg.paguMaterial) || 0;
+            const paguHok = Number(keg.paguHok) || 0;
 
-            // Calculate spent on Goods/Services (procurements/SPJ Barang)
-            const spentBarang = appState.procurements
-                .filter(p => p.kegiatanId === keg.id || p.kegiatan === keg.nama)
+            // Belanja Material/Barang (procurements) — kecualikan ID yang sedang diedit jika ada
+            const spentBarangExisting = (appState.procurements || [])
+                .filter(p => (p.kegiatanId === keg.id || p.kegiatan === keg.nama) && (!o.excludeProcurementId || String(p.id) !== String(o.excludeProcurementId)))
                 .reduce((sum, p) => sum + (Number(p.total) || 0), 0);
 
-            // Calculate spent on Labor (workers/SPJ Pekerja)
-            const spentPekerja = appState.workers
-                .filter(w => w.proyek === keg.nama)
-                .reduce((sum, w) => sum + (Number(w.net) || Number(w.kotor) || 0), 0);
+            // Belanja Upah Pekerja (workers) — kecualikan ID yang sedang diedit jika ada
+            const spentPekerjaExisting = (appState.workers || [])
+                .filter(w => (w.proyek === keg.nama || w.kegiatan === keg.nama) && (!o.excludeWorkerId || String(w.id) !== String(o.excludeWorkerId)))
+                .reduce((sum, w) => sum + (Number(w.kotor) || Number(w.net) || 0), 0);
+
+            const pendingBarang = Number(o.pendingBarang) || 0;
+            const pendingPekerja = Number(o.pendingPekerja) || 0;
+
+            const spentBarang = spentBarangExisting + pendingBarang;
+            const spentPekerja = spentPekerjaExisting + pendingPekerja;
 
             const used = spentBarang + spentPekerja;
             const remaining = pagu - used;
             const percent = pagu > 0 ? (used / pagu) * 100 : 0;
 
+            const remainingMaterial = paguMaterial > 0 ? (paguMaterial - spentBarang) : remaining;
+            const percentMaterial = paguMaterial > 0 ? (spentBarang / paguMaterial) * 100 : 0;
+            const overMaterial = paguMaterial > 0 && remainingMaterial < 0;
+
+            const remainingHok = paguHok > 0 ? (paguHok - spentPekerja) : remaining;
+            const percentHok = paguHok > 0 ? (spentPekerja / paguHok) * 100 : 0;
+            const overHok = paguHok > 0 && remainingHok < 0;
+
             let status = 'safe'; // 'safe', 'warning', 'danger'
-            if (remaining < 0) {
+            if (remaining < 0 || overMaterial || overHok) {
                 status = 'danger';
-            } else if (percent >= 90) {
+            } else if (percent >= 90 || (paguMaterial > 0 && percentMaterial >= 90) || (paguHok > 0 && percentHok >= 90)) {
                 status = 'warning';
             }
 
@@ -105,26 +128,94 @@
                 used: used,
                 remaining: remaining,
                 percent: percent,
-                status: status
+                status: status,
+                paguMaterial: paguMaterial,
+                spentBarang: spentBarang,
+                spentBarangExisting: spentBarangExisting,
+                remainingMaterial: remainingMaterial,
+                percentMaterial: percentMaterial,
+                overMaterial: overMaterial,
+                paguHok: paguHok,
+                spentPekerja: spentPekerja,
+                spentPekerjaExisting: spentPekerjaExisting,
+                remainingHok: remainingHok,
+                percentHok: percentHok,
+                overHok: overHok
             };
         }
 
-        function showBudgetWarningWidget(element, usage) {
+        function showBudgetWarningWidget(element, usage, focusType) {
             if (!element) return;
             element.classList.remove('hidden');
+
+            const isBarangFocus = focusType === 'barang';
+            const isPekerjaFocus = focusType === 'pekerja';
+            const isOverTotal = usage.remaining < 0;
+            const isOverFocus = (isBarangFocus && usage.overMaterial) || (isPekerjaFocus && usage.overHok);
+            const isDanger = isOverTotal || isOverFocus;
+            const isWarning = !isDanger && (
+                usage.percent >= 90 ||
+                (isBarangFocus && usage.paguMaterial > 0 && usage.percentMaterial >= 90) ||
+                (isPekerjaFocus && usage.paguHok > 0 && usage.percentHok >= 90)
+            );
 
             let bgClass = 'bg-emerald-50 border border-emerald-200 text-emerald-800';
             let icon = 'fa-circle-check text-emerald-500';
             let warningText = 'Anggaran dalam batas aman.';
 
-            if (usage.status === 'danger') {
-                bgClass = 'bg-rose-50 border border-rose-300 text-rose-800 animate-pulse';
-                icon = 'fa-triangle-exclamation text-rose-500 text-sm';
-                warningText = '⚠️ MELEBIHI PAGU ANGGARAN! Harap tinjau kembali rincian belanja Anda.';
-            } else if (usage.status === 'warning') {
+            if (isOverFocus && isBarangFocus) {
+                bgClass = 'bg-rose-50 border-2 border-rose-400 text-rose-800';
+                icon = 'fa-triangle-exclamation text-rose-600 text-sm';
+                warningText = `⛔ OVER BUDGET MATERIAL/BAHAN BAKU sebesar ${formatRupiah(Math.abs(usage.remainingMaterial))}! Kurangi rincian belanja barang agar tidak melebihi Pagu Material.`;
+            } else if (isOverFocus && isPekerjaFocus) {
+                bgClass = 'bg-rose-50 border-2 border-rose-400 text-rose-800';
+                icon = 'fa-triangle-exclamation text-rose-600 text-sm';
+                warningText = `⛔ OVER BUDGET UPAH/TENAGA sebesar ${formatRupiah(Math.abs(usage.remainingHok))}! Kurangi HOK/tarif pekerja agar tidak melebihi Pagu Upah.`;
+            } else if (isOverTotal) {
+                bgClass = 'bg-rose-50 border-2 border-rose-400 text-rose-800';
+                icon = 'fa-triangle-exclamation text-rose-600 text-sm';
+                warningText = `⛔ MELEBIHI TOTAL PAGU KEGIATAN sebesar ${formatRupiah(Math.abs(usage.remaining))}! Harap tinjau kembali rincian belanja Anda.`;
+            } else if (isWarning) {
                 bgClass = 'bg-amber-50 border border-amber-300 text-amber-800';
                 icon = 'fa-circle-exclamation text-amber-500';
-                warningText = '⚠️ Anggaran hampir habis (penggunaan > 90%).';
+                warningText = '⚠️ Anggaran hampir habis (penggunaan ≥ 90%).';
+            }
+
+            let subBudgetHtml = '';
+            if (isBarangFocus && usage.paguMaterial > 0) {
+                subBudgetHtml = `
+                    <div class="grid grid-cols-3 gap-2 pt-2 mt-1 border-t border-black/10 font-mono text-[10px] uppercase text-slate-600">
+                        <div>
+                            <span class="block text-[8px] font-sans font-bold text-blue-600">Pagu Material / Bahan Baku</span>
+                            <span class="font-bold text-slate-800">${formatRupiah(usage.paguMaterial)}</span>
+                        </div>
+                        <div>
+                            <span class="block text-[8px] font-sans font-bold text-blue-600">Terpakai Material (+ Draf)</span>
+                            <span class="font-bold text-slate-800">${formatRupiah(usage.spentBarang)} (${usage.percentMaterial.toFixed(1)}%)</span>
+                        </div>
+                        <div>
+                            <span class="block text-[8px] font-sans font-bold text-blue-600">Sisa Pagu Material</span>
+                            <span class="font-extrabold ${usage.remainingMaterial < 0 ? 'text-rose-600' : 'text-emerald-700'}">${formatRupiah(usage.remainingMaterial)}</span>
+                        </div>
+                    </div>
+                `;
+            } else if (isPekerjaFocus && usage.paguHok > 0) {
+                subBudgetHtml = `
+                    <div class="grid grid-cols-3 gap-2 pt-2 mt-1 border-t border-black/10 font-mono text-[10px] uppercase text-slate-600">
+                        <div>
+                            <span class="block text-[8px] font-sans font-bold text-emerald-700">Pagu Upah / Tenaga</span>
+                            <span class="font-bold text-slate-800">${formatRupiah(usage.paguHok)}</span>
+                        </div>
+                        <div>
+                            <span class="block text-[8px] font-sans font-bold text-emerald-700">Terpakai Upah (+ Draf)</span>
+                            <span class="font-bold text-slate-800">${formatRupiah(usage.spentPekerja)} (${usage.percentHok.toFixed(1)}%)</span>
+                        </div>
+                        <div>
+                            <span class="block text-[8px] font-sans font-bold text-emerald-700">Sisa Pagu Upah</span>
+                            <span class="font-extrabold ${usage.remainingHok < 0 ? 'text-rose-600' : 'text-emerald-700'}">${formatRupiah(usage.remainingHok)}</span>
+                        </div>
+                    </div>
+                `;
             }
 
             element.className = `mt-2 p-3 rounded-lg flex flex-col gap-1.5 text-[11px] font-semibold leading-relaxed shadow-sm ${bgClass}`;
@@ -135,31 +226,36 @@
                 </div>
                 <div class="grid grid-cols-3 gap-2 mt-1 font-mono text-[10px] uppercase text-slate-600">
                     <div>
-                        <span class="block text-[8px] font-sans font-semibold text-slate-400">Pagu Anggaran</span>
+                        <span class="block text-[8px] font-sans font-semibold text-slate-400">Total Pagu Kegiatan</span>
                         <span class="font-bold text-slate-800">${formatRupiah(usage.pagu)}</span>
                     </div>
                     <div>
-                        <span class="block text-[8px] font-sans font-semibold text-slate-400">Terpakai (Realisasi)</span>
+                        <span class="block text-[8px] font-sans font-semibold text-slate-400">Total Realisasi (+ Draf)</span>
                         <span class="font-bold text-slate-800">${formatRupiah(usage.used)} (${usage.percent.toFixed(1)}%)</span>
                     </div>
                     <div>
-                        <span class="block text-[8px] font-sans font-semibold text-slate-400">Sisa Anggaran</span>
+                        <span class="block text-[8px] font-sans font-semibold text-slate-400">Sisa Total Pagu</span>
                         <span class="font-bold ${usage.remaining < 0 ? 'text-rose-600' : 'text-emerald-700'}">${formatRupiah(usage.remaining)}</span>
                     </div>
                 </div>
-                <p class="text-[10px] italic mt-1 font-sans text-slate-500">${warningText}</p>
+                ${subBudgetHtml}
+                <p class="text-[10.5px] mt-1 font-sans ${isDanger ? 'font-bold text-rose-700' : 'italic text-slate-500'}">${warningText}</p>
             `;
-            scheduleCountUp(element, { fromZero: true, duration: 650 });
         }
 
         function onSpjPekerjaProyekChange() {
-            const projName = document.getElementById('spj-pekerja-proyek').value;
+            const projName = document.getElementById('spj-pekerja-proyek')?.value || '';
             const warningContainer = document.getElementById('spj-pekerja-budget-warning-container');
             const warningEl = document.getElementById('spj-pekerja-budget-warning');
-            const matchKeg = appState.kegiatan.find(k => k.nama === projName);
+            const matchKeg = (appState.kegiatan || []).find(k => k.nama === projName);
             if (matchKeg) {
-                const usage = getKegiatanBudgetUsage(matchKeg.id);
-                showBudgetWarningWidget(warningEl, usage);
+                if (typeof recalcAllSalaryCalculations === 'function') {
+                    recalcAllSalaryCalculations();
+                } else {
+                    const editId = document.getElementById('spj-pekerja-edit-id')?.value || '';
+                    const usage = getKegiatanBudgetUsage(matchKeg.id, { excludeWorkerId: editId });
+                    showBudgetWarningWidget(warningEl, usage, 'pekerja');
+                }
                 if (warningContainer) warningContainer.classList.remove('hidden');
             } else {
                 if (warningContainer) warningContainer.classList.add('hidden');
@@ -1333,320 +1429,3 @@
                 })
                 .rapikanDanBersihkanDrivePdf();
         }
-
-        // ==================== THEME, WALLPAPER, TRANSPARENCY & 4-ZONE COLOR CONTROLLER ====================
-        const SPJ_THEME_STORAGE_KEY = 'sipab_theme_prefs';
-        const SPJ_THEME_BG_IMG_KEY = 'sipab_theme_bg_image';
-        let _spjThemeDraft = null;
-
-        function _hexToRgb(hex) {
-            const clean = String(hex || '').replace('#', '').trim();
-            if (clean.length === 3) {
-                return {
-                    r: parseInt(clean[0] + clean[0], 16),
-                    g: parseInt(clean[1] + clean[1], 16),
-                    b: parseInt(clean[2] + clean[2], 16)
-                };
-            }
-            if (clean.length === 6) {
-                return {
-                    r: parseInt(clean.slice(0, 2), 16),
-                    g: parseInt(clean.slice(2, 4), 16),
-                    b: parseInt(clean.slice(4, 6), 16)
-                };
-            }
-            return { r: 255, g: 255, b: 255 };
-        }
-
-        function _isHexDark(hex) {
-            const { r, g, b } = _hexToRgb(hex);
-            const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-            return lum < 0.56;
-        }
-
-        function _hexToRgba(hex, alpha) {
-            const { r, g, b } = _hexToRgb(hex);
-            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-        }
-
-        function getSpjThemePrefs() {
-            if (_spjThemeDraft) return { ..._spjThemeDraft };
-            try {
-                const raw = JSON.parse(localStorage.getItem(SPJ_THEME_STORAGE_KEY) || '{}');
-                return {
-                    style: raw.style || 'classic',
-                    accent: raw.accent || 'blue',
-                    sidebar: raw.sidebar || 'light',
-                    bgColor: raw.bgColor || '',
-                    hasBgImage: !!raw.hasBgImage,
-                    headerColor: raw.headerColor || '',
-                    brandColor: raw.brandColor || '',
-                    sidebarColor: raw.sidebarColor || '',
-                    cardColor: raw.cardColor || '',
-                    cardAlpha: typeof raw.cardAlpha === 'number' ? raw.cardAlpha : 100
-                };
-            } catch (e) {
-                return {
-                    style: 'classic', accent: 'blue', sidebar: 'light',
-                    bgColor: '', hasBgImage: false,
-                    headerColor: '', brandColor: '', sidebarColor: '', cardColor: '', cardAlpha: 100
-                };
-            }
-        }
-
-        function syncThemePopoverUI(prefs) {
-            const p = prefs || getSpjThemePrefs();
-            document.querySelectorAll('#theme-switcher-popover .theme-style-opt').forEach(btn => {
-                btn.classList.toggle('active', btn.getAttribute('data-theme-style') === p.style);
-            });
-            document.querySelectorAll('#theme-switcher-popover .theme-accent-dot').forEach(btn => {
-                const isAct = btn.getAttribute('data-theme-accent') === p.accent;
-                btn.classList.toggle('active', isAct);
-                btn.innerHTML = isAct ? '<i class="fa-solid fa-check"></i>' : '';
-            });
-
-            const elBgColor = document.getElementById('theme-bg-color');
-            const elBgClear = document.getElementById('btn-clear-bg');
-            const elBgLabel = document.getElementById('theme-bg-img-label');
-            if (elBgColor) elBgColor.value = p.bgColor || '#eef2f7';
-            if (elBgClear) elBgClear.classList.toggle('hidden', !p.bgColor && !p.hasBgImage);
-            if (elBgLabel) elBgLabel.textContent = p.hasBgImage ? 'Ganti Gambar ✓' : 'Upload Gambar';
-
-            const elHeader = document.getElementById('theme-color-header');
-            const elBrand = document.getElementById('theme-color-brand');
-            const elSidebar = document.getElementById('theme-color-sidebar');
-            const elCard = document.getElementById('theme-color-card');
-            if (elHeader) elHeader.value = p.headerColor || '#ffffff';
-            if (elBrand) elBrand.value = p.brandColor || '#2c5bf2';
-            if (elSidebar) elSidebar.value = p.sidebarColor || '#ffffff';
-            if (elCard) elCard.value = p.cardColor || (p.style === 'dark' ? '#1e293b' : '#ffffff');
-
-            const alphaVal = typeof p.cardAlpha === 'number' ? p.cardAlpha : 100;
-            const elAlpha = document.getElementById('theme-card-alpha');
-            const elAlphaLbl = document.getElementById('theme-alpha-label');
-            if (elAlpha) elAlpha.value = alphaVal;
-            if (elAlphaLbl) elAlphaLbl.textContent = alphaVal >= 100 ? '100% Solid' : `${alphaVal}% Kaca`;
-        }
-
-        function applySpjTheme(prefs, persist) {
-            const p = {
-                style: (prefs && prefs.style) || 'classic',
-                accent: (prefs && prefs.accent) || 'blue',
-                sidebar: (prefs && prefs.sidebar) || 'light',
-                bgColor: (prefs && prefs.bgColor) || '',
-                hasBgImage: !!(prefs && prefs.hasBgImage),
-                headerColor: (prefs && prefs.headerColor) || '',
-                brandColor: (prefs && prefs.brandColor) || '',
-                sidebarColor: (prefs && prefs.sidebarColor) || '',
-                cardColor: (prefs && prefs.cardColor) || '',
-                cardAlpha: (prefs && typeof prefs.cardAlpha === 'number') ? prefs.cardAlpha : 100
-            };
-            _spjThemeDraft = { ...p };
-
-            const root = document.documentElement;
-            root.setAttribute('data-spj-style', p.style);
-            root.setAttribute('data-spj-accent', p.accent);
-            root.setAttribute('data-spj-sidebar', p.sidebar);
-
-            // 1. Background Warna / Gambar
-            let bgImgData = '';
-            if (p.hasBgImage) {
-                try { bgImgData = localStorage.getItem(SPJ_THEME_BG_IMG_KEY) || ''; } catch (e) {}
-            }
-            if (bgImgData || p.bgColor) {
-                root.setAttribute('data-spj-has-bg', '1');
-                root.style.setProperty('--spj-bg-color', p.bgColor || '#eef2f7');
-                root.style.setProperty('--spj-bg-image', bgImgData ? `url("${bgImgData}")` : 'none');
-            } else {
-                root.removeAttribute('data-spj-has-bg');
-                root.style.removeProperty('--spj-bg-color');
-                root.style.removeProperty('--spj-bg-image');
-            }
-
-            const alphaDec = Math.max(0.25, Math.min(1, p.cardAlpha / 100));
-            const blurVal = alphaDec < 0.99 ? 'blur(16px) saturate(165%)' : 'none';
-            root.style.setProperty('--spj-glass-blur-opt', blurVal);
-
-            // 2. Bagian 1: Header Atas
-            if (p.headerColor) {
-                root.setAttribute('data-spj-custom-header', '1');
-                root.setAttribute('data-spj-header-dark', _isHexDark(p.headerColor) ? '1' : '0');
-                root.style.setProperty('--spj-header-rgba', _hexToRgba(p.headerColor, alphaDec));
-            } else {
-                root.removeAttribute('data-spj-custom-header');
-                root.removeAttribute('data-spj-header-dark');
-                root.style.removeProperty('--spj-header-rgba');
-            }
-
-            // 3. Bagian 2: Logo Sidebar
-            if (p.brandColor) {
-                root.setAttribute('data-spj-custom-brand', '1');
-                root.setAttribute('data-spj-brand-dark', _isHexDark(p.brandColor) ? '1' : '0');
-                root.style.setProperty('--spj-brand-bg', p.brandColor);
-            } else {
-                root.removeAttribute('data-spj-custom-brand');
-                root.removeAttribute('data-spj-brand-dark');
-                root.style.removeProperty('--spj-brand-bg');
-            }
-
-            // 4. Bagian 3: Sidebar Menu
-            if (p.sidebarColor) {
-                root.setAttribute('data-spj-custom-sidebar', '1');
-                root.setAttribute('data-spj-sidebar-dark', _isHexDark(p.sidebarColor) ? '1' : '0');
-                root.style.setProperty('--spj-sidebar-rgba', _hexToRgba(p.sidebarColor, alphaDec));
-            } else {
-                root.removeAttribute('data-spj-custom-sidebar');
-                root.removeAttribute('data-spj-sidebar-dark');
-                root.style.removeProperty('--spj-sidebar-rgba');
-            }
-
-            // 5. Bagian 4: Halaman / Kartu Konten + Transparansi
-            const effectiveCardHex = p.cardColor || (p.style === 'dark' ? '#1e293b' : '#ffffff');
-            if (p.cardColor || alphaDec < 0.99) {
-                root.setAttribute('data-spj-custom-card', '1');
-                root.setAttribute('data-spj-card-dark', _isHexDark(effectiveCardHex) ? '1' : '0');
-                root.style.setProperty('--spj-card-rgba', _hexToRgba(effectiveCardHex, alphaDec));
-                root.style.setProperty('--spj-card-sub-rgba', _hexToRgba(effectiveCardHex, Math.max(0.2, alphaDec - 0.12)));
-                root.style.setProperty('--spj-card-blur', blurVal);
-            } else {
-                root.removeAttribute('data-spj-custom-card');
-                root.removeAttribute('data-spj-card-dark');
-                root.style.removeProperty('--spj-card-rgba');
-                root.style.removeProperty('--spj-card-sub-rgba');
-                root.style.removeProperty('--spj-card-blur');
-            }
-
-            if (persist !== false) {
-                try {
-                    localStorage.setItem(SPJ_THEME_STORAGE_KEY, JSON.stringify(p));
-                } catch (e) {}
-            }
-            syncThemePopoverUI(p);
-        }
-
-        function toggleThemePopover(ev) {
-            if (ev) ev.stopPropagation();
-            const pop = document.getElementById('theme-switcher-popover');
-            if (!pop) return;
-            const willOpen = pop.classList.contains('hidden');
-            pop.classList.toggle('hidden', !willOpen);
-            if (willOpen) syncThemePopoverUI();
-        }
-
-        function setSpjThemeStyle(style) {
-            const p = getSpjThemePrefs();
-            p.style = style;
-            applySpjTheme(p, true);
-        }
-
-        function setSpjThemeAccent(accent) {
-            const p = getSpjThemePrefs();
-            p.accent = accent;
-            applySpjTheme(p, true);
-        }
-
-        function setSpjThemeSidebar(sidebar) {
-            const p = getSpjThemePrefs();
-            p.sidebar = sidebar;
-            applySpjTheme(p, true);
-        }
-
-        function setSpjBgColor(hex) {
-            const p = getSpjThemePrefs();
-            p.bgColor = hex;
-            p.hasBgImage = false;
-            try { localStorage.removeItem(SPJ_THEME_BG_IMG_KEY); } catch (e) {}
-            applySpjTheme(p, true);
-        }
-
-        function handleSpjBgUpload(ev) {
-            const file = ev && ev.target && ev.target.files ? ev.target.files[0] : null;
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                const img = new Image();
-                img.onload = function () {
-                    const maxW = 1600;
-                    const scale = img.width > maxW ? (maxW / img.width) : 1;
-                    const canvas = document.createElement('canvas');
-                    canvas.width = Math.round(img.width * scale);
-                    canvas.height = Math.round(img.height * scale);
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    const compressed = canvas.toDataURL('image/jpeg', 0.80);
-                    try {
-                        localStorage.setItem(SPJ_THEME_BG_IMG_KEY, compressed);
-                        const p = getSpjThemePrefs();
-                        p.hasBgImage = true;
-                        // Jika transparansi masih 100%, sarankan sedikit transparan (85%) agar gambar latar langsung terlihat cantik
-                        if (p.cardAlpha >= 100 && p.style !== 'modern') {
-                            p.cardAlpha = 85;
-                        }
-                        applySpjTheme(p, true);
-                        showToast('Gambar latar berhasil diunggah & diterapkan!', 'success');
-                    } catch (err) {
-                        showToast('Ukuran gambar terlalu besar untuk penyimpanan browser. Pilih gambar yang lebih kecil.', 'error');
-                    }
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-            ev.target.value = '';
-        }
-
-        function clearSpjBg() {
-            const p = getSpjThemePrefs();
-            p.bgColor = '';
-            p.hasBgImage = false;
-            try { localStorage.removeItem(SPJ_THEME_BG_IMG_KEY); } catch (e) {}
-            applySpjTheme(p, true);
-            showToast('Latar belakang dikembalikan ke bawaan tema.', 'info');
-        }
-
-        function setSpjZoneColor(zoneKey, hex) {
-            const p = getSpjThemePrefs();
-            p[zoneKey] = hex;
-            applySpjTheme(p, true);
-        }
-
-        function clearSpjZoneColor(zoneKey) {
-            const p = getSpjThemePrefs();
-            p[zoneKey] = '';
-            applySpjTheme(p, true);
-        }
-
-        function setSpjCardAlpha(val) {
-            const p = getSpjThemePrefs();
-            p.cardAlpha = Number(val) || 100;
-            applySpjTheme(p, true);
-        }
-
-        function saveSpjThemeExplicit() {
-            const p = getSpjThemePrefs();
-            applySpjTheme(p, true);
-            const pop = document.getElementById('theme-switcher-popover');
-            if (pop) pop.classList.add('hidden');
-            showToast('Pengaturan tema, latar, warna 4 bagian & transparansi berhasil disimpan!', 'success');
-        }
-
-        function resetSpjTheme() {
-            try { localStorage.removeItem(SPJ_THEME_BG_IMG_KEY); } catch (e) {}
-            applySpjTheme({
-                style: 'classic', accent: 'blue', sidebar: 'light',
-                bgColor: '', hasBgImage: false,
-                headerColor: '', brandColor: '', sidebarColor: '', cardColor: '', cardAlpha: 100
-            }, true);
-            showToast('Tema & seluruh warna dikembalikan ke standar Flash Able.', 'info');
-        }
-
-        document.addEventListener('click', function (ev) {
-            const wrap = document.getElementById('theme-switcher-wrap');
-            const pop = document.getElementById('theme-switcher-popover');
-            if (wrap && pop && !pop.classList.contains('hidden') && !wrap.contains(ev.target)) {
-                pop.classList.add('hidden');
-            }
-        });
-
-        document.addEventListener('DOMContentLoaded', function () {
-            applySpjTheme(getSpjThemePrefs(), false);
-        });

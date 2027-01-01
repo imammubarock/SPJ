@@ -532,6 +532,39 @@
             if (kotorEl) kotorEl.textContent = formatRupiah(totalKotor);
             if (pajakEl) pajakEl.textContent = formatRupiah(pajakNilai);
             if (bersihEl) bersihEl.textContent = formatRupiah(totalBersih);
+
+            // Evaluasi live terhadap Pagu Upah/Tenaga & Total Pagu Kegiatan
+            const projName = document.getElementById('spj-pekerja-proyek')?.value || '';
+            const editId = document.getElementById('spj-pekerja-edit-id')?.value || '';
+            const matchKeg = (appState.kegiatan || []).find(k => k.nama === projName);
+            const submitBtn = document.getElementById('btn-submit-spj-pekerja');
+            let overHok = false;
+            let overTotal = false;
+
+            if (matchKeg) {
+                const usage = getKegiatanBudgetUsage(matchKeg.id, {
+                    excludeWorkerId: editId,
+                    pendingPekerja: totalKotor
+                });
+                overHok = !!usage.overHok;
+                overTotal = usage.pagu > 0 && usage.remaining < 0;
+                const warningEl = document.getElementById('spj-pekerja-budget-warning');
+                const warningContainer = document.getElementById('spj-pekerja-budget-warning-container');
+                showBudgetWarningWidget(warningEl, usage, 'pekerja');
+                if (warningContainer) warningContainer.classList.remove('hidden');
+            }
+
+            if (submitBtn) {
+                if (overHok || overTotal) {
+                    submitBtn.disabled = true;
+                    submitBtn.className = "px-5 py-2 font-bold text-white bg-rose-400 cursor-not-allowed rounded text-xs shadow-sm flex items-center gap-1.5 transition-all";
+                    submitBtn.innerHTML = `<i class="fa-solid fa-ban"></i> ${overHok ? 'Melebihi Pagu Upah/Tenaga' : 'Melebihi Pagu Kegiatan'}`;
+                } else {
+                    submitBtn.disabled = false;
+                    submitBtn.className = "px-5 py-2 font-bold text-slate-900 bg-lte-yellow hover:bg-yellow-500 rounded text-xs shadow-sm flex items-center gap-1.5 transition-all";
+                    submitBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> Simpan & Sahkan Daftar Upah`;
+                }
+            }
         }
 
         function saveRichWorkerSpj() {
@@ -571,6 +604,23 @@
 
             // Dapatkan PKA Pelaksana Penanggung Jawab Proyek dari master data
             const matchKeg = appState.kegiatan.find(k => k.nama === proyek);
+            if (matchKeg) {
+                // Proteksi keras anti Over-Budget Pagu Upah/Tenaga & Total Pagu Kegiatan
+                const budgetCheck = getKegiatanBudgetUsage(matchKeg.id, {
+                    excludeWorkerId: editId,
+                    pendingPekerja: totalKotor
+                });
+                if (budgetCheck.overHok) {
+                    const sisaHok = Math.max(0, budgetCheck.paguHok - budgetCheck.spentPekerjaExisting);
+                    showToast(`Gagal simpan! Total upah kotor (${formatRupiah(totalKotor)}) melebihi sisa Pagu Upah/Tenaga (${formatRupiah(sisaHok)}) sebesar ${formatRupiah(Math.abs(budgetCheck.remainingHok))}.`, 'error');
+                    return;
+                }
+                if (budgetCheck.pagu > 0 && budgetCheck.remaining < 0) {
+                    const sisaTot = Math.max(0, budgetCheck.pagu - (budgetCheck.spentBarangExisting + budgetCheck.spentPekerjaExisting));
+                    showToast(`Gagal simpan! Total upah melebihi sisa Total Pagu Kegiatan (${formatRupiah(sisaTot)}) sebesar ${formatRupiah(Math.abs(budgetCheck.remaining))}.`, 'error');
+                    return;
+                }
+            }
             let namaPelaksana = 'Budi Santoso, S.Sos'; // fallback
             if (matchKeg) {
                 const matchPel = appState.pelaksana.find(p => p.id === matchKeg.pelaksanaId);

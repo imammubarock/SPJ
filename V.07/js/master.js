@@ -260,11 +260,16 @@
                 populateSelectOptions('m-kegiatan-pelaksana', appState.pelaksana, 'id', 'nama');
                 document.getElementById('m-kegiatan-nama').value = match.nama;
                 document.getElementById('m-kegiatan-pagu').value = match.pagu;
+                const matEl = document.getElementById('m-kegiatan-pagu-material');
+                const hokEl = document.getElementById('m-kegiatan-pagu-hok');
+                if (matEl) matEl.value = (match.paguMaterial !== '' && match.paguMaterial !== undefined && match.paguMaterial !== null) ? match.paguMaterial : '';
+                if (hokEl) hokEl.value = (match.paguHok !== '' && match.paguHok !== undefined && match.paguHok !== null) ? match.paguHok : '';
                 setSumberDanaKegiatanUI(match.sumber);
                 document.getElementById('m-kegiatan-pelaksana').value = match.pelaksanaId;
                 document.getElementById('m-kegiatan-tahun').value = match.tahun;
                 const stEl = document.getElementById('m-kegiatan-status-pelaksanaan');
                 if (stEl) stEl.value = (match.statusPelaksanaan === 'Tidak Dilaksanakan') ? 'Tidak Dilaksanakan' : 'Aktif';
+                updateMasterKegiatanPaguCheck();
             } else if (type === 'pejabat') {
                 document.getElementById('m-pejabat-nama').value = match.nama;
                 document.getElementById('m-pejabat-jabatan').value = match.jabatan;
@@ -308,6 +313,33 @@
             openMasterFormModal(type, true);
         }
 
+        function updateMasterKegiatanPaguCheck() {
+            const box = document.getElementById('m-kegiatan-pagu-check');
+            if (!box) return;
+            const totalPagu = Number(document.getElementById('m-kegiatan-pagu')?.value) || 0;
+            const rawMat = (document.getElementById('m-kegiatan-pagu-material')?.value || '').trim();
+            const rawHok = (document.getElementById('m-kegiatan-pagu-hok')?.value || '').trim();
+            const paguMat = rawMat !== '' ? (Number(rawMat) || 0) : 0;
+            const paguHok = rawHok !== '' ? (Number(rawHok) || 0) : 0;
+
+            if (rawMat === '' && rawHok === '') {
+                box.classList.add('hidden');
+                return;
+            }
+            const sumSub = paguMat + paguHok;
+            const sisaLain = totalPagu - sumSub;
+            box.classList.remove('hidden');
+
+            if (totalPagu > 0 && sumSub > totalPagu) {
+                box.className = 'px-3 py-2 rounded border text-[11px] font-semibold bg-rose-50 border-rose-300 text-rose-700';
+                box.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Total Pagu Material + Upah (${formatRupiah(sumSub)}) melebihi Nilai Anggaran Kegiatan (${formatRupiah(totalPagu)}) sebesar <strong>${formatRupiah(sumSub - totalPagu)}</strong>!`;
+            } else {
+                box.className = 'px-3 py-2 rounded border text-[11px] font-semibold bg-blue-50 border-blue-200 text-blue-800';
+                box.innerHTML = `<i class="fa-solid fa-circle-info mr-1"></i> Alokasi: Material <strong>${formatRupiah(paguMat)}</strong> + Upah <strong>${formatRupiah(paguHok)}</strong> = <strong>${formatRupiah(sumSub)}</strong>` +
+                    (totalPagu > 0 ? ` &bull; Sisa alokasi lain/operasional: <strong>${formatRupiah(sisaLain)}</strong>` : '');
+            }
+        }
+
         function saveMasterKegiatan() {
             const manualContainer = document.getElementById('container-sumber-manual');
             const isManual = manualContainer && !manualContainer.classList.contains('hidden');
@@ -328,18 +360,29 @@
             const editId = document.getElementById('m-kegiatan-id').value;
             const existingKeg = editId ? (appState.kegiatan || []).find(k => k.id === editId) : null;
 
+            const rawPaguMat = (document.getElementById('m-kegiatan-pagu-material')?.value || '').trim();
+            const rawPaguHok = (document.getElementById('m-kegiatan-pagu-hok')?.value || '').trim();
+            const paguTotalVal = Number(document.getElementById('m-kegiatan-pagu').value) || 0;
+            const paguMatVal = rawPaguMat !== '' ? Math.max(0, Number(rawPaguMat) || 0) : '';
+            const paguHokVal = rawPaguHok !== '' ? Math.max(0, Number(rawPaguHok) || 0) : '';
+
+            if (paguTotalVal > 0 && ((Number(paguMatVal) || 0) + (Number(paguHokVal) || 0)) > paguTotalVal) {
+                showToast(`Jumlah Pagu Material + Upah (${formatRupiah((Number(paguMatVal) || 0) + (Number(paguHokVal) || 0))}) tidak boleh melebihi Nilai Anggaran Kegiatan (${formatRupiah(paguTotalVal)})!`, 'error');
+                return;
+            }
+
             const payload = {
                 id: editId || 'keg-' + Date.now().toString(),
                 kode: document.getElementById('m-kegiatan-kode').value,
                 nama: document.getElementById('m-kegiatan-nama').value,
-                pagu: Number(document.getElementById('m-kegiatan-pagu').value),
+                pagu: paguTotalVal,
                 sumber: sumberVal,
                 pelaksanaId: document.getElementById('m-kegiatan-pelaksana').value,
                 tahun: Number(document.getElementById('m-kegiatan-tahun').value),
                 isFisik: existingKeg ? (existingKeg.isFisik || '') : '',
                 lokasi: existingKeg ? (existingKeg.lokasi || '') : '',
-                paguMaterial: existingKeg ? (existingKeg.paguMaterial ?? '') : '',
-                paguHok: existingKeg ? (existingKeg.paguHok ?? '') : '',
+                paguMaterial: paguMatVal,
+                paguHok: paguHokVal,
                 rencanaP: existingKeg ? (existingKeg.rencanaP ?? '') : '',
                 rencanaL: existingKeg ? (existingKeg.rencanaL ?? '') : '',
                 rencanaT: existingKeg ? (existingKeg.rencanaT ?? '') : '',
@@ -522,12 +565,21 @@
                     ? `<span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[9.5px] font-bold uppercase"><i class="fa-solid fa-ban text-[8.5px] text-rose-500"></i> Tidak Dilaksanakan</span>`
                     : '';
 
+                const pMatNum = Number(x.paguMaterial) || 0;
+                const pHokNum = Number(x.paguHok) || 0;
+                const subPaguHtml = (pMatNum > 0 || pHokNum > 0)
+                    ? `<div class="text-[9.5px] font-normal text-slate-400 mt-0.5 space-y-0.5">
+                           ${pMatNum > 0 ? `<div><span class="text-blue-600 font-semibold">Mat:</span> ${formatRupiah(pMatNum)}</div>` : ''}
+                           ${pHokNum > 0 ? `<div><span class="text-emerald-600 font-semibold">Upah:</span> ${formatRupiah(pHokNum)}</div>` : ''}
+                       </div>`
+                    : '';
+
                 htmlKeg += `
                     <tr class="hover:bg-slate-50 ${isTidakDilaksanakan ? 'bg-slate-50/80 opacity-80' : ''}">
                         <td class="p-2 border-b border-slate-100 text-center">${index + 1}</td>
                         <td class="p-2 border-b border-slate-100 font-mono font-semibold">${x.kode}</td>
                         <td class="p-2 border-b border-slate-100 font-bold ${isTidakDilaksanakan ? 'text-slate-500' : ''}"><span class="${isTidakDilaksanakan ? 'line-through' : ''}">${x.nama}</span>${statusTagHtml ? '<br>' + statusTagHtml : ''}</td>
-                        <td class="p-2 border-b border-slate-100 text-right font-semibold text-slate-700">${formatRupiah(x.pagu)}</td>
+                        <td class="p-2 border-b border-slate-100 text-right font-semibold text-slate-700">${formatRupiah(x.pagu)}${subPaguHtml}</td>
                         <td class="p-2 border-b border-slate-100 text-right font-semibold text-slate-500">${formatRupiah(usage.used)}</td>
                         <td class="p-2 border-b border-slate-100 text-right ${sisaClass}">${formatRupiah(usage.remaining)}${sisaBadge}</td>
                         <td class="p-2 border-b border-slate-100">${x.sumber}</td>

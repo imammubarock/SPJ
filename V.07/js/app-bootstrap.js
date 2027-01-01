@@ -3,7 +3,7 @@
  * Memuat seluruh partial HTML tab & modal secara paralel sebelum inisialisasi aplikasi.
  */
 (function () {
-    const ASSET_VERSION = '3.2.5';
+    const ASSET_VERSION = '3.2.7';
 
     const TAB_PARTIALS = [
         './tabs/tab-dashboard.html',
