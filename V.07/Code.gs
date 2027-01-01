@@ -1752,8 +1752,8 @@ function createDraftDoc(type, id, userRole) {
     if (!dataObj) throw new Error('Data transaksi tidak ditemukan di database.');
 
     const targetSheetForLock = type === 'lelang' ? 'auctions' : type === 'spj_barang' ? 'procurements' : type === 'spj_pekerja' ? 'workers' : 'basts';
-    const docYear = extractItemYear(targetSheetForLock, dataObj);
-    if (isYearLocked(ss, docYear)) {
+    const docYear = extractYearFromItem(targetSheetForLock, dataObj);
+    if (docYear && isYearLocked(ss, docYear)) {
       return { success: false, message: 'Tahun Anggaran ' + docYear + ' berstatus DIKUNCI (Mode Arsip).' };
     }
 
