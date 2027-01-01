@@ -113,19 +113,35 @@
             }
         }
 
-        function handleRekapExportSuccess(res, format, type) {
+        function handleRekapExportSuccess(res, format, type, preOpenedTab = null) {
             const isPdf = format === 'pdf';
             const dlUrl = res.downloadUrl;
+            const openUrl = isPdf
+                ? (res.previewUrl || res.pdfUrl || res.url || dlUrl)
+                : (res.url || dlUrl);
             const ext = isPdf ? '.pdf' : '.xlsx';
             const fullFilename = (res.filename || (type === 'fisik' ? 'Laporan_Kegiatan_Fisik_PKT' : (type === 'barang' ? 'Rekap_SPJ_Barang' : 'Rekap_SPJ_Upah_Pekerja'))) + ext;
 
+            const openResultInNewTab = function (targetUrl) {
+                if (!targetUrl) return;
+                if (preOpenedTab && !preOpenedTab.closed) {
+                    try {
+                        preOpenedTab.location.href = targetUrl;
+                        preOpenedTab.focus();
+                        return;
+                    } catch (e) {}
+                }
+                window.open(targetUrl, '_blank', 'noopener');
+            };
+
             if (isPdf) {
-                // Hanya simpan PDF ke folder PDF Google Drive tanpa membuka tab baru
+                openResultInNewTab(openUrl);
                 const msg = res.replacedExisting
-                    ? `File PDF lama berhasil dihapus & digantikan dengan "${fullFilename}" di folder PDF!`
-                    : `File PDF "${fullFilename}" berhasil disimpan di folder PDF!`;
+                    ? `File PDF lama diganti dengan "${fullFilename}" & dibuka di tab baru!`
+                    : `File PDF "${fullFilename}" berhasil dibuat & dibuka di tab baru!`;
                 showToast(msg, 'success');
             } else {
+                openResultInNewTab(openUrl);
                 // Coba trigger browser download otomatis khusus Excel
                 triggerBrowserDownload(dlUrl, fullFilename);
 
@@ -1911,22 +1927,40 @@
                 : `Sedang membuat Laporan ${typeLabel} (${format.toUpperCase()})...`;
             showLoading(true, loadingMsg);
 
+            // Siapkan tab baru sejak klik user agar tidak diblokir popup blocker browser
+            let preOpenedTab = null;
+            try {
+                preOpenedTab = window.open('', '_blank');
+                if (preOpenedTab && preOpenedTab.document) {
+                    preOpenedTab.document.write(`<!DOCTYPE html><html><head><title>Menyiapkan Laporan...</title><style>body{font-family:Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f4f6f9;color:#1e293b}.box{text-align:center;background:#fff;padding:28px 36px;border-radius:8px;border:1px solid #e2e8f0;box-shadow:0 4px 16px rgba(15,23,42,.08)}.sp{width:34px;height:34px;border:3px solid #e2e8f0;border-top-color:#2c5bf2;border-radius:50%;animation:s .8s linear infinite;margin:0 auto 14px}@keyframes s{to{transform:rotate(360deg)}}</style></head><body><div class="box"><div class="sp"></div><div style="font-weight:700;font-size:14px">Menyiapkan Hasil Ekspor ${typeLabel}...</div><div style="font-size:12px;color:#64748b;margin-top:6px">Dokumen akan tampil otomatis di tab ini.</div></div></body></html>`);
+                    preOpenedTab.document.close();
+                }
+            } catch (eWin) {
+                preOpenedTab = null;
+            }
+            const closePreOpenedTab = function () {
+                try { if (preOpenedTab && !preOpenedTab.closed) preOpenedTab.close(); } catch (e) {}
+            };
+
             const userRole = currentUser ? (currentUser.role || '') : '';
             google.script.run
                 .withSuccessHandler(function (res) {
                     showLoading(false);
                     if (res && res.success && res.alreadyExists) {
+                        closePreOpenedTab();
                         showRekapPdfExistsConfirm(res, function () {
                             exportRekap('pdf', true);
                         });
                     } else if (res && res.success) {
-                        handleRekapExportSuccess(res, format, type);
+                        handleRekapExportSuccess(res, format, type, preOpenedTab);
                     } else {
+                        closePreOpenedTab();
                         showToast('Gagal membuat laporan: ' + (res ? res.message : 'Respon kosong'), 'error');
                     }
                 })
                 .withFailureHandler(function (err) {
                     showLoading(false);
+                    closePreOpenedTab();
                     showToast('Terjadi kesalahan ekspor: ' + err.toString(), 'error');
                 })
                 .generateExcelRekap(start, end, type, format, filterKegiatan, allTime, selectedTahun, userRole, !!forceOverwrite);
