@@ -182,6 +182,47 @@
                                         </div>
                                     </div>
                                     <div id="m-kegiatan-pagu-check" class="hidden px-3 py-2 rounded border text-[11px] font-semibold"></div>
+                                    <!-- Volume Rencana Fisik (P × L × T + Satuan) -->
+                                    <div class="p-3 bg-white border border-slate-200 rounded">
+                                        <p class="text-[9.5px] font-extrabold uppercase tracking-wider text-indigo-700 mb-2">
+                                            <i class="fa-solid fa-ruler-combined mr-1"></i> Volume Rencana Kegiatan (Opsional — Terhubung ke Laporan Fisik)
+                                        </p>
+                                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                                            <div>
+                                                <label class="block text-[9px] font-bold uppercase mb-1 text-slate-600">Panjang (P)</label>
+                                                <input type="number" id="m-kegiatan-rencana-p" step="any" min="0"
+                                                    class="w-full border border-slate-300 rounded p-1.5 font-mono text-slate-800"
+                                                    placeholder="Contoh: 120">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[9px] font-bold uppercase mb-1 text-slate-600">Lebar (L)</label>
+                                                <input type="number" id="m-kegiatan-rencana-l" step="any" min="0"
+                                                    class="w-full border border-slate-300 rounded p-1.5 font-mono text-slate-800"
+                                                    placeholder="Contoh: 3">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[9px] font-bold uppercase mb-1 text-slate-600">Tinggi / Tebal (T)</label>
+                                                <input type="number" id="m-kegiatan-rencana-t" step="any" min="0"
+                                                    class="w-full border border-slate-300 rounded p-1.5 font-mono text-slate-800"
+                                                    placeholder="Contoh: 0.15">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[9px] font-bold uppercase mb-1 text-slate-600">Satuan Volume</label>
+                                                <input type="text" id="m-kegiatan-rencana-unit" list="list-satuan-volume"
+                                                    class="w-full border border-slate-300 rounded p-1.5 font-semibold text-slate-800"
+                                                    placeholder="M / Unit / Paket">
+                                                <datalist id="list-satuan-volume">
+                                                    <option value="M"></option>
+                                                    <option value="M2"></option>
+                                                    <option value="M3"></option>
+                                                    <option value="Unit"></option>
+                                                    <option value="Paket"></option>
+                                                    <option value="Titik"></option>
+                                                    <option value="Ls"></option>
+                                                </datalist>
+                                            </div>
+                                        </div>
+                                    </div>
                                     <div class="flex justify-end gap-2 pt-2">
                                         <button onclick="toggleMasterForm('kegiatan')"
                                             class="px-3 py-1 bg-slate-200 hover:bg-slate-300 rounded font-semibold text-[10px]">Batal</button>

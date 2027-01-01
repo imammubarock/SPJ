@@ -264,6 +264,14 @@
                 const hokEl = document.getElementById('m-kegiatan-pagu-hok');
                 if (matEl) matEl.value = (match.paguMaterial !== '' && match.paguMaterial !== undefined && match.paguMaterial !== null) ? match.paguMaterial : '';
                 if (hokEl) hokEl.value = (match.paguHok !== '' && match.paguHok !== undefined && match.paguHok !== null) ? match.paguHok : '';
+                const rPEl = document.getElementById('m-kegiatan-rencana-p');
+                const rLEl = document.getElementById('m-kegiatan-rencana-l');
+                const rTEl = document.getElementById('m-kegiatan-rencana-t');
+                const rUEl = document.getElementById('m-kegiatan-rencana-unit');
+                if (rPEl) rPEl.value = (match.rencanaP !== '' && match.rencanaP !== undefined && match.rencanaP !== null) ? match.rencanaP : '';
+                if (rLEl) rLEl.value = (match.rencanaL !== '' && match.rencanaL !== undefined && match.rencanaL !== null) ? match.rencanaL : '';
+                if (rTEl) rTEl.value = (match.rencanaT !== '' && match.rencanaT !== undefined && match.rencanaT !== null) ? match.rencanaT : '';
+                if (rUEl) rUEl.value = match.rencanaUnit || '';
                 setSumberDanaKegiatanUI(match.sumber);
                 document.getElementById('m-kegiatan-pelaksana').value = match.pelaksanaId;
                 document.getElementById('m-kegiatan-tahun').value = match.tahun;
@@ -371,6 +379,20 @@
                 return;
             }
 
+            const parseOptDim = function (elId, fallbackVal) {
+                const el = document.getElementById(elId);
+                if (!el) return fallbackVal ?? '';
+                const raw = String(el.value || '').trim();
+                if (raw === '') return '';
+                const num = Number(raw);
+                return isNaN(num) ? '' : num;
+            };
+            const rencanaPVal = parseOptDim('m-kegiatan-rencana-p', existingKeg ? existingKeg.rencanaP : '');
+            const rencanaLVal = parseOptDim('m-kegiatan-rencana-l', existingKeg ? existingKeg.rencanaL : '');
+            const rencanaTVal = parseOptDim('m-kegiatan-rencana-t', existingKeg ? existingKeg.rencanaT : '');
+            const rencanaUnitEl = document.getElementById('m-kegiatan-rencana-unit');
+            const rencanaUnitVal = rencanaUnitEl ? String(rencanaUnitEl.value || '').trim() : (existingKeg ? (existingKeg.rencanaUnit || '') : '');
+
             const payload = {
                 id: editId || 'keg-' + Date.now().toString(),
                 kode: document.getElementById('m-kegiatan-kode').value,
@@ -383,10 +405,10 @@
                 lokasi: existingKeg ? (existingKeg.lokasi || '') : '',
                 paguMaterial: paguMatVal,
                 paguHok: paguHokVal,
-                rencanaP: existingKeg ? (existingKeg.rencanaP ?? '') : '',
-                rencanaL: existingKeg ? (existingKeg.rencanaL ?? '') : '',
-                rencanaT: existingKeg ? (existingKeg.rencanaT ?? '') : '',
-                rencanaUnit: existingKeg ? (existingKeg.rencanaUnit || '') : '',
+                rencanaP: rencanaPVal,
+                rencanaL: rencanaLVal,
+                rencanaT: rencanaTVal,
+                rencanaUnit: rencanaUnitVal,
                 realisasiP: existingKeg ? (existingKeg.realisasiP ?? '') : '',
                 realisasiL: existingKeg ? (existingKeg.realisasiL ?? '') : '',
                 realisasiT: existingKeg ? (existingKeg.realisasiT ?? '') : '',
@@ -574,11 +596,16 @@
                        </div>`
                     : '';
 
+                const volParts = [x.rencanaP, x.rencanaL, x.rencanaT].filter(v => v !== '' && v !== undefined && v !== null && Number(v) > 0);
+                const volTagHtml = volParts.length > 0
+                    ? `<span class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[9.5px] font-mono font-semibold"><i class="fa-solid fa-ruler-combined text-[8.5px]"></i> Vol: ${volParts.join(' &times; ')}${x.rencanaUnit ? ' ' + x.rencanaUnit : ''}</span>`
+                    : '';
+
                 htmlKeg += `
                     <tr class="hover:bg-slate-50 ${isTidakDilaksanakan ? 'bg-slate-50/80 opacity-80' : ''}">
                         <td class="p-2 border-b border-slate-100 text-center">${index + 1}</td>
                         <td class="p-2 border-b border-slate-100 font-mono font-semibold">${x.kode}</td>
-                        <td class="p-2 border-b border-slate-100 font-bold ${isTidakDilaksanakan ? 'text-slate-500' : ''}"><span class="${isTidakDilaksanakan ? 'line-through' : ''}">${x.nama}</span>${statusTagHtml ? '<br>' + statusTagHtml : ''}</td>
+                        <td class="p-2 border-b border-slate-100 font-bold ${isTidakDilaksanakan ? 'text-slate-500' : ''}"><span class="${isTidakDilaksanakan ? 'line-through' : ''}">${x.nama}</span>${volTagHtml ? '<br>' + volTagHtml : ''}${statusTagHtml ? '<br>' + statusTagHtml : ''}</td>
                         <td class="p-2 border-b border-slate-100 text-right font-semibold text-slate-700">${formatRupiah(x.pagu)}${subPaguHtml}</td>
                         <td class="p-2 border-b border-slate-100 text-right font-semibold text-slate-500">${formatRupiah(usage.used)}</td>
                         <td class="p-2 border-b border-slate-100 text-right ${sisaClass}">${formatRupiah(usage.remaining)}${sisaBadge}</td>
