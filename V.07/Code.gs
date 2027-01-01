@@ -1721,7 +1721,7 @@ function compactSignatureBlocksInDoc(body) {
   for (let t = 0; t < tables.length; t++) {
     const tbl = tables[t];
     const numRows = tbl.getNumRows();
-    if (numRows === 0 || numRows > 5) continue;
+    if (numRows === 0 || numRows > 12) continue;
     const tblText = tbl.getText() || '';
     if (!sigRegex.test(tblText)) continue;
 
@@ -1796,7 +1796,21 @@ function protectSignatureViaDocsApi(docId) {
     if (item.table && item.table.tableRows) {
       const rowCount = item.table.tableRows.length;
       const tblText = extractElemText(item);
-      if (rowCount > 0 && rowCount <= 5 && sigRegex.test(tblText)) {
+      if (rowCount > 0 && rowCount <= 12 && sigRegex.test(tblText)) {
+        // Kunci juga paragraf tanggal tepat di atas tabel tanda tangan (mis. "Tegalsari, ...") agar ikut pindah bersama tabel
+        if (i > 0 && content[i - 1] && content[i - 1].paragraph) {
+          const prevEl = content[i - 1];
+          const prevTxt = extractElemText(prevEl).trim();
+          if (prevTxt && /tegalsari|tanggal|\d{4}/i.test(prevTxt) && prevEl.startIndex && prevEl.endIndex > prevEl.startIndex) {
+            requests.push({
+              updateParagraphStyle: {
+                range: { startIndex: prevEl.startIndex, endIndex: prevEl.endIndex - 1 },
+                paragraphStyle: { keepLinesTogether: true, keepWithNext: true },
+                fields: 'keepLinesTogether,keepWithNext'
+              }
+            });
+          }
+        }
         const rowIndices = [];
         for (let r = 0; r < rowCount; r++) rowIndices.push(r);
         requests.push({
@@ -1807,7 +1821,7 @@ function protectSignatureViaDocsApi(docId) {
             fields: 'preventOverflow'
           }
         });
-        // Juga kunci semua paragraf di dalam tabel tanda tangan agar tidak terpecah
+        // Kunci semua paragraf di dalam tabel tanda tangan agar antar-baris tidak terpecah
         if (item.startIndex && item.endIndex && item.endIndex > item.startIndex) {
           requests.push({
             updateParagraphStyle: {
