@@ -1978,6 +1978,7 @@
             updateSidebarBadges();
             populateRekapTahunOptions();
             previewRekap();
+            if (typeof renderBundelArsip === 'function') renderBundelArsip();
 
             // Jalankan Animated Number Counter pada sidebar & tab aktif
             scheduleCountUp(document.getElementById('sidebar'), { fromZero: true, duration: 750 });

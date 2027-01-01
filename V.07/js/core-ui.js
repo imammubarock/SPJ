@@ -1144,7 +1144,7 @@
                 moveSidebarIndicator(activeBtn);
             }
 
-            const pageTitle = tabId === 'spj-barang' ? 'SPJ Pengadaan' : tabId === 'spj-pekerja' ? 'SPJ Pekerja (Upah)' : tabId === 'bast' ? 'BAST Resmi' : tabId === 'lelang' ? 'Lelang Barang (TPK)' : tabId === 'rekap' ? 'Ekspor Laporan Rekapitulasi' : tabId.charAt(0).toUpperCase() + tabId.slice(1);
+            const pageTitle = tabId === 'spj-barang' ? 'SPJ Pengadaan' : tabId === 'spj-pekerja' ? 'SPJ Pekerja (Upah)' : tabId === 'bast' ? 'BAST Resmi' : tabId === 'lelang' ? 'Lelang Barang (TPK)' : tabId === 'rekap' ? 'Ekspor Laporan Rekapitulasi' : tabId === 'bundel' ? 'Bundel Arsip SPJ' : tabId.charAt(0).toUpperCase() + tabId.slice(1);
             document.getElementById('breadcrumb-title').textContent = pageTitle;
 
             // Tutup otomatis submenu Master Data Terpadu saat berpindah ke tab lain
@@ -1155,6 +1155,10 @@
             if (tabId === 'rekap') {
                 requestAnimationFrame(function () {
                     previewRekap();
+                });
+            } else if (tabId === 'bundel') {
+                requestAnimationFrame(function () {
+                    if (typeof renderBundelArsip === 'function') renderBundelArsip();
                 });
             } else if (tabId === 'master') {
                 requestAnimationFrame(function () {

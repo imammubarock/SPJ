@@ -3,11 +3,12 @@
  * Memuat seluruh partial HTML tab & modal secara paralel sebelum inisialisasi aplikasi.
  */
 (function () {
-    const ASSET_VERSION = '3.2.4';
+    const ASSET_VERSION = '3.2.5';
 
     const TAB_PARTIALS = [
         './tabs/tab-dashboard.html',
         './tabs/tab-rekap.html',
+        './tabs/tab-bundel.html',
         './tabs/tab-master.html',
         './tabs/tab-lelang.html',
         './tabs/tab-spj-barang.html',
