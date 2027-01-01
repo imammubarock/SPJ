@@ -1128,8 +1128,9 @@
 
             document.querySelectorAll('.tab-content').forEach(x => x.classList.add('hidden'));
             const targetTab = document.getElementById(`tab-${tabId}`);
-            targetTab.classList.remove('hidden');
-            triggerTabEntranceAnimation(targetTab);
+            if (targetTab) {
+                targetTab.classList.remove('hidden');
+            }
 
             document.querySelectorAll('.nav-btn').forEach(x => {
                 x.classList.remove('nav-active');
@@ -1140,28 +1141,22 @@
             const activeBtn = document.getElementById(`btn-${tabId}`);
             if (activeBtn) {
                 activeBtn.classList.add('nav-active');
-                requestAnimationFrame(function () {
-                    moveSidebarIndicator(activeBtn);
-                });
+                moveSidebarIndicator(activeBtn);
             }
 
             const pageTitle = tabId === 'spj-barang' ? 'SPJ Pengadaan' : tabId === 'spj-pekerja' ? 'SPJ Pekerja (Upah)' : tabId === 'bast' ? 'BAST Resmi' : tabId === 'lelang' ? 'Lelang Barang (TPK)' : tabId === 'rekap' ? 'Ekspor Laporan Rekapitulasi' : tabId.charAt(0).toUpperCase() + tabId.slice(1);
             document.getElementById('breadcrumb-title').textContent = pageTitle;
 
-            if (tabId === 'dashboard') {
-                if (window.dashCompositionChart) { try { window.dashCompositionChart.reset(); window.dashCompositionChart.update(); } catch (e) { } }
-                if (window.dashKegiatanBarChart) { try { window.dashKegiatanBarChart.reset(); window.dashKegiatanBarChart.update(); } catch (e) { } }
-            } else if (tabId === 'rekap') {
-                previewRekap();
+            if (tabId === 'rekap') {
+                requestAnimationFrame(function () {
+                    previewRekap();
+                });
             } else if (tabId === 'master') {
                 requestAnimationFrame(function () {
                     const activeSub = document.querySelector('#master-subtabs-bar .sub-master-btn.sub-active') || document.getElementById('subbtn-kegiatan');
                     if (activeSub) moveMasterSubTabIndicator(activeSub);
                 });
             }
-
-            // Jalankan Animated Number Counter pada seluruh angka di tab yang dibuka
-            scheduleCountUp(targetTab, { fromZero: true, duration: 750 });
 
             const isMobile = window.innerWidth < 768;
             if (isMobile) {
@@ -1179,8 +1174,7 @@
 
             document.querySelectorAll('.master-subpanel').forEach(x => x.classList.add('hidden'));
             const targetSub = document.getElementById(`subpanel-${panelId}`);
-            targetSub.classList.remove('hidden');
-            triggerTabEntranceAnimation(targetSub);
+            if (targetSub) targetSub.classList.remove('hidden');
 
             document.querySelectorAll('.sub-master-btn').forEach(x => {
                 x.className = "sub-master-btn px-4 py-2.5 text-xs font-bold border-r border-lte-border flex items-center gap-1.5 text-slate-600 transition-all";
@@ -1292,4 +1286,35 @@
                     showToast('Gagal sinkronisasi data cloud: ' + err.toString(), 'error');
                 })
                 .getAllData(currentActiveYear);
+        }
+
+        function rapikanDrivePdfAdmin() {
+            const perms = (typeof getCurrentUserPermissions === 'function') ? getCurrentUserPermissions() : null;
+            if (currentUser && perms && !perms.canManageUsers) {
+                showToast('Hanya Administrator yang dapat merapikan & membersihkan Drive PDF.', 'warning');
+                return;
+            }
+            const ok = confirm(
+                'Rapikan Folder Drive PDF & Hapus File Tak Terpakai?\n\n' +
+                '1. Membuat subfolder otomatis: 01_Lelang, 02_SPJ_Pengadaan, 03_SPJ_Pekerja, 04_BAST, 05_Ekspor_Laporan, 06_Lainnya.\n' +
+                '2. Memindahkan semua PDF aktif yang terhubung ke aplikasi ke foldernya masing-masing (link PDF tidak berubah).\n' +
+                '3. Memindahkan file PDF yang TIDAK terhubung ke aplikasi ke Sampah Google Drive.'
+            );
+            if (!ok) return;
+
+            showLoading(true, 'Merapikan folder Drive & membersihkan PDF tak terpakai...');
+            google.script.run
+                .withSuccessHandler(function (res) {
+                    showLoading(false);
+                    if (res && res.success) {
+                        showToast(res.message || 'Folder Drive PDF berhasil dirapikan & dibersihkan!', 'success');
+                    } else {
+                        showToast((res && res.message) || 'Gagal merapikan Drive PDF.', 'error');
+                    }
+                })
+                .withFailureHandler(function (err) {
+                    showLoading(false);
+                    showToast('Gagal merapikan Drive PDF: ' + err.toString(), 'error');
+                })
+                .rapikanDanBersihkanDrivePdf();
         }

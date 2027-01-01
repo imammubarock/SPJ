@@ -302,6 +302,7 @@
                 sessionStorage.setItem('sipab_user', JSON.stringify(currentUser));
                 localStorage.removeItem('sipab_user');
             }
+            document.documentElement.classList.add('has-saved-session');
             cancel2FA();
             showLoginScreen(false);
             updateActiveYearUI(currentActiveYear);
@@ -316,7 +317,8 @@
             if (!screen) return;
             showLoading(false);
             if (show) {
-                cancel2FA();
+                document.documentElement.classList.add('has-saved-session');
+            cancel2FA();
                 screen.classList.remove('hidden');
                 hideLoginError();
                 setLoginLoading(false);
@@ -702,7 +704,8 @@
         function handleVerify2FA(e) {
             if (e) e.preventDefault();
             if (!pending2FAState || !pending2FAState.pendingToken) {
-                cancel2FA();
+                document.documentElement.classList.add('has-saved-session');
+            cancel2FA();
                 showLoginError('Sesi verifikasi tidak ditemukan. Silakan login kembali.');
                 return;
             }
@@ -722,7 +725,8 @@
                         completeLoginSuccess(res.user, pending2FAState.remember);
                     } else {
                         if (res && res.expired) {
-                            cancel2FA();
+                            document.documentElement.classList.add('has-saved-session');
+            cancel2FA();
                         }
                         showLoginError(res ? res.message : 'Kode Google Authenticator tidak valid.');
                         const otpInput = document.getElementById('login-totp-code');
@@ -744,6 +748,7 @@
             closeModal('modal-logout');
             sessionStorage.removeItem('sipab_user');
             localStorage.removeItem('sipab_user');
+            document.documentElement.classList.remove('has-saved-session');
             currentUser = null;
             populateLoginYears();
             showLoginScreen(true);

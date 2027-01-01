@@ -433,7 +433,8 @@
                 'generatePDF',
                 'generateExcelRekap',
                 'fetchExternalKegiatanSheet',
-                'importExternalKegiatanBatch'
+                'importExternalKegiatanBatch',
+                'rapikanDanBersihkanDrivePdf'
             ];
 
             function createGasRunner(successHandler, failureHandler) {

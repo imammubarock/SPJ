@@ -45,7 +45,15 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="./css/style.css?v=4.2.0">
+    <link rel="stylesheet" href="./css/style.css?v=4.3.0">
+    <script>
+        // Cegah flash halaman login saat refresh jika sesi admin masih tersimpan
+        try {
+            if (sessionStorage.getItem('sipab_user') || localStorage.getItem('sipab_user')) {
+                document.documentElement.classList.add('has-saved-session');
+            }
+        } catch (e) {}
+    </script>
 </head>
 
 <body class="bs4-theme bg-lte-bg text-[#212529] font-sans h-screen overflow-hidden flex flex-col">
@@ -528,6 +536,11 @@
                         style="background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;">
                         WIB
                     </span>
+                    <button onclick="rapikanDrivePdfAdmin()" id="btn-rapikan-drive-pdf"
+                        title="Rapikan folder PDF Drive per modul & hapus file PDF yang tidak terpakai"
+                        class="text-[11px] text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 px-2.5 py-1.5 rounded font-semibold flex items-center gap-1 transition-all">
+                        <i class="fa-solid fa-folder-tree text-[#2c5bf2]"></i> <span class="hidden lg:inline">Rapikan Drive</span>
+                    </button>
                     <button onclick="refreshCloudData()"
                         class="text-[11px] text-white px-3 py-1.5 rounded font-semibold flex items-center gap-1 shadow-sm transition-all"
                         style="background:#1e3a8a;" onmouseover="this.style.background='#1e40af'"

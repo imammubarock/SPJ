@@ -84,7 +84,8 @@ function doPost(e) {
       generatePDF: generatePDF,
       generateExcelRekap: generateExcelRekap,
       fetchExternalKegiatanSheet: fetchExternalKegiatanSheet,
-      importExternalKegiatanBatch: importExternalKegiatanBatch
+      importExternalKegiatanBatch: importExternalKegiatanBatch,
+      rapikanDanBersihkanDrivePdf: rapikanDanBersihkanDrivePdf
     };
 
     const handler = allowedHandlers[action];
@@ -1570,7 +1571,8 @@ function generatePDF(type, id, userRole) {
       }
     }
     const ss = getDatabase();
-    const pdfFolder = DriveApp.getFolderById(FOLDER_PDF_ID);
+    const rootPdfFolder = DriveApp.getFolderById(FOLDER_PDF_ID);
+    const pdfFolder = getOrCreateModulePdfFolder(rootPdfFolder, type);
     
     const allData = getAllData();
     let dataObj = null;
@@ -2718,7 +2720,10 @@ function generateExcelRekap(startDate, endDate, type, format, filterKegiatan, al
 
     let destFolder = DriveApp.getRootFolder();
     if (FOLDER_PDF_ID) {
-      try { destFolder = DriveApp.getFolderById(FOLDER_PDF_ID); } catch(e) {}
+      try {
+        const rootPdf = DriveApp.getFolderById(FOLDER_PDF_ID);
+        destFolder = getOrCreateModulePdfFolder(rootPdf, 'rekap');
+      } catch(e) {}
     }
 
     // Khusus format PDF: jika belum forceOverwrite, cek apakah file PDF dengan nama sama sudah ada di folder PDF
@@ -3972,5 +3977,153 @@ function generateExcelRekap(startDate, endDate, type, format, filterKegiatan, al
     };
   } catch (e) {
     return { success: false, message: e.toString() };
+  }
+}
+
+
+// ============================================================================
+// PENGELOLAAN SUBFOLDER PDF PER MODUL & PEMBERSIHAN PDF TAK TERPAKAI DI DRIVE
+// ============================================================================
+const PDF_MODULE_FOLDER_NAMES = {
+  lelang: '01_Lelang',
+  spj_barang: '02_SPJ_Pengadaan',
+  spj_pekerja: '03_SPJ_Pekerja',
+  bast: '04_BAST',
+  rekap: '05_Ekspor_Laporan',
+  lainnya: '06_Lainnya'
+};
+
+function getOrCreateModulePdfFolder(rootFolder, moduleKey) {
+  const folderName = PDF_MODULE_FOLDER_NAMES[moduleKey] || PDF_MODULE_FOLDER_NAMES.lainnya;
+  const it = rootFolder.getFoldersByName(folderName);
+  if (it.hasNext()) {
+    return it.next();
+  }
+  return rootFolder.createFolder(folderName);
+}
+
+/**
+ * Merapikan seluruh file PDF di FOLDER_PDF_ID:
+ * 1. Membuat 6 subfolder modul: 01_Lelang, 02_SPJ_Pengadaan, 03_SPJ_Pekerja, 04_BAST, 05_Ekspor_Laporan, 06_Lainnya
+ * 2. Memindahkan setiap file PDF yang masih terhubung (aktif) di Spreadsheet ke subfolder modulnya (tanpa mengubah URL/link!)
+ * 3. Memindahkan file PDF/dokumen yang TIDAK terhubung di sheet manapun ke Sampah Google Drive (setTrashed(true))
+ */
+function rapikanDanBersihkanDrivePdf() {
+  try {
+    const ss = getDatabase();
+    const rootFolder = DriveApp.getFolderById(FOLDER_PDF_ID);
+
+    // 1. Pastikan seluruh 6 subfolder tersedia
+    const folders = {};
+    Object.keys(PDF_MODULE_FOLDER_NAMES).forEach(function (k) {
+      folders[k] = getOrCreateModulePdfFolder(rootFolder, k);
+    });
+
+    // 2. Kumpulkan seluruh ID file PDF yang masih terhubung di semua sheet (termasuk semua tahun anggaran)
+    const linkedMap = {}; // { fileId: moduleKey }
+    const sheetToModule = [
+      { prefix: 'auctions', moduleKey: 'lelang' },
+      { prefix: 'procurements', moduleKey: 'spj_barang' },
+      { prefix: 'workers', moduleKey: 'spj_pekerja' },
+      { prefix: 'basts', moduleKey: 'bast' }
+    ];
+
+    const allSheets = ss.getSheets();
+    allSheets.forEach(function (sh) {
+      const shName = String(sh.getName() || '').trim();
+      const lowerName = shName.toLowerCase();
+      let matchedMod = null;
+      for (let i = 0; i < sheetToModule.length; i++) {
+        if (lowerName === sheetToModule[i].prefix || lowerName.indexOf(sheetToModule[i].prefix + '_') === 0) {
+          matchedMod = sheetToModule[i].moduleKey;
+          break;
+        }
+      }
+      if (!matchedMod) return;
+
+      const lastRow = sh.getLastRow();
+      const lastCol = sh.getLastColumn();
+      if (lastRow < 2 || lastCol < 1) return;
+
+      const values = sh.getRange(1, 1, lastRow, lastCol).getValues();
+      const headers = values[0].map(function (h) { return String(h || '').trim().toLowerCase(); });
+      let pdfColIdx = headers.indexOf('pdfurl');
+      if (pdfColIdx === -1) {
+        pdfColIdx = headers.findIndex(function (h) { return h.indexOf('pdf') !== -1 || h.indexOf('url') !== -1; });
+      }
+
+      for (let r = 1; r < values.length; r++) {
+        if (pdfColIdx !== -1) {
+          const fid = getFileIdFromUrl(String(values[r][pdfColIdx] || ''));
+          if (fid) linkedMap[fid] = matchedMod;
+        } else {
+          // Cadangan: pindai semua kolom baris tersebut bila nama header berbeda
+          for (let c = 0; c < values[r].length; c++) {
+            const cellStr = String(values[r][c] || '');
+            if (cellStr.indexOf('drive.google.com') !== -1) {
+              const fid = getFileIdFromUrl(cellStr);
+              if (fid) linkedMap[fid] = matchedMod;
+            }
+          }
+        }
+      }
+    });
+
+    // 3. Pindai file di rootFolder dan seluruh subfolder modul
+    let movedCount = 0;
+    let keptCount = 0;
+    let trashedCount = 0;
+    const processedIds = {};
+
+    const processFolder = function (folderObj, currentModuleKey) {
+      const files = folderObj.getFiles();
+      while (files.hasNext()) {
+        const file = files.next();
+        if (file.isTrashed()) continue;
+        const fid = file.getId();
+        if (processedIds[fid]) continue;
+        processedIds[fid] = true;
+
+        const targetModule = linkedMap[fid];
+        if (targetModule) {
+          const targetFolder = folders[targetModule];
+          if (currentModuleKey !== targetModule) {
+            try {
+              file.moveTo(targetFolder);
+              movedCount++;
+            } catch (eMove) {
+              keptCount++;
+            }
+          } else {
+            keptCount++;
+          }
+        } else {
+          // File tidak ngelink di data aplikasi manapun -> pindahkan ke Sampah Drive
+          try {
+            file.setTrashed(true);
+            trashedCount++;
+          } catch (eTrash) {}
+        }
+      }
+    };
+
+    processFolder(rootFolder, null);
+    Object.keys(folders).forEach(function (k) {
+      processFolder(folders[k], k);
+    });
+
+    return {
+      success: true,
+      moved: movedCount,
+      kept: keptCount,
+      trashed: trashedCount,
+      folders: Object.keys(PDF_MODULE_FOLDER_NAMES).map(function (k) { return PDF_MODULE_FOLDER_NAMES[k]; }),
+      message: 'Selesai! ' + movedCount + ' PDF aktif dipindah ke subfolder modul, ' + keptCount + ' sudah rapi, dan ' + trashedCount + ' file PDF tak terpakai dihapus ke Sampah Drive.'
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message: 'Gagal merapikan Drive PDF: ' + err.toString()
+    };
   }
 }
