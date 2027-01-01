@@ -587,10 +587,6 @@
                 : !sidebar.classList.contains('sidebar-collapsed');
 
             sidebar.classList.toggle('sidebar-collapsed', shouldCollapse);
-            if (shouldCollapse) {
-                setSpjAccordionOpen(false);
-                setMasterAccordionOpen(false);
-            }
             try {
                 localStorage.setItem('sipab_sidebar_collapsed', shouldCollapse ? '1' : '0');
             } catch (e) { }
@@ -606,49 +602,17 @@
             }, 340);
         }
 
-        function setSpjAccordionOpen(open) {
-            const panel = document.getElementById('spj-accordion-panel');
-            const chev = document.getElementById('spj-accordion-chevron');
-            if (panel) panel.classList.toggle('open', !!open);
-            if (chev) chev.classList.toggle('rotated', !!open);
-            if (open) {
-                const mPanel = document.getElementById('master-accordion-panel');
-                const mChev = document.getElementById('master-accordion-chevron');
-                if (mPanel) mPanel.classList.remove('open');
-                if (mChev) mChev.classList.remove('rotated');
-            }
-        }
-
-        function handleSpjGroupClick() {
-            const sidebar = document.getElementById('sidebar');
-            const panel = document.getElementById('spj-accordion-panel');
-            const isCollapsed = sidebar && sidebar.classList.contains('sidebar-collapsed') && window.innerWidth >= 768;
-            if (isCollapsed) {
-                toggleSidebarCollapse(false);
-                setSpjAccordionOpen(true);
-                return;
-            }
-            const willOpen = !(panel && panel.classList.contains('open'));
-            setSpjAccordionOpen(willOpen);
-        }
-
         function setMasterAccordionOpen(open) {
             const panel = document.getElementById('master-accordion-panel');
             const chev = document.getElementById('master-accordion-chevron');
             if (panel) panel.classList.toggle('open', !!open);
             if (chev) chev.classList.toggle('rotated', !!open);
-            if (open) {
-                const sPanel = document.getElementById('spj-accordion-panel');
-                const sChev = document.getElementById('spj-accordion-chevron');
-                if (sPanel) sPanel.classList.remove('open');
-                if (sChev) sChev.classList.remove('rotated');
-            }
             setTimeout(function () {
                 const activeNav = document.querySelector('#sidebar-nav .nav-btn.nav-active');
                 if (activeNav && typeof moveSidebarIndicator === 'function') {
                     moveSidebarIndicator(activeNav);
                 }
-            }, 260);
+            }, 330);
         }
 
         function handleMasterMenuClick() {
@@ -1184,22 +1148,9 @@
             const pageTitle = tabId === 'spj-barang' ? 'SPJ Pengadaan' : tabId === 'spj-pekerja' ? 'SPJ Pekerja (Upah)' : tabId === 'bast' ? 'BAST Resmi' : tabId === 'lelang' ? 'Lelang Barang (TPK)' : tabId === 'rekap' ? 'Ekspor Laporan Rekapitulasi' : tabId.charAt(0).toUpperCase() + tabId.slice(1);
             document.getElementById('breadcrumb-title').textContent = pageTitle;
 
-            // Auto-close submenu yang tidak sedang digunakan agar sidebar tetap ringkas
-            const spjSubTabs = ['lelang', 'spj-barang', 'spj-pekerja', 'bast'];
-            if (spjSubTabs.includes(tabId)) {
-                setSpjAccordionOpen(true);
-            } else if (tabId === 'master') {
-                setMasterAccordionOpen(true);
-            } else {
-                setSpjAccordionOpen(false);
-                setMasterAccordionOpen(false);
-            }
-
             if (tabId === 'dashboard') {
-                requestAnimationFrame(function () {
-                    if (window.dashCompositionChart) { try { window.dashCompositionChart.resize(); } catch (e) { } }
-                    if (window.dashKegiatanBarChart) { try { window.dashKegiatanBarChart.resize(); } catch (e) { } }
-                });
+                if (window.dashCompositionChart) { try { window.dashCompositionChart.reset(); window.dashCompositionChart.update(); } catch (e) { } }
+                if (window.dashKegiatanBarChart) { try { window.dashKegiatanBarChart.reset(); window.dashKegiatanBarChart.update(); } catch (e) { } }
             } else if (tabId === 'rekap') {
                 previewRekap();
             } else if (tabId === 'master') {
@@ -1209,8 +1160,8 @@
                 });
             }
 
-            // Counter angka lebih responsif (360ms)
-            scheduleCountUp(targetTab, { fromZero: false, duration: 360 });
+            // Jalankan Animated Number Counter pada seluruh angka di tab yang dibuka
+            scheduleCountUp(targetTab, { fromZero: true, duration: 750 });
 
             const isMobile = window.innerWidth < 768;
             if (isMobile) {
