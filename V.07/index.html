@@ -45,7 +45,7 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="./css/style.css?v=4.3.0">
+    <link rel="stylesheet" href="./css/style.css?v=4.4.0">
     <script>
         // Cegah flash halaman login saat refresh jika sesi admin masih tersimpan
         try {
@@ -58,122 +58,132 @@
 
 <body class="bs4-theme bg-lte-bg text-[#212529] font-sans h-screen overflow-hidden flex flex-col">
 
-    <!-- ==================== LOGIN SCREEN OVERLAY (BOOTSTRAP 4 STANDAR) ==================== -->
-    <div id="login-screen" class="fixed inset-0 z-[500] flex flex-col items-center justify-center p-4 overflow-y-auto"
-        style="background: #eef2f7;">
+    <!-- ==================== LOGIN SCREEN OVERLAY (MODERN SPLIT-SCREEN) ==================== -->
+    <div id="login-screen" class="fixed inset-0 z-[500] flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto"
+        style="background: #eef3fc;">
 
-        <!-- Login Card (Bootstrap 4 Card) -->
-        <div class="relative w-full z-10" style="max-width:410px;">
-            <div class="bs4-login-card" style="border-radius:0.35rem;padding:34px 32px 28px 32px;background:#ffffff;border:1px solid #e2e8f0;border-top:4px solid #2c5bf2;box-shadow:0 4px 20px rgba(15,23,42,0.08);">
+        <!-- Split Login Card -->
+        <div class="spj-login-split relative w-full z-10">
 
-                <!-- Logo Desa Tegalsari & Title -->
-                <div style="text-align:center;margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid #dee2e6;">
-                    <div
-                        style="display:inline-flex;align-items:center;justify-content:center;width:68px;height:68px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;padding:6px;margin-bottom:12px;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
-                        <img src="./img/logo-desa.png" alt="Logo Desa Tegalsari" style="width:100%;height:100%;object-fit:contain;">
+            <!-- Panel Kiri: Hero Biru Geometris Gelombang -->
+            <div class="spj-login-hero">
+                <!-- Grid halus + gelombang SVG dekoratif -->
+                <div class="spj-login-hero-grid" aria-hidden="true"></div>
+                <svg class="spj-login-wave-top" viewBox="0 0 500 220" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,0 L500,0 L500,115 C430,175 375,65 300,115 C225,165 160,55 85,125 C45,160 15,140 0,120 Z" fill="rgba(125,211,252,0.28)"/>
+                    <path d="M0,0 L500,0 L500,85 C425,145 360,30 270,90 C190,145 125,35 45,95 C20,112 8,105 0,95 Z" fill="rgba(255,255,255,0.14)"/>
+                </svg>
+                <svg class="spj-login-wave-bottom" viewBox="0 0 500 180" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,95 C85,35 155,140 245,95 C335,50 415,135 500,75 L500,180 L0,180 Z" fill="rgba(14,72,210,0.34)"/>
+                    <path d="M0,125 C95,70 185,155 290,110 C380,72 440,145 500,105 L500,180 L0,180 Z" fill="rgba(10,56,184,0.38)"/>
+                </svg>
+                <!-- Aksen lingkaran & garis geometris -->
+                <span class="spj-login-orb spj-login-orb-1" aria-hidden="true"></span>
+                <span class="spj-login-orb spj-login-orb-2" aria-hidden="true"></span>
+                <span class="spj-login-orb spj-login-orb-3" aria-hidden="true"></span>
+
+                <!-- Brand Pojok Kiri Atas -->
+                <div class="relative z-10 flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-white/95 p-1 flex items-center justify-center shadow-sm flex-shrink-0">
+                        <img src="./img/logo-desa.png" alt="Logo Desa Tegalsari" class="w-full h-full object-contain">
                     </div>
-                    <h1 style="font-size:1.08rem;font-weight:700;color:#212529;margin:0 0 6px 0;line-height:1.35;">
-                        Sistem Informasi Laporan Pertanggungjawaban Kegiatan Pembangunan Desa</h1>
-                    <p style="font-size:0.8rem;color:#6c757d;margin:0;">Pemerintah Desa Tegalsari &bull; Silakan masuk ke akun Anda</p>
+                    <span class="text-[11px] font-bold tracking-[0.14em] uppercase text-white/95">DESA TEGALSARI</span>
+                </div>
+
+                <!-- Konten Tengah Hero -->
+                <div class="relative z-10 my-auto py-8 text-center text-white">
+                    <p class="text-xs sm:text-[13px] font-medium text-white/90 tracking-wide mb-2">
+                        Senang bertemu kembali
+                    </p>
+                    <h1 class="text-2xl sm:text-[32px] font-extrabold tracking-[0.06em] uppercase leading-tight">
+                        SELAMAT DATANG
+                    </h1>
+                    <div class="w-9 h-1 bg-white rounded-full mx-auto my-4 opacity-95"></div>
+                    <p class="text-[11.5px] sm:text-xs text-white/85 leading-relaxed max-w-[290px] mx-auto">
+                        Sistem Informasi Laporan Pertanggungjawaban Kegiatan Pembangunan Desa — Pemerintah Desa Tegalsari.
+                    </p>
+                </div>
+
+                <!-- Spacer bawah agar teks tepat di tengah -->
+                <div class="relative z-10 text-center text-[10px] text-white/70 tracking-wider uppercase">
+                    Portal Administrasi SPJ Desa
+                </div>
+            </div>
+
+            <!-- Panel Kanan: Form Login Putih Bersih -->
+            <div class="spj-login-form-pane">
+
+                <!-- Header Form -->
+                <div class="text-center mb-6">
+                    <h2 class="text-[22px] sm:text-2xl font-bold tracking-tight" style="color: #1677ff;">Login Akun</h2>
+                    <p class="text-[11.5px] text-slate-400 mt-1.5 leading-relaxed max-w-[290px] mx-auto">
+                        Silakan masuk menggunakan username, kata sandi, dan pilih tahun anggaran aktif Anda.
+                    </p>
                 </div>
 
                 <!-- Login Error Box -->
                 <div id="login-error-box"
-                    style="display:none;margin-bottom:16px;padding:10px 14px;border-radius:10px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);color:#dc2626;font-size:0.78rem;font-weight:600;align-items:center;gap:8px;">
+                    style="display:none;margin-bottom:16px;padding:10px 14px;border-radius:6px;background:rgba(239,68,68,0.08);border-left:3.5px solid #dc2626;color:#dc2626;font-size:0.78rem;font-weight:600;align-items:center;gap:8px;">
                     <i class="fa-solid fa-triangle-exclamation" style="color:#dc2626;font-size:0.9rem;"></i>
                     <span id="login-error-text">Username atau kata sandi tidak valid!</span>
                 </div>
 
                 <!-- Login Form -->
-                <form id="form-login" onsubmit="handleLogin(event)"
-                    style="display:flex;flex-direction:column;gap:16px;">
+                <form id="form-login" onsubmit="handleLogin(event)" class="flex flex-col gap-3.5">
 
                     <!-- Username -->
-                    <div>
-                        <label
-                            style="display:block;font-size:0.8rem;font-weight:600;color:#374151;margin-bottom:6px;">Username</label>
-                        <div style="position:relative;">
-                            <span
-                                style="position:absolute;top:0;bottom:0;left:0;display:flex;align-items:center;padding-left:12px;pointer-events:none;color:#9ca3af;">
-                                <i class="fa-regular fa-user" style="font-size:0.85rem;"></i>
-                            </span>
-                            <input type="text" id="login-username" required autocomplete="username"
-                                placeholder="Masukkan username Anda"
-                                style="width:100%;padding:10px 12px 10px 38px;border:1.5px solid #e2e8f0;border-radius:10px;font-size:0.85rem;color:#1e293b;background:#f8fafc;outline:none;transition:border-color 0.2s,box-shadow 0.2s;box-sizing:border-box;"
-                                onfocus="this.style.borderColor='#3b82f6';this.style.boxShadow='0 0 0 3px rgba(59,130,246,0.12)'"
-                                onblur="this.style.borderColor='#e2e8f0';this.style.boxShadow='none'">
-                        </div>
+                    <div class="spj-login-field">
+                        <input type="text" id="login-username" required autocomplete="username"
+                            placeholder="Username" class="spj-login-input">
                     </div>
 
                     <!-- Password -->
-                    <div>
-                        <label
-                            style="display:block;font-size:0.8rem;font-weight:600;color:#374151;margin-bottom:6px;">Password</label>
-                        <div style="position:relative;">
-                            <span
-                                style="position:absolute;top:0;bottom:0;left:0;display:flex;align-items:center;padding-left:12px;pointer-events:none;color:#9ca3af;">
-                                <i class="fa-solid fa-lock" style="font-size:0.85rem;"></i>
-                            </span>
-                            <input type="password" id="login-password" required autocomplete="current-password"
-                                placeholder="Masukkan password Anda"
-                                style="width:100%;padding:10px 42px 10px 38px;border:1.5px solid #e2e8f0;border-radius:10px;font-size:0.85rem;color:#1e293b;background:#f8fafc;outline:none;transition:border-color 0.2s,box-shadow 0.2s;box-sizing:border-box;"
-                                onfocus="this.style.borderColor='#3b82f6';this.style.boxShadow='0 0 0 3px rgba(59,130,246,0.12)'"
-                                onblur="this.style.borderColor='#e2e8f0';this.style.boxShadow='none'">
-                            <button type="button" onclick="toggleLoginPassword()"
-                                style="position:absolute;top:0;bottom:0;right:0;display:flex;align-items:center;padding-right:12px;background:none;border:none;cursor:pointer;color:#9ca3af;"
-                                tabindex="-1">
-                                <i id="login-eye-icon" class="fa-regular fa-eye-slash" style="font-size:0.85rem;"></i>
-                            </button>
-                        </div>
+                    <div class="spj-login-field relative">
+                        <input type="password" id="login-password" required autocomplete="current-password"
+                            placeholder="Password" class="spj-login-input" style="padding-right: 40px;">
+                        <button type="button" onclick="toggleLoginPassword()"
+                            class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-blue-600 transition-colors bg-transparent border-0 cursor-pointer"
+                            tabindex="-1" title="Tampilkan/Sembunyikan Password">
+                            <i id="login-eye-icon" class="fa-regular fa-eye-slash text-xs"></i>
+                        </button>
                     </div>
 
                     <!-- Tahun Anggaran -->
-                    <div>
-                        <label
-                            style="display:block;font-size:0.8rem;font-weight:600;color:#374151;margin-bottom:6px;">Tahun
-                            Anggaran</label>
-                        <div style="position:relative;">
-                            <span
-                                style="position:absolute;top:0;bottom:0;left:0;display:flex;align-items:center;padding-left:12px;pointer-events:none;color:#9ca3af;">
-                                <i class="fa-regular fa-calendar" style="font-size:0.85rem;"></i>
-                            </span>
-                            <select id="login-tahun" required
-                                style="width:100%;padding:10px 36px 10px 38px;border:1.5px solid #e2e8f0;border-radius:10px;font-size:0.85rem;color:#1e293b;background:#f8fafc;outline:none;appearance:none;cursor:pointer;transition:border-color 0.2s,box-shadow 0.2s;box-sizing:border-box;"
-                                onfocus="this.style.borderColor='#3b82f6';this.style.boxShadow='0 0 0 3px rgba(59,130,246,0.12)'"
-                                onblur="this.style.borderColor='#e2e8f0';this.style.boxShadow='none'">
-                                <option value="2026">Tahun Anggaran 2026</option>
-                            </select>
-                            <span
-                                style="position:absolute;top:0;bottom:0;right:0;display:flex;align-items:center;padding-right:12px;pointer-events:none;color:#9ca3af;">
-                                <i class="fa-solid fa-chevron-down" style="font-size:0.75rem;"></i>
-                            </span>
-                        </div>
+                    <div class="spj-login-field relative">
+                        <select id="login-tahun" required class="spj-login-input spj-login-select">
+                            <option value="2026">Tahun Anggaran 2026</option>
+                        </select>
+                        <span class="pointer-events-none absolute inset-y-0 right-0 px-3 flex items-center text-slate-400">
+                            <i class="fa-solid fa-chevron-down text-[11px]"></i>
+                        </span>
                     </div>
 
-                    <!-- Submit Button (Bootstrap 4 btn-primary) -->
-                    <button type="submit" id="btn-login"
-                        style="width:100%;padding:10px 14px;background:#2c5bf2;border:1px solid #2c5bf2;border-radius:0.35rem;color:#ffffff;font-size:0.88rem;font-weight:600;letter-spacing:0.04em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background-color 0.15s,border-color 0.15s;margin-top:4px;"
-                        onmouseover="this.style.background='#1e46d1';this.style.borderColor='#1e46d1'"
-                        onmouseout="this.style.background='#2c5bf2';this.style.borderColor='#2c5bf2'"
-                        onmousedown="this.style.transform='scale(0.99)'" onmouseup="this.style.transform='scale(1)'">
+                    <!-- Keep me signed in & Info -->
+                    <div class="flex items-center justify-between text-[11.5px] mt-1 mb-2 px-0.5">
+                        <label class="inline-flex items-center gap-2 text-slate-500 cursor-pointer select-none">
+                            <input type="checkbox" id="login-remember" checked
+                                class="w-3.5 h-3.5 rounded accent-[#1677ff] cursor-pointer">
+                            <span>Ingat saya</span>
+                        </label>
+                        <span class="font-semibold" style="color: #1677ff;">Versi V.07</span>
+                    </div>
+
+                    <!-- Submit Pill Button -->
+                    <button type="submit" id="btn-login" class="spj-login-btn">
                         <span id="login-btn-spinner"
                             style="display:none;width:14px;height:14px;border:2px solid rgba(255,255,255,0.35);border-top-color:#ffffff;border-radius:50%;animation:spin 0.7s linear infinite;"></span>
-                        <i id="login-btn-icon" class="fa-solid fa-right-to-bracket"></i>
+                        <i id="login-btn-icon" class="fa-solid fa-right-to-bracket text-xs"></i>
                         <span id="login-btn-text">MASUK</span>
                     </button>
-
-
-                    <!-- Hidden fields for compatibility -->
-                    <input type="checkbox" id="login-remember" checked style="display:none;">
                 </form>
 
                 <!-- Step 2: Google Authenticator 2FA Form -->
                 <form id="form-2fa" onsubmit="handleVerify2FA(event)"
                     style="display:none;flex-direction:column;gap:14px;">
                     <div
-                        style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;">
+                        style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:6px;background:#eff6ff;border-left:3.5px solid #1677ff;">
                         <div
-                            style="width:34px;height:34px;border-radius:8px;background:#1e3a8a;color:#ffffff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            style="width:34px;height:34px;border-radius:8px;background:#1677ff;color:#ffffff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                             <i class="fa-solid fa-shield-halved" style="font-size:0.95rem;"></i>
                         </div>
                         <div style="min-width:0;">
@@ -187,13 +197,13 @@
 
                     <!-- Setup QR Code (hanya tampil jika user belum mengaktifkan 2FA) -->
                     <div id="tfa-setup-section"
-                        style="display:none;flex-direction:column;align-items:center;gap:10px;padding:14px;border-radius:12px;background:#f8fafc;border:1.5px dashed #93c5fd;">
+                        style="display:none;flex-direction:column;align-items:center;gap:10px;padding:14px;border-radius:8px;background:#f8fafc;border:1.5px dashed #93c5fd;">
                         <p style="font-size:0.75rem;color:#334155;text-align:center;margin:0;line-height:1.45;">
                             <strong>Aktivasi Pertama Kali:</strong> Buka aplikasi <strong>Google Authenticator</strong>
-                            di HP Anda, pilih <strong>(+) → Pindai kode QR</strong> di bawah ini:
+                            di HP Anda, pilih <strong>(+) &rarr; Pindai kode QR</strong> di bawah ini:
                         </p>
                         <div id="tfa-qrcode"
-                            style="padding:10px;background:#ffffff;border-radius:10px;border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(15,23,42,0.06);">
+                            style="padding:10px;background:#ffffff;border-radius:8px;border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(15,23,42,0.06);">
                         </div>
                         <div style="width:100%;text-align:center;">
                             <p style="font-size:0.68rem;color:#64748b;margin:0 0 4px 0;">Atau masukkan kunci manual:</p>
@@ -201,7 +211,7 @@
                                 <code id="tfa-secret-display"
                                     style="font-family:monospace;font-size:0.82rem;font-weight:700;letter-spacing:0.12em;color:#1e293b;background:#ffffff;padding:5px 10px;border-radius:6px;border:1px solid #cbd5e1;user-select:all;"></code>
                                 <button type="button" onclick="copy2FASecret()" title="Salin Kunci"
-                                    style="padding:5px 9px;border-radius:6px;border:1px solid #cbd5e1;background:#ffffff;color:#1e40af;cursor:pointer;font-size:0.75rem;">
+                                    style="padding:5px 9px;border-radius:6px;border:1px solid #cbd5e1;background:#ffffff;color:#1677ff;cursor:pointer;font-size:0.75rem;">
                                     <i class="fa-regular fa-copy"></i>
                                 </button>
                             </div>
@@ -211,35 +221,32 @@
                     <!-- Input 6 Digit Kode OTP -->
                     <div>
                         <label
-                            style="display:block;font-size:0.8rem;font-weight:600;color:#374151;margin-bottom:6px;">Kode
+                            style="display:block;font-size:0.78rem;font-weight:600;color:#475569;margin-bottom:6px;">Kode
                             Verifikasi 6 Digit</label>
                         <input type="text" id="login-totp-code" required inputmode="numeric" pattern="[0-9]{6}"
                             maxlength="6" autocomplete="one-time-code" placeholder="000000"
                             oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"
-                            style="width:100%;padding:12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:1.35rem;font-family:monospace;font-weight:800;letter-spacing:0.45em;text-align:center;color:#1e293b;background:#f8fafc;outline:none;transition:border-color 0.2s,box-shadow 0.2s;box-sizing:border-box;"
-                            onfocus="this.style.borderColor='#3b82f6';this.style.boxShadow='0 0 0 3px rgba(59,130,246,0.12)'"
-                            onblur="this.style.borderColor='#cbd5e1';this.style.boxShadow='none'">
+                            class="spj-login-input"
+                            style="font-size:1.3rem;font-family:monospace;font-weight:800;letter-spacing:0.42em;text-align:center;padding:12px;">
                     </div>
 
-                    <button type="submit" id="btn-verify-2fa"
-                        style="width:100%;padding:12px;background:#1e3a8a;border:none;border-radius:10px;color:#ffffff;font-size:0.86rem;font-weight:700;letter-spacing:0.06em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background 0.2s,box-shadow 0.2s;box-shadow:0 4px 14px rgba(30,58,138,0.35);"
-                        onmouseover="this.style.background='#1e40af'" onmouseout="this.style.background='#1e3a8a'">
+                    <button type="submit" id="btn-verify-2fa" class="spj-login-btn">
                         <span id="tfa-btn-spinner"
                             style="display:none;width:14px;height:14px;border:2px solid rgba(255,255,255,0.35);border-top-color:#ffffff;border-radius:50%;animation:spin 0.7s linear infinite;"></span>
-                        <i id="tfa-btn-icon" class="fa-solid fa-key"></i>
-                        <span id="tfa-btn-text">VERIFIKASI & MASUK</span>
+                        <i id="tfa-btn-icon" class="fa-solid fa-key text-xs"></i>
+                        <span id="tfa-btn-text">VERIFIKASI &amp; MASUK</span>
                     </button>
 
                     <button type="button" onclick="cancel2FA()"
-                        style="width:100%;padding:8px;background:transparent;border:1px solid #e2e8f0;border-radius:8px;color:#64748b;font-size:0.78rem;font-weight:600;cursor:pointer;">
-                        <i class="fa-solid fa-arrow-left" style="margin-right:4px;"></i> Kembali ke Login
+                        class="w-full py-2 rounded-full border border-slate-200 bg-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50 text-xs font-semibold cursor-pointer transition-colors">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Login
                     </button>
                 </form>
             </div>
         </div>
 
         <!-- Footer -->
-        <p style="margin-top:24px;font-size:0.78rem;color:#64748b;text-align:center;position:relative;z-index:10;">
+        <p style="margin-top:20px;font-size:0.75rem;color:#64748b;text-align:center;position:relative;z-index:10;">
             &copy; 2027 Pemerintah Desa Tegalsari &bull; Sistem Informasi LPJ Pembangunan Desa.
         </p>
 
