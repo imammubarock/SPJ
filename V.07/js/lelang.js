@@ -103,9 +103,9 @@
             if (match) {
                 document.getElementById('lelang-info-pagu').value = `${match.tahun} - ${match.sumber}`;
 
-                // Show budget warning
+                // Show budget warning (fokus Material / Bahan Baku)
                 const usage = getKegiatanBudgetUsage(match.id);
-                showBudgetWarningWidget(warningEl, usage);
+                showBudgetWarningWidget(warningEl, usage, 'barang');
                 if (warningContainer) warningContainer.classList.remove('hidden');
             } else {
                 document.getElementById('lelang-info-pagu').value = '';
@@ -426,9 +426,16 @@
             // VALIDATION: Auction value must not exceed the activity budget (pagu)
             const lelangNama = document.getElementById('lelang-nama').value;
             const matchKeg = appState.kegiatan.find(k => k.nama === lelangNama);
-            if (matchKeg && winningSupplier.totalBid > Number(matchKeg.pagu)) {
-                showToast(`Gagal: Nilai lelang pemenang (${formatRupiah(winningSupplier.totalBid)}) melebihi Pagu Anggaran Kegiatan (${formatRupiah(matchKeg.pagu)})!`, 'error');
-                return;
+            if (matchKeg) {
+                const paguMat = Number(matchKeg.paguMaterial) || 0;
+                if (paguMat > 0 && winningSupplier.totalBid > paguMat) {
+                    showToast(`Gagal: Nilai lelang pemenang (${formatRupiah(winningSupplier.totalBid)}) melebihi Pagu Material/Bahan Baku (${formatRupiah(paguMat)})!`, 'error');
+                    return;
+                }
+                if (winningSupplier.totalBid > Number(matchKeg.pagu)) {
+                    showToast(`Gagal: Nilai lelang pemenang (${formatRupiah(winningSupplier.totalBid)}) melebihi Pagu Anggaran Kegiatan (${formatRupiah(matchKeg.pagu)})!`, 'error');
+                    return;
+                }
             }
             let rationalizationText = "";
 
@@ -504,9 +511,16 @@
             // Validation: Lelang value must not exceed the activity budget (pagu)
             const lelangNama = document.getElementById('lelang-nama').value;
             const matchKeg = appState.kegiatan.find(k => k.nama === lelangNama);
-            if (matchKeg && wizardResult.kontrak > Number(matchKeg.pagu)) {
-                showToast(`Gagal: Nilai lelang pemenang (${formatRupiah(wizardResult.kontrak)}) melebihi Pagu Anggaran Kegiatan (${formatRupiah(matchKeg.pagu)})!`, 'error');
-                return;
+            if (matchKeg) {
+                const paguMat = Number(matchKeg.paguMaterial) || 0;
+                if (paguMat > 0 && wizardResult.kontrak > paguMat) {
+                    showToast(`Gagal: Nilai lelang pemenang (${formatRupiah(wizardResult.kontrak)}) melebihi Pagu Material/Bahan Baku (${formatRupiah(paguMat)})!`, 'error');
+                    return;
+                }
+                if (wizardResult.kontrak > Number(matchKeg.pagu)) {
+                    showToast(`Gagal: Nilai lelang pemenang (${formatRupiah(wizardResult.kontrak)}) melebihi Pagu Anggaran Kegiatan (${formatRupiah(matchKeg.pagu)})!`, 'error');
+                    return;
+                }
             }
 
             let bahpNo = "";

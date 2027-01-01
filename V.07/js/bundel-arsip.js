@@ -27,7 +27,8 @@
             kegList.forEach((k, idx) => {
                 const usage = (typeof getKegiatanBudgetUsage === 'function') ? getKegiatanBudgetUsage(k.id) : { percent: 0 };
                 const kodeStr = k.kode ? `[${k.kode}] ` : '';
-                const skippedStr = String(k.statusPelaksanaan || 'aktif').toLowerCase() === 'tidak_dilaksanakan' ? ' (Tidak Dilaksanakan)' : '';
+                const stNorm = String(k.statusPelaksanaan || 'aktif').trim().toLowerCase();
+                const skippedStr = (stNorm === 'tidak dilaksanakan' || stNorm === 'tidak_dilaksanakan') ? ' (Tidak Dilaksanakan)' : '';
                 html += `<option value="${_bundelEsc(k.id)}">${idx + 1}. ${_bundelEsc(kodeStr + (k.nama || 'Kegiatan') + skippedStr)} — Serapan ${Number(usage.percent || 0).toFixed(1)}%</option>`;
             });
             sel.innerHTML = html;

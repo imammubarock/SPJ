@@ -149,7 +149,8 @@
 
             const kegList = (appState.kegiatan || []).map(function (k) {
                 const usage = getKegiatanBudgetUsage(k.id);
-                const isSkipped = String(k.statusPelaksanaan || 'aktif').toLowerCase() === 'tidak_dilaksanakan';
+                const stNorm = String(k.statusPelaksanaan || 'aktif').trim().toLowerCase();
+                const isSkipped = stNorm === 'tidak dilaksanakan' || stNorm === 'tidak_dilaksanakan';
                 return {
                     id: k.id,
                     kode: k.kode || '',

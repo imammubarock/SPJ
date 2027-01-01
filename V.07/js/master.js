@@ -109,6 +109,9 @@
                 resetSumberDanaKegiatanUI();
                 const kegYrEl = document.getElementById('m-kegiatan-tahun');
                 if (kegYrEl) kegYrEl.value = currentActiveYear || new Date().getFullYear();
+                const stEl = document.getElementById('m-kegiatan-status-pelaksanaan');
+                if (stEl) stEl.value = 'Aktif';
+                updateMasterKegiatanPaguCheck();
             } else if (type === 'pejabat') {
                 const jabEl = document.getElementById('m-pejabat-jabatan');
                 if (jabEl && !jabEl.value) jabEl.value = 'Kepala Desa';
