@@ -180,6 +180,7 @@
         body.glass-theme {
             background: var(--bs4-body-bg) !important;
             color: var(--bs4-text) !important;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
         }
 
         #glass-ambient-bg {

@@ -492,24 +492,34 @@
                     '</div>' + unlockBtnHtml + '</div>'
                     : '';
 
+                const jamNow = new Date().getHours();
+                let sapaanWaktu = 'Selamat Malam';
+                let sapaanIcon = 'fa-moon text-indigo-500';
+                if (jamNow >= 4 && jamNow < 11) {
+                    sapaanWaktu = 'Selamat Pagi';
+                    sapaanIcon = 'fa-sun text-amber-500';
+                } else if (jamNow >= 11 && jamNow < 15) {
+                    sapaanWaktu = 'Selamat Siang';
+                    sapaanIcon = 'fa-sun text-orange-500';
+                } else if (jamNow >= 15 && jamNow < 18) {
+                    sapaanWaktu = 'Selamat Sore';
+                    sapaanIcon = 'fa-cloud-sun text-amber-500';
+                }
+
                 banner.innerHTML = `
-                    <div class="p-3 bg-gradient-to-r from-slate-800 via-slate-850 to-slate-900 border border-slate-700/80 rounded-lg text-xs flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-sm">
-                        <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-full bg-teal-500/20 border border-teal-500/40 text-teal-300 flex items-center justify-center font-bold text-sm shrink-0">
-                                <i class="fa-solid fa-user-shield"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="font-bold text-white text-xs">${currentUser.nama || currentUser.username}</span>
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${perms.badgeClass}">${perms.label}</span>
-                                </div>
-                                <p class="text-[11px] text-slate-300 mt-0.5 leading-relaxed">${perms.description}</p>
+                    <div class="px-4 py-3 bg-white border border-slate-200 border-l-4 border-l-[#2c5bf2] rounded text-xs flex items-center justify-between gap-3 shadow-sm">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-8 h-8 rounded-full bg-[#edf2ff] flex items-center justify-center text-sm shrink-0">
+                                <i class="fa-solid ${sapaanIcon}"></i>
+                            </span>
+                            <div class="min-w-0">
+                                <h2 class="text-sm font-bold text-slate-800 m-0 truncate">${sapaanWaktu}, <span class="text-[#2c5bf2]">${currentUser.nama || currentUser.username}</span></h2>
                             </div>
                         </div>
-                        <div class="flex items-center gap-2 text-[10px] text-slate-400 font-mono self-end md:self-center shrink-0">
-                            <span class="inline-block w-2 h-2 rounded-full ${yearLocked ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse'}"></span>
-                            <span>${yearLocked ? 'Mode Arsip Terkunci' : 'Hak Akses Terverifikasi'}</span>
-                        </div>
+                        <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 shrink-0">
+                            <i class="fa-regular fa-calendar text-[#2c5bf2]"></i>
+                            <span>${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                        </span>
                     </div>
                     ${lockBannerHtml}
                 `;

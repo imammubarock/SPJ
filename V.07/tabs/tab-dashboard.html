@@ -3,19 +3,15 @@
                     <!-- Breadcrumb & Header Halaman Bersih (Persis Flash Able) -->
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1">
                         <div>
-                            <h2 class="text-base font-bold text-slate-800 tracking-tight m-0">Dashboard Analitik SPJ</h2>
+                            <h2 class="text-base font-bold text-slate-800 tracking-tight m-0">Dashboard Analitik</h2>
                             <div class="flex items-center gap-1.5 text-[11px] text-slate-500 mt-0.5">
-                                <i class="fa-solid fa-house text-[10px] text-blue-600"></i>
+                                <i class="fa-solid fa-house text-[10px] text-[#2c5bf2]"></i>
                                 <span>/</span>
-                                <span>SIPAB Desa Cloud</span>
+                                <span>Sistem Informasi Laporan Pertanggungjawaban Kegiatan Pembangunan Desa</span>
                                 <span>/</span>
-                                <span class="font-semibold text-slate-700">Tahun Anggaran <span id="dash-banner-tahun">2026</span></span>
+                                <span class="font-semibold text-slate-700">TA <span id="dash-banner-tahun">2026</span></span>
                             </div>
                         </div>
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded text-[11px] font-bold bg-white text-blue-700 border border-slate-200 shadow-sm w-fit">
-                            <i class="fa-solid fa-calendar-days text-blue-600"></i>
-                            <span>Aktif &bull; Cloud Sync</span>
-                        </span>
                     </div>
 
                     <!-- 4 KARTU KPI BERWARNA TEGAS (PERSIS FLASH ABLE: MERAH, BIRU, HIJAU, ORANYE) -->
@@ -85,34 +81,6 @@
                             <div class="mt-3 pt-2 border-t border-white/20 flex items-center justify-between text-[10.5px] text-white/90 font-medium">
                                 <span>Dokumen Berita Acara</span>
                                 <i class="fa-solid fa-arrow-right text-[9px]"></i>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Running Ticker Alert: Kegiatan Belum Dikerjakan (Versi Clean Light Bootstrap 4) -->
-                    <div id="dash-ticker-wrapper"
-                        class="bg-white border border-slate-200 rounded p-2.5 shadow-sm flex items-center gap-3 overflow-hidden">
-                        <div
-                            class="flex-shrink-0 flex items-center gap-1.5 bg-[#e53935] text-white text-[10px] md:text-[11px] font-bold px-3 py-1.5 rounded select-none">
-                            <span class="relative flex h-2 w-2">
-                                <span
-                                    class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
-                            </span>
-                            <i class="fa-solid fa-bullhorn text-xs"></i>
-                            <span id="dash-ticker-badge-text">KEGIATAN BELUM JALAN</span>
-                        </div>
-                        <div class="dash-ticker-track-container flex-1">
-                            <div id="dash-ticker-track"
-                                class="dash-ticker-track-moving flex items-center gap-4 text-xs text-slate-700">
-                                <span class="text-slate-400 italic text-[11px]">Memuat status kegiatan
-                                    berjalan...</span>
-                            </div>
-                            <div id="dash-ticker-track-dup"
-                                class="dash-ticker-track-moving flex items-center gap-4 text-xs text-slate-700"
-                                aria-hidden="true">
-                                <span class="text-slate-400 italic text-[11px]">Memuat status kegiatan
-                                    berjalan...</span>
                             </div>
                         </div>
                     </div>

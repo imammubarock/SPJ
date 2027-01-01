@@ -4,10 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIPAB - Cloud AdminLTE SPJ & Pengadaan Barang</title>
-    <!-- Google Fonts: Inter & Source Sans 3, Cursive untuk Tanda Tangan Digital -->
+    <title>Sistem Informasi Laporan Pertanggungjawaban Kegiatan Pembangunan Desa</title>
+    <link rel="icon" type="image/png" href="./img/logo-desa.png">
+    <!-- Google Fonts: Inter (sesuai Proyek Keuangan) & Caveat untuk Tanda Tangan Digital -->
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Source+Sans+3:wght@300;400;500;600;700;800&family=Caveat:wght@700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Caveat:wght@700&display=swap"
         rel="stylesheet">
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -24,7 +25,7 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Source Sans 3', 'Inter', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
                         signature: ['Caveat', 'cursive']
                     },
                     colors: {
@@ -44,7 +45,7 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="./css/style.css?v=4.1.0">
+    <link rel="stylesheet" href="./css/style.css?v=4.2.0">
 </head>
 
 <body class="bs4-theme bg-lte-bg text-[#212529] font-sans h-screen overflow-hidden flex flex-col">
@@ -57,23 +58,15 @@
         <div class="relative w-full z-10" style="max-width:400px;">
             <div class="bs4-login-card" style="border-radius:0.25rem;padding:34px 32px 28px 32px;background:#ffffff;border:1px solid rgba(0,0,0,0.125);border-top:3px solid #007bff;box-shadow:0 0 1px rgba(0,0,0,0.125),0 2px 6px rgba(0,0,0,0.16);">
 
-                <!-- Logo & Title -->
+                <!-- Logo Desa Tegalsari & Title -->
                 <div style="text-align:center;margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid #dee2e6;">
-                    <!-- SVG Logo -->
                     <div
-                        style="display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:0.25rem;background:#007bff;box-shadow:0 2px 6px rgba(0,123,255,0.28);margin-bottom:12px;">
-                        <svg width="28" height="28" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 28 L20 10 L28 28" stroke="white" stroke-width="3.5" stroke-linecap="round"
-                                stroke-linejoin="round" fill="none" />
-                            <path d="M15.5 21 L24.5 21" stroke="white" stroke-width="3" stroke-linecap="round" />
-                            <circle cx="28" cy="14" r="5" fill="#93c5fd" />
-                            <path d="M25.5 14 L28 11.5 L30.5 14" stroke="white" stroke-width="1.8"
-                                stroke-linecap="round" stroke-linejoin="round" fill="none" />
-                        </svg>
+                        style="display:inline-flex;align-items:center;justify-content:center;width:68px;height:68px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;padding:6px;margin-bottom:12px;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+                        <img src="./img/logo-desa.png" alt="Logo Desa Tegalsari" style="width:100%;height:100%;object-fit:contain;">
                     </div>
-                    <h1 style="font-size:1.2rem;font-weight:700;color:#212529;margin:0 0 4px 0;letter-spacing:-0.2px;">
-                        Portal Pengadaan Barang/Jasa & Administrasi SPJ Desa</h1>
-                    <p style="font-size:0.82rem;color:#6c757d;margin:0;">Silakan masuk untuk memulai sesi Anda</p>
+                    <h1 style="font-size:1.08rem;font-weight:700;color:#212529;margin:0 0 6px 0;line-height:1.35;">
+                        Sistem Informasi Laporan Pertanggungjawaban Kegiatan Pembangunan Desa</h1>
+                    <p style="font-size:0.8rem;color:#6c757d;margin:0;">Pemerintah Desa Tegalsari &bull; Silakan masuk ke akun Anda</p>
                 </div>
 
                 <!-- Login Error Box -->
@@ -306,12 +299,12 @@
                 style="background:#2c5bf2;border-bottom:1px solid #244ed6;">
                 <div class="sidebar-brand-wrap flex items-center gap-2.5 min-w-0">
                     <div
-                        style="width:30px;height:30px;background:rgba(255,255,255,0.18);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                        <i class="fa-solid fa-bolt text-sm text-white"></i>
+                        style="width:32px;height:32px;background:#ffffff;border-radius:6px;padding:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.14);">
+                        <img src="./img/logo-desa.png" alt="Logo Desa Tegalsari" style="width:100%;height:100%;object-fit:contain;">
                     </div>
-                    <div class="sidebar-brand-text truncate">
-                        <span class="font-bold text-[15px] tracking-tight text-white">SIPAB <span
-                                class="font-normal text-xs text-blue-100">Desa</span></span>
+                    <div class="sidebar-brand-text min-w-0 leading-tight">
+                        <span class="font-bold text-[12.5px] tracking-tight text-white block truncate">SILP Pembangunan</span>
+                        <span class="font-medium text-[10px] text-blue-100 block truncate">Desa Tegalsari</span>
                     </div>
                 </div>
                 <button type="button" id="btn-collapse-sidebar" onclick="toggleSidebarCollapse()"
@@ -488,8 +481,8 @@
             <div class="p-3 m-2.5 rounded text-[10px] text-center shrink-0"
                 style="background:#f1f5f9;border:1px solid #e2e8f0;color:#64748b;">
                 <div class="sidebar-footer-full">
-                    <p class="font-semibold text-slate-600">Google Workspace Cloud</p>
-                    <p class="font-bold mt-0.5" style="color:#2c5bf2;">SIPAB Desa V.07</p>
+                    <p class="font-semibold text-slate-600">Desa Tegalsari</p>
+                    <p class="font-bold mt-0.5" style="color:#2c5bf2;">LPJ Pembangunan V.07</p>
                 </div>
                 <p class="sidebar-footer-mini hidden font-black text-[9px] tracking-wider" style="color:#2c5bf2;">V.07
                 </p>
@@ -505,16 +498,17 @@
 
             <!-- Navbar Header -->
             <header class="h-14 flex items-center justify-between px-4 sticky top-0 z-20"
-                style="background:#ffffff;border-bottom:2px solid #bfdbfe;box-shadow:0 2px 12px rgba(30,58,138,0.08);">
-                <div class="flex items-center gap-3">
-                    <button onclick="toggleSidebar()" class="p-1.5 rounded-lg transition-colors" style="color:#1e40af;"
-                        onmouseover="this.style.background='#dbeafe'" onmouseout="this.style.background='transparent'">
-                        <i class="fa-solid fa-bars text-lg"></i>
+                style="background:#ffffff;border-bottom:1px solid #e2e8f0;">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <button onclick="toggleSidebar()" class="p-1.5 rounded transition-colors shrink-0" style="color:#2c5bf2;"
+                        onmouseover="this.style.background='#edf2ff'" onmouseout="this.style.background='transparent'">
+                        <i class="fa-solid fa-bars text-base"></i>
                     </button>
-                    <span class="text-xs font-medium hidden sm:inline-block" style="color:#93c5fd;">SIPAB Cloud
-                        Engine</span>
-                    <span class="text-xs hidden sm:inline-block" style="color:#bfdbfe;">/</span>
-                    <span id="breadcrumb-title" class="text-xs font-bold" style="color:#1e3a8a;">Dashboard</span>
+                    <img src="./img/logo-desa.png" alt="Logo Desa Tegalsari" class="w-6 h-6 object-contain shrink-0 sm:hidden">
+                    <span class="text-xs font-semibold hidden xl:inline-block truncate max-w-[430px]" style="color:#475569;">Sistem Informasi Laporan Pertanggungjawaban Kegiatan Pembangunan Desa</span>
+                    <span class="text-xs font-semibold hidden sm:inline-block xl:hidden" style="color:#475569;">LPJ Kegiatan Pembangunan Desa</span>
+                    <span class="text-xs hidden sm:inline-block" style="color:#cbd5e1;">/</span>
+                    <span id="breadcrumb-title" class="text-xs font-bold shrink-0" style="color:#2c5bf2;">Dashboard</span>
                 </div>
                 <div class="flex items-center gap-2 sm:gap-3">
                     <!-- Selector Tahun Anggaran Aktif -->
@@ -554,19 +548,48 @@
             </header>
 
             <!-- Content Wrapper -->
-            <main class="flex-1 p-4 md:p-6 space-y-6 overflow-y-auto custom-scrollbar">
+            <main class="flex-1 p-4 md:p-6 space-y-4 overflow-y-auto custom-scrollbar">
+                <!-- Running Ticker Alert: Kegiatan Belum Dilaksanakan (Di Atas Ucapan Selamat) -->
+                <div id="dash-ticker-wrapper"
+                    class="bg-white border border-slate-200 rounded p-2.5 shadow-sm flex items-center gap-3 overflow-hidden">
+                    <div
+                        class="flex-shrink-0 flex items-center gap-1.5 bg-[#e53935] text-white text-[10px] md:text-[11px] font-bold px-3 py-1.5 rounded select-none">
+                        <span class="relative flex h-2 w-2">
+                            <span
+                                class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+                        </span>
+                        <i class="fa-solid fa-bullhorn text-xs"></i>
+                        <span id="dash-ticker-badge-text">KEGIATAN BELUM JALAN</span>
+                    </div>
+                    <div class="dash-ticker-track-container flex-1">
+                        <div id="dash-ticker-track"
+                            class="dash-ticker-track-moving flex items-center gap-4 text-xs text-slate-700">
+                            <span class="text-slate-400 italic text-[11px]">Memuat status kegiatan
+                                berjalan...</span>
+                        </div>
+                        <div id="dash-ticker-track-dup"
+                            class="dash-ticker-track-moving flex items-center gap-4 text-xs text-slate-700"
+                            aria-hidden="true">
+                            <span class="text-slate-400 italic text-[11px]">Memuat status kegiatan
+                                berjalan...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ucapan Selamat Pagi/Siang/Sore/Malam -->
                 <div id="user-role-banner" class="hidden"></div>
 
                 <!-- Slot Partial HTML Tab (Dimuat paralel dari folder ./tabs/) -->
-                <div id="tabs-mount-point" class="space-y-6"></div>
+                <div id="tabs-mount-point" class="space-y-5"></div>
 
 
             </main>
 
             <footer
                 class="bg-white border-t border-lte-border py-3 px-6 mt-auto text-center md:text-left text-xs text-slate-500 flex flex-col md:flex-row md:justify-between gap-1">
-                <p><strong>Copyright &copy; 2026 SIPAB Desa Cloud.</strong> Google Apps Script Ported.</p>
-                <p class="text-slate-400">Versi 3.2.0-Cloud</p>
+                <p><strong>Copyright &copy; 2027 Sistem Informasi Laporan Pertanggungjawaban Kegiatan Pembangunan Desa.</strong> Pemerintah Desa Tegalsari.</p>
+                <p class="text-slate-400">Versi V.07</p>
             </footer>
 
         </div>
