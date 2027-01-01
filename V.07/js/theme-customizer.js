@@ -1,481 +1,445 @@
 /**
- * ============================================================================
- * RAVEN GLASS THEME CUSTOMIZER, BACKGROUND ENGINE & SIDEBAR AUTO-ACCORDION
- * Proyek SPJ (SIPAB Desa Cloud v3.3)
- * ============================================================================
+ * Liquid Glass Theme & Background Customizer — SIPAB SPJ Desa (V.07)
+ * Terinspirasi Proyek Keuangan:
+ *  - Mode Terang (Crystal Light Glass) & Mode Gelap (Liquid Dark Glass / Raven)
+ *  - Background Preset Gradien (6 Preset), Warna Bebas (Polos / Gradien 2 Warna),
+ *    atau Upload Gambar Kustom (otomatis kompresi + kontrol Redup & Blur)
+ *  - Warna Aksen Utama Bebas + Slider Transparansi Kaca Real-Time
  */
 (function () {
-  const STORAGE_KEY = 'sipab_raven_theme_v1';
+  'use strict';
 
-  const DEFAULT_STATE = {
-    mode: 'dark', // 'dark' | 'light'
-    accent: '#f97316',
-    bgType: 'preset', // 'preset' | 'color' | 'image'
-    bgPreset: 'raven',
-    bgColor: '#090d16',
-    bgImage: '',
-    transparency: 72, // 20 - 95 (% kepekatan kartu kaca)
-    blur: 18 // 4 - 32 (px)
-  };
+  var STORAGE_KEY = 'SPJ_LIQUID_THEME_V7';
 
-  const BG_PRESETS = {
-    raven: {
-      label: 'Raven Aura',
-      preview: 'linear-gradient(135deg, #2a140d 0%, #0d1220 55%, #1d1233 100%)',
-      css: (rgb) => `radial-gradient(ellipse 65% 45% at 15% 0%, rgba(${rgb}, 0.24) 0%, transparent 65%), radial-gradient(ellipse 60% 45% at 85% 0%, rgba(139, 92, 246, 0.25) 0%, transparent 65%), linear-gradient(180deg, #0d1220 0%, #070a12 100%)`,
-      base: '#090d16'
+  var ACCENT_PRESETS = [
+    { name: 'Biru', hex: '#2563eb' },
+    { name: 'Mint', hex: '#10b981' },
+    { name: 'Indigo', hex: '#4f46e5' },
+    { name: 'Ungu', hex: '#7c3aed' },
+    { name: 'Oranye', hex: '#ea580c' },
+    { name: 'Rose', hex: '#e11d48' }
+  ];
+
+  var BG_PRESETS = [
+    {
+      id: 'silver',
+      name: 'Silver Mist',
+      light: 'linear-gradient(135deg, #cfd8e3 0%, #b4c3d4 48%, #93a7be 100%)',
+      dark: 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0b1120 100%)'
     },
-    midnight: {
-      label: 'Midnight Violet',
-      preview: 'linear-gradient(135deg, #1e1b4b 0%, #090d16 60%, #312e81 100%)',
-      css: () => 'radial-gradient(circle at 20% 10%, rgba(129, 140, 248, 0.28) 0%, transparent 55%), radial-gradient(circle at 80% 90%, rgba(192, 132, 252, 0.2) 0%, transparent 55%), linear-gradient(160deg, #0f1024 0%, #060812 100%)',
-      base: '#090b1a'
+    {
+      id: 'raven',
+      name: 'Raven Glow',
+      light: 'linear-gradient(135deg, #dbeafe 0%, #e0e7ff 48%, #fae8ff 100%)',
+      dark: 'radial-gradient(circle at 75% 12%, rgba(139, 92, 246, 0.34) 0%, transparent 45%), radial-gradient(circle at 15% 22%, rgba(234, 88, 12, 0.24) 0%, transparent 40%), linear-gradient(145deg, #090c14 0%, #111827 55%, #070a12 100%)'
     },
-    ocean: {
-      label: 'Deep Ocean',
-      preview: 'linear-gradient(135deg, #0c4a6e 0%, #082f49 55%, #041625 100%)',
-      css: () => 'radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.24) 0%, transparent 52%), radial-gradient(circle at 85% 20%, rgba(20, 184, 166, 0.22) 0%, transparent 50%), linear-gradient(180deg, #082032 0%, #040d16 100%)',
-      base: '#05131f'
+    {
+      id: 'mint',
+      name: 'Mint Frost',
+      light: 'linear-gradient(135deg, #c6f3e4 0%, #d9f2f7 48%, #c9dff8 100%)',
+      dark: 'linear-gradient(135deg, #062823 0%, #0f293a 52%, #09131f 100%)'
     },
-    emerald: {
-      label: 'Emerald Night',
-      preview: 'linear-gradient(135deg, #064e3b 0%, #06281e 55%, #04100d 100%)',
-      css: () => 'radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.24) 0%, transparent 55%), radial-gradient(circle at 82% 85%, rgba(52, 211, 153, 0.16) 0%, transparent 55%), linear-gradient(180deg, #07221b 0%, #030e0b 100%)',
-      base: '#04120e'
+    {
+      id: 'aurora',
+      name: 'Aurora',
+      light: 'linear-gradient(135deg, #d8cbff 0%, #bddcff 50%, #f5cce5 100%)',
+      dark: 'linear-gradient(135deg, #1d1536 0%, #132544 50%, #2a142d 100%)'
     },
-    sunset: {
-      label: 'Amber Ember',
-      preview: 'linear-gradient(135deg, #7c2d12 0%, #1c1017 55%, #3b0764 100%)',
-      css: () => 'radial-gradient(circle at 20% 0%, rgba(249, 115, 22, 0.3) 0%, transparent 58%), radial-gradient(circle at 85% 15%, rgba(236, 72, 153, 0.22) 0%, transparent 52%), linear-gradient(180deg, #160d14 0%, #09070d 100%)',
-      base: '#0d090f'
+    {
+      id: 'ocean',
+      name: 'Ocean',
+      light: 'linear-gradient(135deg, #9cc8f7 0%, #b5e7f5 50%, #c8d7fa 100%)',
+      dark: 'linear-gradient(135deg, #0a1f3d 0%, #0d324d 50%, #0d1633 100%)'
     },
-    frost: {
-      label: 'Crystal Light',
-      preview: 'linear-gradient(135deg, #e0f2fe 0%, #f8fafc 55%, #ede9fe 100%)',
-      css: (rgb) => `radial-gradient(circle at 15% 10%, rgba(${rgb}, 0.16) 0%, transparent 55%), radial-gradient(circle at 85% 10%, rgba(139, 92, 246, 0.16) 0%, transparent 55%), linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%)`,
-      base: '#eef4ff'
+    {
+      id: 'sunset',
+      name: 'Sunset',
+      light: 'linear-gradient(135deg, #fbd0d8 0%, #fde0bf 50%, #dfc9fb 100%)',
+      dark: 'linear-gradient(135deg, #331421 0%, #2f1e15 50%, #221536 100%)'
     }
+  ];
+
+  var DEFAULT_THEME = {
+    darkMode: false,
+    accentHex: '#2563eb',
+    glassOpacity: 62,
+    bgType: 'preset',   // 'preset' | 'color' | 'image'
+    bgPreset: 'silver',
+    bgColor1: '#b8c7d9',
+    bgColor2: '#8ea3bc',
+    bgSolidOnly: false,
+    bgImage: '',
+    bgDim: 18,
+    bgBlur: 0
   };
-
-  const WALLPAPER_PRESETS = [
-    { label: 'Aurora Malam', url: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1600&q=75' },
-    { label: 'Pegunungan Senja', url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=75' },
-    { label: 'Abstrak Neon', url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1600&q=75' },
-    { label: 'Sawah Desa Pagi', url: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=75' }
-  ];
-
-  const ACCENT_PRESETS = [
-    { name: 'Raven Orange', hex: '#f97316' },
-    { name: 'Violet', hex: '#8b5cf6' },
-    { name: 'Emerald', hex: '#10b981' },
-    { name: 'Sky Blue', hex: '#0ea5e9' },
-    { name: 'Rose', hex: '#f43f5e' },
-    { name: 'Amber Gold', hex: '#eab308' }
-  ];
-
-  let state = loadState();
 
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return Object.assign({}, DEFAULT_STATE, JSON.parse(raw));
-    } catch (_) {}
-    return Object.assign({}, DEFAULT_STATE);
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return Object.assign({}, DEFAULT_THEME);
+      return Object.assign({}, DEFAULT_THEME, JSON.parse(raw) || {});
+    } catch (_) {
+      return Object.assign({}, DEFAULT_THEME);
+    }
   }
+
+  var state = loadState();
 
   function saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {
-      console.warn('Gagal menyimpan tema (mungkin gambar terlalu besar):', e);
-    }
-  }
-
-  function hexToRgbStr(hex) {
-    const clean = String(hex || '#f97316').replace('#', '');
-    if (clean.length !== 6) return '249, 115, 22';
-    const r = parseInt(clean.slice(0, 2), 16);
-    const g = parseInt(clean.slice(2, 4), 16);
-    const b = parseInt(clean.slice(4, 6), 16);
-    return `${r}, ${g}, ${b}`;
-  }
-
-  function applyTheme() {
-    const root = document.documentElement;
-    const body = document.body;
-    if (!body) return;
-
-    body.classList.add('raven-glass-mode');
-    body.classList.toggle('raven-light-mode', state.mode === 'light');
-
-    const rgb = hexToRgbStr(state.accent);
-    root.style.setProperty('--raven-accent', state.accent);
-    root.style.setProperty('--raven-accent-rgb', rgb);
-
-    const alpha = Math.max(0.18, Math.min(0.96, Number(state.transparency || 72) / 100));
-    const sidebarAlpha = Math.min(0.96, alpha + 0.1);
-    root.style.setProperty('--raven-glass-alpha', alpha.toFixed(2));
-    root.style.setProperty('--raven-sidebar-alpha', sidebarAlpha.toFixed(2));
-    root.style.setProperty('--raven-blur', `${Number(state.blur || 18)}px`);
-
-    if (state.bgType === 'image' && state.bgImage) {
-      body.classList.add('raven-has-bg-image');
-      root.style.setProperty('--raven-bg-image', `url("${state.bgImage}")`);
-      root.style.setProperty('--raven-bg-dim', state.mode === 'light' ? '0.45' : '0.52');
-    } else {
-      body.classList.remove('raven-has-bg-image');
-      root.style.setProperty('--raven-bg-image', 'none');
-      if (state.bgType === 'color' && state.bgColor) {
-        root.style.setProperty('--raven-bg-base', state.bgColor);
-        root.style.setProperty('--raven-bg-gradient', `radial-gradient(ellipse 65% 45% at 18% 0%, rgba(${rgb}, 0.2) 0%, transparent 65%), linear-gradient(180deg, ${state.bgColor} 0%, ${state.bgColor} 100%)`);
-      } else {
-        const presetKey = state.mode === 'light' && state.bgPreset === 'raven' ? 'frost' : (state.bgPreset || 'raven');
-        const p = BG_PRESETS[presetKey] || BG_PRESETS.raven;
-        root.style.setProperty('--raven-bg-base', p.base);
-        root.style.setProperty('--raven-bg-gradient', p.css(rgb));
+    } catch (_) {
+      if (typeof window.showToast === 'function') {
+        window.showToast('Gambar latar terlalu besar untuk cache browser, coba gambar lebih kecil.', 'warning');
       }
     }
-
-    syncDrawerControls();
   }
 
-  function syncDrawerControls() {
-    const valTrans = document.getElementById('raven-val-transparency');
-    const rngTrans = document.getElementById('raven-range-transparency');
-    if (valTrans) valTrans.textContent = `${state.transparency}%`;
-    if (rngTrans) rngTrans.value = state.transparency;
+  function hexToRgba(hex, alpha) {
+    var c = String(hex || '#2563eb').replace('#', '');
+    if (c.length !== 6) return 'rgba(37, 99, 235, ' + alpha + ')';
+    var r = parseInt(c.substring(0, 2), 16);
+    var g = parseInt(c.substring(2, 4), 16);
+    var b = parseInt(c.substring(4, 6), 16);
+    return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + alpha + ')';
+  }
 
-    const valBlur = document.getElementById('raven-val-blur');
-    const rngBlur = document.getElementById('raven-range-blur');
-    if (valBlur) valBlur.textContent = `${state.blur}px`;
-    if (rngBlur) rngBlur.value = state.blur;
+  function applyTheme(t) {
+    var root = document.documentElement;
+    var safeAccent = /^#[0-9a-fA-F]{6}$/.test(t.accentHex) ? t.accentHex : '#2563eb';
+    var opPct = Math.max(28, Math.min(94, Number(t.glassOpacity) || 62));
+    var alpha = (opPct / 100).toFixed(2);
+    var cardAlpha = Math.min(0.95, opPct / 100 + 0.08).toFixed(2);
+    var blurPx = Math.round(12 + ((94 - opPct) / 66) * 14);
+    var isDark = Boolean(t.darkMode);
 
-    const btnDark = document.getElementById('raven-mode-dark');
-    const btnLight = document.getElementById('raven-mode-light');
-    if (btnDark && btnLight) {
-      btnDark.classList.toggle('ring-2', state.mode === 'dark');
-      btnDark.classList.toggle('ring-orange-400', state.mode === 'dark');
-      btnLight.classList.toggle('ring-2', state.mode === 'light');
-      btnLight.classList.toggle('ring-orange-400', state.mode === 'light');
+    root.setAttribute('data-dark', isDark ? 'true' : 'false');
+    root.setAttribute('data-bg-type', t.bgType || 'preset');
+
+    root.style.setProperty('--accent', safeAccent);
+    root.style.setProperty('--accent-soft', hexToRgba(safeAccent, isDark ? 0.24 : 0.15));
+    root.style.setProperty('--accent-glow', hexToRgba(safeAccent, isDark ? 0.42 : 0.34));
+    root.style.setProperty('--accent-border', hexToRgba(safeAccent, isDark ? 0.45 : 0.32));
+    root.style.setProperty('--glass-alpha', alpha);
+    root.style.setProperty('--glass-card-alpha', cardAlpha);
+    root.style.setProperty('--glass-blur', blurPx + 'px');
+
+    var bgLayer = '';
+    var overlay = 'none';
+    var bgBlur = '0px';
+
+    if (t.bgType === 'image' && t.bgImage) {
+      var safeUrl = String(t.bgImage).replace(/"/g, '\\"');
+      bgLayer = 'url("' + safeUrl + '")';
+      var dimPct = Math.max(0, Math.min(75, Number(t.bgDim) || 0));
+      var dimAlpha = (dimPct / 100).toFixed(2);
+      var ov = isDark
+        ? 'rgba(8, 13, 24, ' + Math.min(0.85, Number(dimAlpha) + 0.2).toFixed(2) + ')'
+        : 'rgba(15, 23, 42, ' + dimAlpha + ')';
+      overlay = 'linear-gradient(' + ov + ', ' + ov + ')';
+      bgBlur = Math.max(0, Math.min(18, Number(t.bgBlur) || 0)) + 'px';
+    } else if (t.bgType === 'color') {
+      var c1 = /^#[0-9a-fA-F]{6}$/.test(t.bgColor1) ? t.bgColor1 : '#b8c7d9';
+      var c2 = /^#[0-9a-fA-F]{6}$/.test(t.bgColor2) ? t.bgColor2 : '#8ea3bc';
+      bgLayer = t.bgSolidOnly
+        ? 'linear-gradient(' + c1 + ', ' + c1 + ')'
+        : 'linear-gradient(135deg, ' + c1 + ' 0%, ' + c2 + ' 100%)';
+      if (isDark) {
+        overlay = 'linear-gradient(rgba(7, 11, 20, 0.45), rgba(7, 11, 20, 0.45))';
+      }
+    } else {
+      var preset = BG_PRESETS.find(function (p) { return p.id === t.bgPreset; }) || BG_PRESETS[0];
+      bgLayer = isDark ? preset.dark : preset.light;
     }
 
-    document.querySelectorAll('.raven-swatch[data-accent]').forEach(el => {
-      el.classList.toggle('active', el.dataset.accent.toLowerCase() === state.accent.toLowerCase());
-    });
+    root.style.setProperty('--app-bg-layer', bgLayer);
+    root.style.setProperty('--app-bg-overlay', overlay);
+    root.style.setProperty('--app-bg-blur', bgBlur);
+
+    // Sinkronkan ikon tombol quick dark mode di navbar
+    var darkIcon = document.getElementById('icon-quick-dark');
+    if (darkIcon) {
+      darkIcon.className = isDark ? 'fa-solid fa-sun text-sm text-amber-400' : 'fa-solid fa-moon text-sm';
+    }
   }
 
-  function buildDrawerIfNeeded() {
-    if (document.getElementById('raven-theme-drawer-backdrop')) return;
-    const backdrop = document.createElement('div');
-    backdrop.id = 'raven-theme-drawer-backdrop';
-    backdrop.onclick = function (e) {
-      if (e.target === backdrop) closeThemeDrawer();
-    };
-
-    const accentHtml = ACCENT_PRESETS.map(a => `
-      <button type="button" class="raven-swatch" data-accent="${a.hex}" title="${a.name}"
-        style="background:${a.hex};" onclick="RavenTheme.setAccent('${a.hex}')"></button>
-    `).join('');
-
-    const presetHtml = Object.keys(BG_PRESETS).map(k => {
-      const p = BG_PRESETS[k];
-      return `
-        <button type="button" onclick="RavenTheme.setBgPreset('${k}')"
-          class="p-2 rounded-xl border border-white/10 hover:border-orange-400/60 transition-all text-left bg-white/5">
-          <div class="h-8 w-full rounded-lg mb-1.5 border border-white/10" style="background:${p.preview};"></div>
-          <div class="text-[10.5px] font-bold text-slate-200 truncate">${p.label}</div>
-        </button>
-      `;
-    }).join('');
-
-    const wallHtml = WALLPAPER_PRESETS.map(w => `
-      <button type="button" onclick="RavenTheme.setBgImage('${w.url}')"
-        class="relative h-14 rounded-xl overflow-hidden border border-white/10 hover:border-orange-400 transition-all group">
-        <img src="${w.url}" alt="${w.label}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
-        <span class="absolute inset-x-0 bottom-0 bg-black/65 text-[9.5px] font-bold text-white px-1.5 py-0.5 truncate">${w.label}</span>
-      </button>
-    `).join('');
-
-    backdrop.innerHTML = `
-      <div id="raven-theme-drawer">
-        <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-xl flex items-center justify-center text-white" style="background:linear-gradient(135deg,var(--raven-accent),#8b5cf6);">
-              <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
-            </span>
-            <div>
-              <h3 class="text-sm font-extrabold text-white m-0">Kustomisasi Tema Glass</h3>
-              <p class="text-[10.5px] text-slate-400 m-0">Latar, Transparansi &amp; Efek Kaca</p>
-            </div>
-          </div>
-          <button type="button" onclick="RavenTheme.close()" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 flex items-center justify-center">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-
-        <div class="flex-1 overflow-y-auto custom-scrollbar p-5 space-y-5">
-          <!-- Mode Permukaan -->
-          <div>
-            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Mode Tampilan</label>
-            <div class="grid grid-cols-2 gap-2.5">
-              <button type="button" id="raven-mode-dark" onclick="RavenTheme.setMode('dark')"
-                class="p-2.5 rounded-xl bg-slate-900 border border-white/10 text-xs font-bold text-white flex items-center justify-center gap-2 transition-all">
-                <i class="fa-solid fa-moon text-orange-400"></i> Raven Dark
-              </button>
-              <button type="button" id="raven-mode-light" onclick="RavenTheme.setMode('light')"
-                class="p-2.5 rounded-xl bg-white/90 border border-slate-300 text-xs font-bold text-slate-900 flex items-center justify-center gap-2 transition-all">
-                <i class="fa-solid fa-sun text-amber-500"></i> Light Glass
-              </button>
-            </div>
-          </div>
-
-          <!-- Pengaturan Transparansi & Blur -->
-          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-3.5">
-            <div>
-              <div class="flex justify-between text-[11px] font-bold mb-1.5">
-                <span class="text-slate-200"><i class="fa-solid fa-droplet-slash mr-1 text-orange-400"></i> Kepekatan Kaca</span>
-                <span id="raven-val-transparency" class="font-mono text-orange-300">72%</span>
-              </div>
-              <input id="raven-range-transparency" type="range" min="20" max="95" value="72"
-                oninput="RavenTheme.setTransparency(this.value)"
-                class="w-full accent-orange-500 cursor-pointer">
-              <div class="flex justify-between text-[9.5px] text-slate-400 mt-0.5">
-                <span>Lebih Transparan</span>
-                <span>Lebih Pekat</span>
-              </div>
-            </div>
-
-            <div>
-              <div class="flex justify-between text-[11px] font-bold mb-1.5">
-                <span class="text-slate-200"><i class="fa-solid fa-sparkles mr-1 text-violet-400"></i> Blur Kaca (Frost)</span>
-                <span id="raven-val-blur" class="font-mono text-violet-300">18px</span>
-              </div>
-              <input id="raven-range-blur" type="range" min="4" max="32" value="18"
-                oninput="RavenTheme.setBlur(this.value)"
-                class="w-full accent-violet-500 cursor-pointer">
-            </div>
-          </div>
-
-          <!-- Warna Aksen -->
-          <div>
-            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Warna Aksen</label>
-            <div class="flex items-center flex-wrap gap-2">
-              ${accentHtml}
-              <label class="raven-swatch flex items-center justify-center bg-white/10 border border-white/20 text-white text-xs" title="Pilih Warna Bebas">
-                <i class="fa-solid fa-eye-dropper"></i>
-                <input type="color" value="${state.accent}" oninput="RavenTheme.setAccent(this.value)" class="sr-only">
-              </label>
-            </div>
-          </div>
-
-          <!-- Latar Belakang: Warna & Gradien -->
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <label class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 m-0">Latar Warna &amp; Gradien</label>
-              <label class="text-[10.5px] font-bold text-orange-300 cursor-pointer flex items-center gap-1">
-                <i class="fa-solid fa-palette"></i> Warna Solid
-                <input type="color" value="${state.bgColor}" oninput="RavenTheme.setBgColor(this.value)" class="sr-only">
-              </label>
-            </div>
-            <div class="grid grid-cols-3 gap-2">
-              ${presetHtml}
-            </div>
-          </div>
-
-          <!-- Latar Belakang: Gambar / Wallpaper -->
-          <div>
-            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Latar Gambar (Wallpaper)</label>
-            <div class="grid grid-cols-2 gap-2 mb-2.5">
-              ${wallHtml}
-            </div>
-            <div class="flex gap-2">
-              <label class="flex-1 py-2 px-3 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 border border-orange-400/30 text-orange-200 text-[11px] font-bold text-center cursor-pointer transition-all">
-                <i class="fa-solid fa-upload mr-1"></i> Unggah Gambar
-                <input type="file" accept="image/*" class="hidden" onchange="RavenTheme.uploadBgImage(this)">
-              </label>
-              <button type="button" onclick="RavenTheme.promptBgUrl()"
-                class="py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-[11px] font-bold transition-all">
-                <i class="fa-solid fa-link mr-1"></i> URL
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="p-4 border-t border-white/10 flex items-center justify-between gap-2">
-          <button type="button" onclick="RavenTheme.reset()" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold">
-            <i class="fa-solid fa-rotate-left mr-1"></i> Reset Default
-          </button>
-          <button type="button" onclick="RavenTheme.close()" class="px-4 py-2 rounded-xl text-white text-xs font-bold shadow-lg" style="background:var(--raven-accent);">
-            Selesai
-          </button>
-        </div>
-      </div>
-    `;
-
-    document.body.appendChild(backdrop);
-    syncDrawerControls();
-  }
-
-  function openThemeDrawer() {
-    buildDrawerIfNeeded();
-    const bd = document.getElementById('raven-theme-drawer-backdrop');
-    if (bd) bd.classList.add('open');
-  }
-
-  function closeThemeDrawer() {
-    const bd = document.getElementById('raven-theme-drawer-backdrop');
-    if (bd) bd.classList.remove('open');
-  }
-
-  function uploadBgImage(input) {
-    const file = input && input.files && input.files[0];
-    if (!file) return;
-    const reader = new FileReader();
+  function compressBgFile(file, cb) {
+    var reader = new FileReader();
     reader.onload = function (ev) {
-      const img = new Image();
+      var img = new Image();
       img.onload = function () {
-        const maxW = 1440;
-        let w = img.width, h = img.height;
-        if (w > maxW) {
-          h = Math.round((h * maxW) / w);
-          w = maxW;
+        var maxSide = 1440;
+        var w = img.width;
+        var h = img.height;
+        if (w > maxSide || h > maxSide) {
+          if (w >= h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+          else { w = Math.round((w * maxSide) / h); h = maxSide; }
         }
-        const c = document.createElement('canvas');
-        c.width = w; c.height = h;
-        c.getContext('2d').drawImage(img, 0, 0, w, h);
-        state.bgType = 'image';
-        state.bgImage = c.toDataURL('image/jpeg', 0.8);
-        saveState();
-        applyTheme();
+        var c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        var ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        cb(c.toDataURL('image/jpeg', 0.8));
       };
       img.src = ev.target.result;
     };
     reader.readAsDataURL(file);
   }
 
-  // ==================== SIDEBAR GROUPED ACCORDION (OTOMATIS MENUTUP) ====================
-  function closeAllSidebarGroups(exceptGroupId) {
-    document.querySelectorAll('.raven-submenu-wrap').forEach(panel => {
-      if (exceptGroupId && panel.id === 'group-panel-' + exceptGroupId) return;
-      panel.classList.remove('open');
-    });
-    document.querySelectorAll('.raven-group-trigger').forEach(btn => {
-      if (exceptGroupId && btn.id === 'group-btn-' + exceptGroupId) return;
-      btn.classList.remove('is-open');
-    });
-  }
+  function renderPanel(panel) {
+    var isDark = Boolean(state.darkMode);
+    var swatchesHtml = ACCENT_PRESETS.map(function (a) {
+      var act = state.accentHex.toLowerCase() === a.hex.toLowerCase() ? 'active' : '';
+      return '<button type="button" class="tc-swatch ' + act + '" style="background:' + a.hex + ';" title="' + a.name + '" data-accent="' + a.hex + '"></button>';
+    }).join('');
 
-  function toggleSidebarGroup(groupId) {
-    const sidebar = document.getElementById('sidebar');
-    if (sidebar && sidebar.classList.contains('sidebar-collapsed')) {
-      if (typeof toggleSidebarCollapse === 'function') toggleSidebarCollapse(false);
+    var presetsHtml = BG_PRESETS.map(function (p) {
+      var act = (state.bgType === 'preset' && state.bgPreset === p.id) ? 'active' : '';
+      var previewBg = isDark ? p.dark : p.light;
+      return '<button type="button" class="tc-bg-preset ' + act + '" style="background:' + previewBg + ';" data-preset="' + p.id + '"><span>' + p.name + '</span></button>';
+    }).join('');
+
+    var bgSectionHtml = '';
+    if (state.bgType === 'preset') {
+      bgSectionHtml = '<div class="grid grid-cols-3 gap-2">' + presetsHtml + '</div>';
+    } else if (state.bgType === 'color') {
+      bgSectionHtml = ''
+        + '<div class="space-y-2.5">'
+        + '  <label class="flex items-center gap-2 text-[11px] font-semibold cursor-pointer">'
+        + '    <input type="checkbox" id="tcSolidToggle" ' + (state.bgSolidOnly ? 'checked' : '') + '>'
+        + '    <span>1 Warna Polos (matikan gradien)</span>'
+        + '  </label>'
+        + '  <div class="grid grid-cols-2 gap-2">'
+        + '    <label class="text-[10.5px] font-bold flex flex-col gap-1">Warna 1'
+        + '      <input type="color" id="tcBgColor1" value="' + state.bgColor1 + '" class="w-full h-9 rounded-lg border cursor-pointer">'
+        + '    </label>'
+        + '    <label class="text-[10.5px] font-bold flex flex-col gap-1 ' + (state.bgSolidOnly ? 'opacity-40 pointer-events-none' : '') + '">Warna 2'
+        + '      <input type="color" id="tcBgColor2" value="' + state.bgColor2 + '" class="w-full h-9 rounded-lg border cursor-pointer">'
+        + '    </label>'
+        + '  </div>'
+        + '</div>';
+    } else {
+      bgSectionHtml = ''
+        + '<div class="space-y-2.5">'
+        + '  <input type="file" id="tcBgFile" accept="image/*" class="hidden">'
+        + '  <div class="flex items-center gap-2">'
+        + '    <button type="button" id="tcUploadBtn" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold text-white cursor-pointer" style="background:var(--accent);"><i class="fa-solid fa-image mr-1"></i> Pilih Gambar Latar</button>'
+        + (state.bgImage ? '<button type="button" id="tcClearImgBtn" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-rose-500/15 text-rose-500 border border-rose-400/30 cursor-pointer"><i class="fa-solid fa-trash"></i></button>' : '')
+        + '  </div>'
+        + '  <div class="space-y-1">'
+        + '    <div class="flex justify-between text-[10.5px] font-bold"><span>Redup Latar (Dim)</span><span id="tcDimVal">' + state.bgDim + '%</span></div>'
+        + '    <input type="range" id="tcBgDim" min="0" max="75" value="' + state.bgDim + '" class="w-full accent-blue-600">'
+        + '  </div>'
+        + '  <div class="space-y-1">'
+        + '    <div class="flex justify-between text-[10.5px] font-bold"><span>Blur Latar</span><span id="tcBlurVal">' + state.bgBlur + 'px</span></div>'
+        + '    <input type="range" id="tcBgBlur" min="0" max="16" value="' + state.bgBlur + '" class="w-full accent-blue-600">'
+        + '  </div>'
+        + '</div>';
     }
-    const panel = document.getElementById('group-panel-' + groupId);
-    const btn = document.getElementById('group-btn-' + groupId);
-    if (!panel || !btn) return;
-    const willOpen = !panel.classList.contains('open');
-    closeAllSidebarGroups(willOpen ? groupId : null);
-    panel.classList.toggle('open', willOpen);
-    btn.classList.toggle('is-open', willOpen);
-  }
 
-  function syncSidebarGroupForTab(tabId) {
-    const tabToGroup = {
-      'lelang': 'transaksi',
-      'spj-barang': 'transaksi',
-      'spj-pekerja': 'transaksi',
-      'bast': 'dokumen',
-      'rekap': 'dokumen',
-      'master': 'master'
+    panel.innerHTML = ''
+      + '<div class="flex items-center justify-between pb-3 mb-3 border-b" style="border-color:var(--glass-border-subtle);">'
+      + '  <div>'
+      + '    <h4 class="text-xs font-extrabold uppercase tracking-wider m-0">Kustomisasi Tema Glass</h4>'
+      + '    <p class="text-[10.5px] opacity-75 m-0">Atur mode, transparansi, warna & gambar latar</p>'
+      + '  </div>'
+      + '  <button type="button" id="tcCloseBtn" class="w-7 h-7 rounded-lg flex items-center justify-center bg-slate-500/15 cursor-pointer border-0"><i class="fa-solid fa-times text-xs"></i></button>'
+      + '</div>'
+      + '<div class="space-y-4">'
+      + '  <div class="flex items-center justify-between p-2.5 rounded-xl border" style="border-color:var(--glass-border-subtle);background:rgba(var(--glass-surface-rgb),0.35);">'
+      + '    <span class="text-xs font-bold"><i class="fa-solid ' + (isDark ? 'fa-moon text-indigo-400' : 'fa-sun text-amber-500') + ' mr-1.5"></i>Mode ' + (isDark ? 'Gelap (Raven Glass)' : 'Terang (Crystal)') + '</span>'
+      + '    <button type="button" id="tcToggleDark" class="px-3 py-1 rounded-lg text-[11px] font-bold text-white cursor-pointer border-0" style="background:var(--accent);">Ganti</button>'
+      + '  </div>'
+      + '  <div class="space-y-1.5">'
+      + '    <div class="flex justify-between text-[11px] font-bold"><span>Transparansi Kaca</span><span id="tcAlphaVal">' + state.glassOpacity + '%</span></div>'
+      + '    <input type="range" id="tcGlassAlpha" min="28" max="94" value="' + state.glassOpacity + '" class="w-full">'
+      + '    <div class="flex justify-between text-[9.5px] opacity-70"><span>Lebih Bening</span><span>Lebih Pekat</span></div>'
+      + '  </div>'
+      + '  <div class="space-y-2">'
+      + '    <div class="text-[11px] font-bold">Warna Aksen Utama</div>'
+      + '    <div class="flex items-center gap-2 flex-wrap">' + swatchesHtml + '<input type="color" id="tcAccentPicker" value="' + state.accentHex + '" title="Pilih warna bebas" class="w-7 h-7 rounded-full border cursor-pointer p-0 overflow-hidden"></div>'
+      + '  </div>'
+      + '  <div class="space-y-2.5">'
+      + '    <div class="text-[11px] font-bold">Latar Belakang Aplikasi</div>'
+      + '    <div class="flex gap-1 p-1 rounded-xl border" style="border-color:var(--glass-border-subtle);background:rgba(var(--glass-surface-rgb),0.3);">'
+      + '      <button type="button" class="tc-tab-btn ' + (state.bgType === 'preset' ? 'active' : '') + '" data-bgtype="preset">Preset</button>'
+      + '      <button type="button" class="tc-tab-btn ' + (state.bgType === 'color' ? 'active' : '') + '" data-bgtype="color">Warna</button>'
+      + '      <button type="button" class="tc-tab-btn ' + (state.bgType === 'image' ? 'active' : '') + '" data-bgtype="image">Gambar</button>'
+      + '    </div>'
+      + bgSectionHtml
+      + '  </div>'
+      + '  <div class="pt-3 border-t flex items-center justify-between gap-2" style="border-color:var(--glass-border-subtle);">'
+      + '    <button type="button" id="tcResetBtn" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-slate-500/15 cursor-pointer border-0">Reset</button>'
+      + '    <button type="button" id="tcDoneBtn" class="px-4 py-1.5 rounded-xl text-[11px] font-bold text-white cursor-pointer border-0" style="background:var(--accent);"><i class="fa-solid fa-check mr-1"></i>Selesai</button>'
+      + '  </div>'
+      + '</div>';
+
+    // Bind events
+    panel.querySelector('#tcCloseBtn').onclick = function () { panel.classList.add('hidden'); };
+    panel.querySelector('#tcDoneBtn').onclick = function () {
+      saveState();
+      panel.classList.add('hidden');
+      if (typeof window.showToast === 'function') window.showToast('Tema Glass berhasil disimpan!', 'success');
     };
-    const grp = tabToGroup[tabId] || null;
-    closeAllSidebarGroups(grp);
-    if (grp) {
-      const panel = document.getElementById('group-panel-' + grp);
-      const btn = document.getElementById('group-btn-' + grp);
-      if (panel) panel.classList.add('open');
-      if (btn) btn.classList.add('is-open');
+    panel.querySelector('#tcResetBtn').onclick = function () {
+      state = Object.assign({}, DEFAULT_THEME);
+      applyTheme(state);
+      saveState();
+      renderPanel(panel);
+    };
+    panel.querySelector('#tcToggleDark').onclick = function () {
+      state.darkMode = !state.darkMode;
+      applyTheme(state);
+      saveState();
+      renderPanel(panel);
+    };
+
+    var alphaInp = panel.querySelector('#tcGlassAlpha');
+    alphaInp.oninput = function () {
+      state.glassOpacity = Number(this.value);
+      var lbl = panel.querySelector('#tcAlphaVal');
+      if (lbl) lbl.textContent = state.glassOpacity + '%';
+      applyTheme(state);
+      saveState();
+    };
+
+    panel.querySelectorAll('[data-accent]').forEach(function (btn) {
+      btn.onclick = function () {
+        state.accentHex = btn.getAttribute('data-accent');
+        applyTheme(state);
+        saveState();
+        renderPanel(panel);
+      };
+    });
+    panel.querySelector('#tcAccentPicker').oninput = function () {
+      state.accentHex = this.value;
+      applyTheme(state);
+      saveState();
+    };
+
+    panel.querySelectorAll('[data-bgtype]').forEach(function (btn) {
+      btn.onclick = function () {
+        state.bgType = btn.getAttribute('data-bgtype');
+        applyTheme(state);
+        saveState();
+        renderPanel(panel);
+      };
+    });
+
+    panel.querySelectorAll('[data-preset]').forEach(function (btn) {
+      btn.onclick = function () {
+        state.bgType = 'preset';
+        state.bgPreset = btn.getAttribute('data-preset');
+        applyTheme(state);
+        saveState();
+        renderPanel(panel);
+      };
+    });
+
+    var solidCb = panel.querySelector('#tcSolidToggle');
+    if (solidCb) {
+      solidCb.onchange = function () {
+        state.bgSolidOnly = this.checked;
+        applyTheme(state);
+        saveState();
+        renderPanel(panel);
+      };
+    }
+    var c1 = panel.querySelector('#tcBgColor1');
+    if (c1) c1.oninput = function () { state.bgColor1 = this.value; applyTheme(state); saveState(); };
+    var c2 = panel.querySelector('#tcBgColor2');
+    if (c2) c2.oninput = function () { state.bgColor2 = this.value; applyTheme(state); saveState(); };
+
+    var upBtn = panel.querySelector('#tcUploadBtn');
+    var fileInp = panel.querySelector('#tcBgFile');
+    if (upBtn && fileInp) {
+      upBtn.onclick = function () { fileInp.click(); };
+      fileInp.onchange = function () {
+        var f = this.files && this.files[0];
+        if (!f) return;
+        compressBgFile(f, function (dataUrl) {
+          state.bgType = 'image';
+          state.bgImage = dataUrl;
+          applyTheme(state);
+          saveState();
+          renderPanel(panel);
+        });
+      };
+    }
+    var clrBtn = panel.querySelector('#tcClearImgBtn');
+    if (clrBtn) {
+      clrBtn.onclick = function () {
+        state.bgImage = '';
+        state.bgType = 'preset';
+        applyTheme(state);
+        saveState();
+        renderPanel(panel);
+      };
+    }
+    var dimInp = panel.querySelector('#tcBgDim');
+    if (dimInp) {
+      dimInp.oninput = function () {
+        state.bgDim = Number(this.value);
+        var v = panel.querySelector('#tcDimVal');
+        if (v) v.textContent = state.bgDim + '%';
+        applyTheme(state);
+        saveState();
+      };
+    }
+    var blurInp = panel.querySelector('#tcBgBlur');
+    if (blurInp) {
+      blurInp.oninput = function () {
+        state.bgBlur = Number(this.value);
+        var v = panel.querySelector('#tcBlurVal');
+        if (v) v.textContent = state.bgBlur + 'px';
+        applyTheme(state);
+        saveState();
+      };
     }
   }
 
-  // ==================== QUICK SEARCH MENU (Ctrl+K) ====================
-  function openQuickSearch() {
-    const query = prompt('Lompat cepat ke menu (ketik: dashboard, lelang, barang, pekerja, bast, master, rekap):');
-    if (!query) return;
-    const q = query.toLowerCase().trim();
-    if (q.includes('dash') || q.includes('ringkas')) return switchTab('dashboard');
-    if (q.includes('lelang') || q.includes('tpk')) return switchTab('lelang');
-    if (q.includes('barang') || q.includes('pengadaan')) return switchTab('spj-barang');
-    if (q.includes('pekerja') || q.includes('upah')) return switchTab('spj-pekerja');
-    if (q.includes('bast')) return switchTab('bast');
-    if (q.includes('master') || q.includes('kegiatan') || q.includes('pejabat')) return switchTab('master');
-    if (q.includes('rekap') || q.includes('ekspor') || q.includes('laporan')) return switchTab('rekap');
+  function ensurePanel() {
+    var panel = document.getElementById('spjThemePanel');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'spjThemePanel';
+      panel.className = 'hidden custom-scrollbar';
+      document.body.appendChild(panel);
+    }
+    return panel;
   }
 
-  window.addEventListener('keydown', function (e) {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      openQuickSearch();
+  window.toggleSpjThemePanel = function () {
+    var panel = ensurePanel();
+    if (panel.classList.contains('hidden')) {
+      renderPanel(panel);
+      panel.classList.remove('hidden');
+    } else {
+      panel.classList.add('hidden');
     }
-  });
-
-  window.RavenTheme = {
-    open: openThemeDrawer,
-    close: closeThemeDrawer,
-    setMode: function (m) {
-      state.mode = m === 'light' ? 'light' : 'dark';
-      saveState(); applyTheme();
-    },
-    setAccent: function (hex) {
-      state.accent = hex;
-      saveState(); applyTheme();
-    },
-    setBgPreset: function (key) {
-      state.bgType = 'preset';
-      state.bgPreset = key;
-      if (key === 'frost') state.mode = 'light';
-      else if (state.mode === 'light') state.mode = 'dark';
-      saveState(); applyTheme();
-    },
-    setBgColor: function (hex) {
-      state.bgType = 'color';
-      state.bgColor = hex;
-      saveState(); applyTheme();
-    },
-    setBgImage: function (url) {
-      state.bgType = 'image';
-      state.bgImage = url;
-      saveState(); applyTheme();
-    },
-    uploadBgImage: uploadBgImage,
-    promptBgUrl: function () {
-      const url = prompt('Masukkan URL gambar latar belakang (https://...):', state.bgImage || '');
-      if (url && url.trim()) {
-        this.setBgImage(url.trim());
-      }
-    },
-    setTransparency: function (val) {
-      state.transparency = Number(val);
-      saveState(); applyTheme();
-    },
-    setBlur: function (val) {
-      state.blur = Number(val);
-      saveState(); applyTheme();
-    },
-    reset: function () {
-      state = Object.assign({}, DEFAULT_STATE);
-      saveState(); applyTheme();
-    },
-    toggleSidebarGroup: toggleSidebarGroup,
-    closeAllSidebarGroups: closeAllSidebarGroups,
-    syncSidebarGroupForTab: syncSidebarGroupForTab,
-    openQuickSearch: openQuickSearch
   };
 
-  // Terapkan tema secepat mungkin (sebelum render penuh agar tanpa flash putih)
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', applyTheme);
-  } else {
-    applyTheme();
-  }
+  window.toggleSpjDarkMode = function () {
+    state.darkMode = !state.darkMode;
+    applyTheme(state);
+    saveState();
+    var panel = document.getElementById('spjThemePanel');
+    if (panel && !panel.classList.contains('hidden')) renderPanel(panel);
+  };
+
+  // Tutup panel saat klik di luar
+  document.addEventListener('click', function (e) {
+    var panel = document.getElementById('spjThemePanel');
+    if (!panel || panel.classList.contains('hidden')) return;
+    if (panel.contains(e.target)) return;
+    if (e.target.closest && (e.target.closest('#btn-open-theme') || e.target.closest('#btn-quick-dark'))) return;
+    panel.classList.add('hidden');
+  });
+
+  // Terapkan tema segera agar tidak ada kedipan (FOUC)
+  applyTheme(state);
+  document.addEventListener('DOMContentLoaded', function () {
+    applyTheme(state);
+  });
 })();
