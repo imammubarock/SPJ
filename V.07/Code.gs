@@ -82,6 +82,9 @@ function doPost(e) {
       resetUser2FA: resetUser2FA,
       deleteItem: deleteItem,
       generatePDF: generatePDF,
+      createDraftDoc: createDraftDoc,
+      finalizeDraftToPdf: finalizeDraftToPdf,
+      discardDraftDoc: discardDraftDoc,
       generateExcelRekap: generateExcelRekap,
       fetchExternalKegiatanSheet: fetchExternalKegiatanSheet,
       importExternalKegiatanBatch: importExternalKegiatanBatch,
@@ -1705,6 +1708,186 @@ function generatePDF(type, id, userRole) {
   }
 }
 
+/**
+ * LANGKAH 1 MODE ATUR DRAF:
+ * Membuat salinan Google Docs yang sudah terisi lengkap (data, tabel, tanda tangan)
+ * dan membukanya agar pengguna bisa mengatur margin/Enter/posisi halaman sebelum dijadikan PDF final.
+ */
+function createDraftDoc(type, id, userRole) {
+  try {
+    if (userRole) {
+      const r = userRole.toString().toLowerCase();
+      if (r.includes('kepala') || r.includes('kades')) {
+        return { success: false, message: 'Akses ditolak: Kepala Desa hanya memiliki hak melihat dokumen.' };
+      }
+    }
+
+    const ss = getDatabase();
+    const pdfFolder = getOrCreateModulePdfFolder(type);
+    const allData = getAllData();
+
+    let dataObj = null;
+    let templateId = '';
+    let docName = '';
+
+    if (type === 'lelang') {
+      dataObj = allData.auctions.find(x => x.id === id);
+      templateId = TEMPLATE_IDS.lelang;
+      docName = 'DRAF_Lelang_' + (dataObj ? dataObj.nama : id);
+    } else if (type === 'spj_barang') {
+      dataObj = allData.procurements.find(x => x.id === id);
+      templateId = TEMPLATE_IDS.spj_barang;
+      docName = 'DRAF_SPJ_Barang_' + (dataObj ? dataObj.no : id);
+    } else if (type === 'spj_pekerja') {
+      dataObj = allData.workers.find(x => x.id === id);
+      templateId = TEMPLATE_IDS.spj_pekerja;
+      docName = 'DRAF_SPJ_Pekerja_' + (dataObj ? (dataObj.no || dataObj.proyek) : id);
+    } else if (type === 'bast') {
+      dataObj = allData.basts.find(x => x.id === id);
+      templateId = TEMPLATE_IDS.bast;
+      docName = 'DRAF_BAST_' + (dataObj ? dataObj.no : id);
+    }
+
+    if (!dataObj) throw new Error('Data transaksi tidak ditemukan di database.');
+
+    const targetSheetForLock = type === 'lelang' ? 'auctions' : type === 'spj_barang' ? 'procurements' : type === 'spj_pekerja' ? 'workers' : 'basts';
+    const docYear = extractItemYear(targetSheetForLock, dataObj);
+    if (isYearLocked(ss, docYear)) {
+      return { success: false, message: 'Tahun Anggaran ' + docYear + ' berstatus DIKUNCI (Mode Arsip).' };
+    }
+
+    if (type === 'bast') {
+      const jenis = (dataObj.jenis || 'barang').toLowerCase();
+      if (jenis === 'barang') templateId = TEMPLATE_IDS.bast_barang;
+      else if (jenis === 'pekerja') templateId = TEMPLATE_IDS.bast_pekerja;
+      else if (jenis === 'gabungan') templateId = TEMPLATE_IDS.bast_gabungan;
+    }
+
+    if (!templateId) throw new Error('Format template cetak tidak dikenal.');
+
+    const draftFile = DriveApp.getFileById(templateId).makeCopy(docName, pdfFolder);
+    const doc = DocumentApp.openById(draftFile.getId());
+    const body = doc.getBody();
+
+    const replacements = getReplacements(type, dataObj, allData);
+    for (let key in replacements) {
+      body.replaceText(`{{${key}}}`, replacements[key]);
+    }
+
+    if (type === 'lelang') {
+      populateLelangDynamicTables(body, dataObj.items, dataObj, allData);
+      injectSupplierKops(body, dataObj, allData);
+    } else if (type === 'spj_barang') {
+      populateSpjBarangDynamicTables(body, dataObj.items, dataObj, allData);
+      injectCustomKop(body, dataObj.penyediaId);
+    } else if (type === 'spj_pekerja') {
+      populateSpjPekerjaDynamicTables(body, dataObj.details, dataObj.tglMulai);
+    } else if (type === 'bast') {
+      populateBastDynamicTables(body, dataObj, allData);
+    }
+
+    try { compactSignatureBlocksInDoc(body); } catch (eCompact) {}
+    doc.saveAndClose();
+    try { protectSignatureViaDocsApi(draftFile.getId()); } catch (eDocsApi) {}
+
+    // Beri akses edit via tautan agar pengguna bisa langsung merapikan draf di tab browsernya
+    draftFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.EDIT);
+
+    return {
+      success: true,
+      draftId: draftFile.getId(),
+      draftUrl: 'https://docs.google.com/document/d/' + draftFile.getId() + '/edit',
+      docName: docName
+    };
+  } catch (e) {
+    return { success: false, message: 'Gagal membuat draf Google Docs: ' + e.toString() };
+  }
+}
+
+/**
+ * LANGKAH 2 MODE ATUR DRAF:
+ * Mengonversi Draf Google Docs yang sudah dirapikan pengguna menjadi PDF Final,
+ * menyimpannya ke subfolder modul, memperbarui link pdfUrl di Sheets, dan menghapus draf sementara.
+ */
+function finalizeDraftToPdf(type, id, draftId, userRole) {
+  try {
+    if (userRole) {
+      const r = userRole.toString().toLowerCase();
+      if (r.includes('kepala') || r.includes('kades')) {
+        return { success: false, message: 'Akses ditolak: Kepala Desa hanya memiliki hak melihat dokumen.' };
+      }
+    }
+    if (!draftId) throw new Error('ID draf Google Docs tidak ditemukan.');
+
+    const pdfFolder = getOrCreateModulePdfFolder(type);
+    const allData = getAllData();
+
+    let dataObj = null;
+    let finalName = '';
+    if (type === 'lelang') {
+      dataObj = allData.auctions.find(x => x.id === id);
+      finalName = 'Lelang_' + (dataObj ? dataObj.nama : id);
+    } else if (type === 'spj_barang') {
+      dataObj = allData.procurements.find(x => x.id === id);
+      finalName = 'SPJ_Barang_' + (dataObj ? dataObj.no : id);
+    } else if (type === 'spj_pekerja') {
+      dataObj = allData.workers.find(x => x.id === id);
+      finalName = 'SPJ_Pekerja_' + (dataObj ? (dataObj.no || dataObj.proyek) : id);
+    } else if (type === 'bast') {
+      dataObj = allData.basts.find(x => x.id === id);
+      finalName = 'BAST_' + (dataObj ? dataObj.no : id);
+    }
+    if (!dataObj) throw new Error('Data transaksi tidak ditemukan di database.');
+
+    const oldPdfUrl = dataObj.pdfUrl || '';
+    const draftFile = DriveApp.getFileById(draftId);
+    const pdfBlob = draftFile.getAs(MimeType.PDF).setName(finalName + '.pdf');
+    const pdfFile = pdfFolder.createFile(pdfBlob);
+    pdfFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+
+    // Pindahkan file draf sementara ke Sampah Drive
+    try { draftFile.setTrashed(true); } catch (eTr) {}
+
+    // Hapus PDF lama jika ada
+    if (oldPdfUrl) {
+      try {
+        const oldFileId = getFileIdFromUrl(oldPdfUrl);
+        if (oldFileId) DriveApp.getFileById(oldFileId).setTrashed(true);
+      } catch (eOld) {}
+    }
+
+    const generatedUrl = pdfFile.getUrl();
+    const schemas = {
+      auctions: ['id', 'no', 'noBa', 'tanggal', 'tglDeadline', 'tglSah', 'nama', 'tpk', 'infoPagu', 'items', 'suppliers', 'pemenang', 'kontrak', 'pengirimanPemenang', 'pdfUrl'],
+      procurements: ['id', 'no', 'kegiatanId', 'kegiatan', 'penyediaId', 'penyedia', 'items', 'total', 'tglPesan', 'tglBAPeriksa', 'jamPeriksa', 'tglBATerima', 'tglMohon', 'tglLaporan', 'tglCair', 'tanggal', 'pdfUrl'],
+      workers: ['id', 'no', 'proyek', 'nama', 'qty', 'tarif', 'hari', 'kotor', 'pajakPersen', 'pajakNilai', 'net', 'pdfUrl', 'tglMulai', 'tglBayar', 'siklus', 'details'],
+      basts: ['id', 'no', 'tanggal', 'pihak1', 'jabatan1', 'pihak2', 'jabatan2', 'uraian', 'pdfUrl', 'kegiatanId', 'kegiatan', 'jenis']
+    };
+
+    dataObj.pdfUrl = generatedUrl;
+    const sheetName = type === 'lelang' ? 'auctions' : type === 'spj_barang' ? 'procurements' : type === 'spj_pekerja' ? 'workers' : 'basts';
+    saveItem(sheetName, schemas[sheetName], dataObj);
+
+    return { success: true, pdfUrl: generatedUrl, downloadUrl: pdfFile.getDownloadUrl() };
+  } catch (e) {
+    return { success: false, message: 'Gagal finalisasi draf ke PDF: ' + e.toString() };
+  }
+}
+
+/**
+ * Menghapus file draf Google Docs sementara jika pengguna membatalkan proses atur draf.
+ */
+function discardDraftDoc(draftId) {
+  try {
+    if (draftId) {
+      DriveApp.getFileById(draftId).setTrashed(true);
+    }
+    return { success: true };
+  } catch (e) {
+    return { success: false, message: e.toString() };
+  }
+}
+
 function getFileIdFromUrl(url) {
   if (!url) return null;
   const match = url.match(/[-\w]{25,}/);
@@ -1749,41 +1932,9 @@ function compactSignatureBlocksInDoc(body) {
     const colParas = [];
     for (let c = 0; c < numCols; c++) colParas.push([]);
 
-    // Buang paragraf kosong berlebih tepat di atas tabel tanda tangan (sisakan maks 1 baris kosong)
-    try {
-      const tblIdx = body.getChildIndex(tbl);
-      let scanIdx = tblIdx - 1;
-      // Lewati 1 baris tanggal tepat di atas tabel (mis. "Tegalsari, ...") jika ada
-      if (scanIdx >= 0 && body.getChild(scanIdx).getType() === DocumentApp.ElementType.PARAGRAPH) {
-        const pTxt = (body.getChild(scanIdx).asParagraph().getText() || '').trim();
-        if (pTxt !== '' && /tegalsari|tanggal|\d{4}/i.test(pTxt)) {
-          body.getChild(scanIdx).asParagraph().setSpacingBefore(4);
-          body.getChild(scanIdx).asParagraph().setSpacingAfter(2);
-          scanIdx--;
-        }
-      }
-      // Hapus baris-baris kosong berlebih di atasnya (sisakan 0-1 baris kosong)
-      let emptyAbove = 0;
-      while (scanIdx >= 0 && body.getChild(scanIdx).getType() === DocumentApp.ElementType.PARAGRAPH) {
-        const p = body.getChild(scanIdx).asParagraph();
-        if ((p.getText() || '').trim() === '') {
-          emptyAbove++;
-          if (emptyAbove > 1) {
-            body.removeChild(p);
-          } else {
-            p.setSpacingBefore(0);
-            p.setSpacingAfter(0);
-          }
-          scanIdx--;
-        } else {
-          break;
-        }
-      }
-    } catch (eAbove) {}
-
-    let prevRowWasEmpty = false;
     for (let r = 0; r < numRows; r++) {
       const row = tbl.getRow(r);
+      // Cek apakah baris ini baris kosong pemisah ruang tanda tangan
       let rowHasText = false;
       for (let c = 0; c < numCols; c++) {
         if ((row.getCell(c).getText() || '').trim() !== '') {
@@ -1792,40 +1943,27 @@ function compactSignatureBlocksInDoc(body) {
         }
       }
 
-      if (!rowHasText) {
-        // Gabungkan beberapa baris kosong berurutan menjadi 3 baris kosong lega (~1.6 cm untuk TTD & stempel)
-        if (!prevRowWasEmpty) {
-          for (let c = 0; c < numCols; c++) {
-            const pBlank = row.getCell(c).getChild(0);
-            if (pBlank && pBlank.getType() === DocumentApp.ElementType.PARAGRAPH) {
-              for (let b = 0; b < 3; b++) {
-                colParas[c].push(pBlank.copy());
-              }
-            }
+      for (let c = 0; c < numCols; c++) {
+        const cell = row.getCell(c);
+        const childCount = cell.getNumChildren();
+        if (!rowHasText) {
+          // Baris ruang tanda tangan: tambahkan 2 baris kosong yang rapi (cukup untuk TTD)
+          const pBlank = cell.getChild(0);
+          if (pBlank && pBlank.getType() === DocumentApp.ElementType.PARAGRAPH) {
+            colParas[c].push(pBlank.copy());
+            colParas[c].push(pBlank.copy());
           }
-        }
-        prevRowWasEmpty = true;
-      } else {
-        prevRowWasEmpty = false;
-        for (let c = 0; c < numCols; c++) {
-          const cell = row.getCell(c);
-          const childCount = cell.getNumChildren();
+        } else {
           for (let ch = 0; ch < childCount; ch++) {
             const child = cell.getChild(ch);
             if (child.getType() === DocumentApp.ElementType.PARAGRAPH) {
               const txt = (child.asParagraph().getText() || '').trim();
+              // Lewati paragraf kosong berlebih di dalam sel yang sudah ada teksnya
               if (txt === '' && childCount > 1) continue;
               colParas[c].push(child.copy());
             }
           }
         }
-      }
-    }
-
-    // Pangkas baris kosong di paling bawah tiap kolom agar tidak menambah tinggi tak perlu
-    for (let c = 0; c < numCols; c++) {
-      while (colParas[c].length > 1 && (colParas[c][colParas[c].length - 1].asParagraph().getText() || '').trim() === '') {
-        colParas[c].pop();
       }
     }
 
@@ -1836,20 +1974,20 @@ function compactSignatureBlocksInDoc(body) {
     for (let c = 0; c < numCols; c++) {
       const targetCell = targetRow.getCell(c);
       try {
-        targetCell.setPaddingTop(1);
-        targetCell.setPaddingBottom(1);
+        targetCell.setPaddingTop(2);
+        targetCell.setPaddingBottom(2);
       } catch (ePad) {}
 
       const items = colParas[c];
       if (items.length === 0) continue;
 
+      // Hapus isi lama targetCell lalu masukkan semua paragraf yang sudah dikumpulkan
       targetCell.clear();
       for (let k = 0; k < items.length; k++) {
         const appended = targetCell.appendParagraph(items[k]);
         try {
           appended.setSpacingBefore(0);
-          appended.setSpacingAfter(0);
-          appended.setLineSpacing(1.05);
+          appended.setSpacingAfter(1);
         } catch (eSp) {}
       }
       // Hapus paragraf kosong bawaan pertama hasil clear()
@@ -1934,6 +2072,16 @@ function protectSignatureViaDocsApi(docId) {
             fields: 'preventOverflow'
           }
         });
+        // Kunci semua paragraf di dalam tabel tanda tangan agar antar-baris tidak terpecah
+        if (item.startIndex && item.endIndex && item.endIndex > item.startIndex) {
+          requests.push({
+            updateParagraphStyle: {
+              range: { startIndex: item.startIndex, endIndex: item.endIndex - 1 },
+              paragraphStyle: { keepLinesTogether: true, keepWithNext: true },
+              fields: 'keepLinesTogether,keepWithNext'
+            }
+          });
+        }
       }
     } else if (item.paragraph) {
       const pText = extractElemText(item);

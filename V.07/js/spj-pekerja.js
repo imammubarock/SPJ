@@ -772,7 +772,8 @@
 
                 const btnEdit = canEditSpjPekerja ? `<button onclick="editSpjPekerja('${item.id}')" class="p-1 text-blue-500 hover:text-blue-800 hover:bg-blue-50 rounded" title="Edit"><i class="fa-solid fa-pen"></i></button>` : '';
                 const btnDel = canDelete ? `<button onclick="deleteItem('workers', '${item.id}', 'spj-pekerja')" class="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded" title="Hapus"><i class="fa-solid fa-trash-can"></i></button>` : '';
-                const btnPdf = perms.canCreatePdf ? `<button onclick="printCloudPDF('spj_pekerja', '${item.id}')" class="p-1 text-rose-600 hover:text-rose-900 hover:bg-slate-100 rounded" title="Cetak PDF"><i class="fa-solid fa-file-pdf text-sm"></i></button>` : '';
+                const btnDraft = perms.canCreatePdf ? `<button onclick="openDraftDocWorkflow('spj_pekerja', '${item.id}')" class="p-1 text-blue-600 hover:text-blue-900 hover:bg-blue-50 rounded" title="Atur Draf di Google Docs dulu sebelum jadi PDF"><i class="fa-solid fa-file-pen text-sm"></i></button>` : '';
+                const btnPdf = perms.canCreatePdf ? `<button onclick="printCloudPDF('spj_pekerja', '${item.id}')" class="p-1 text-rose-600 hover:text-rose-900 hover:bg-slate-100 rounded" title="Cetak PDF Langsung"><i class="fa-solid fa-file-pdf text-sm"></i></button>` : '';
 
                 body.innerHTML += `
                     <tr class="hover:bg-slate-50 transition-colors">
@@ -796,6 +797,7 @@
                         <td class="p-3 text-center">
                             <div class="flex items-center justify-center gap-1">
                                 <button onclick="viewPDF('spj_pekerja', '${item.id}')" class="p-1 text-indigo-600 hover:text-indigo-950 hover:bg-slate-100 rounded" title="Lihat Pratinjau"><i class="fa-solid fa-eye text-sm"></i></button>
+                                ${btnDraft}
                                 ${btnPdf}
                                 ${btnEdit}
                                 ${btnDel}
@@ -856,4 +858,101 @@
             onSpjPekerjaProyekChange();
 
             openModal('modal-spj-pekerja');
+        }
+
+        // ==================== WORKFLOW ATUR DRAF GOOGLE DOCS SEBELUM PDF FINAL ====================
+        window._activeDraftWorkflow = null;
+
+        function openDraftDocWorkflow(type, id) {
+            const perms = getCurrentUserPermissions();
+            if (currentUser && !perms.canCreatePdf) {
+                showToast(`Peran ${perms.label} tidak memiliki hak membuat dokumen PDF.`, 'error');
+                return;
+            }
+            if (isActiveYearLocked()) {
+                showToast('Tahun Anggaran ' + currentActiveYear + ' sedang DIKUNCI (Mode Arsip).', 'warning');
+                return;
+            }
+
+            const item = (type === 'spj_pekerja') ? (appState.workers || []).find(w => w.id === id) : null;
+            const label = item ? `${item.no || '-'} — ${item.proyek || item.kegiatan || ''}` : id;
+            const userRole = currentUser ? (currentUser.role || '') : '';
+
+            showLoading(true, 'Menyiapkan Draf Google Docs...');
+            google.script.run
+                .withSuccessHandler(function (res) {
+                    showLoading(false);
+                    if (res && res.success && res.draftId && res.draftUrl) {
+                        window._activeDraftWorkflow = {
+                            type: type,
+                            id: id,
+                            draftId: res.draftId,
+                            draftUrl: res.draftUrl,
+                            label: label
+                        };
+                        const subEl = document.getElementById('draft-wf-subtitle');
+                        if (subEl) subEl.textContent = label;
+                        openModal('modal-draft-pdf-workflow');
+                        window.open(res.draftUrl, '_blank', 'noopener,noreferrer');
+                        showToast('Draf Google Docs berhasil dibuat! Silakan atur halamannya lalu klik Jadikan PDF Final.', 'success');
+                    } else {
+                        showToast((res && res.message) || 'Gagal membuat draf Google Docs.', 'error');
+                    }
+                })
+                .withFailureHandler(function (err) {
+                    showLoading(false);
+                    showToast('Error membuat draf Google Docs: ' + err.toString(), 'error');
+                })
+                .createDraftDoc(type, id, userRole);
+        }
+
+        function reopenActiveDraftDoc() {
+            const wf = window._activeDraftWorkflow;
+            if (!wf || !wf.draftUrl) return;
+            window.open(wf.draftUrl, '_blank', 'noopener,noreferrer');
+        }
+
+        function finalizeActiveDraftToPdf() {
+            const wf = window._activeDraftWorkflow;
+            if (!wf || !wf.draftId) {
+                closeModal('modal-draft-pdf-workflow');
+                return;
+            }
+            const userRole = currentUser ? (currentUser.role || '') : '';
+            showLoading(true, 'Mengonversi Draf Google Docs ke PDF Final...');
+            google.script.run
+                .withSuccessHandler(function (res) {
+                    showLoading(false);
+                    if (res && res.success && res.pdfUrl) {
+                        window._activeDraftWorkflow = null;
+                        closeModal('modal-draft-pdf-workflow');
+                        showToast('PDF Final berhasil dibuat dari draf yang sudah Anda atur!', 'success');
+                        openPdfInNewTab(res.pdfUrl);
+                        refreshCloudData();
+                    } else {
+                        showToast((res && res.message) || 'Gagal mengonversi draf ke PDF.', 'error');
+                    }
+                })
+                .withFailureHandler(function (err) {
+                    showLoading(false);
+                    showToast('Gagal finalisasi PDF: ' + err.toString(), 'error');
+                })
+                .finalizeDraftToPdf(wf.type, wf.id, wf.draftId, userRole);
+        }
+
+        function cancelActiveDraftDoc() {
+            const wf = window._activeDraftWorkflow;
+            if (!wf || !wf.draftId) {
+                closeModal('modal-draft-pdf-workflow');
+                return;
+            }
+            const draftIdToTrash = wf.draftId;
+            window._activeDraftWorkflow = null;
+            closeModal('modal-draft-pdf-workflow');
+            google.script.run
+                .withSuccessHandler(function () {
+                    showToast('Draf sementara dibatalkan dan dihapus ke Sampah Drive.', 'info');
+                })
+                .withFailureHandler(function () {})
+                .discardDraftDoc(draftIdToTrash);
         }
