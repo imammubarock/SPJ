@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salinan Digital SPJ - Desa Tegalsari</title>
+    <link rel="icon" type="image/png" href="./img/logo-desa.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="./config.js"></script>
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+            background: #e2e8f0;
+            color: #0f172a;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: #ffffff;
+            border-bottom: 1px solid #cbd5e1;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .brand img {
+            width: 34px;
+            height: 34px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+        .doc-meta {
+            min-width: 0;
+        }
+        .doc-title-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+        .salinan-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1.5px solid #ef4444;
+            border-radius: 999px;
+            padding: 2px 9px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .doc-no {
+            font-size: 13px;
+            font-weight: 800;
+            color: #0f172a;
+            font-family: monospace;
+        }
+        .doc-sub {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 62vw;
+        }
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn {
+            border: none;
+            border-radius: 6px;
+            padding: 8px 13px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: filter 0.15s, transform 0.1s;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn-primary {
+            background: #dc2626;
+            color: #ffffff;
+        }
+        .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+        .btn-secondary {
+            background: #2c5bf2;
+            color: #ffffff;
+        }
+        .btn-secondary:hover:not(:disabled) { filter: brightness(1.08); }
+        .viewer-wrap {
+            flex: 1;
+            padding: 18px 12px 36px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+        .status-box {
+            max-width: 500px;
+            width: 100%;
+            margin-top: 40px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-top: 4px solid #dc2626;
+            border-radius: 8px;
+            padding: 28px 22px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+        }
+        .spinner {
+            width: 34px;
+            height: 34px;
+            border: 3.5px solid #fee2e2;
+            border-top-color: #dc2626;
+            border-radius: 50%;
+            margin: 0 auto 14px auto;
+            animation: spin 0.75s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .page-card {
+            background: #ffffff;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+            border-radius: 4px;
+            overflow: hidden;
+            max-width: 100%;
+            position: relative;
+        }
+        .page-card canvas {
+            display: block;
+            max-width: 100%;
+            height: auto !important;
+        }
+        .page-num {
+            text-align: center;
+            font-size: 11px;
+            color: #64748b;
+            font-weight: 600;
+            padding: 6px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+        }
+        @media print {
+            body { background: #ffffff; }
+            .topbar, .page-num { display: none !important; }
+            .viewer-wrap { padding: 0; gap: 0; }
+            .page-card {
+                box-shadow: none;
+                border-radius: 0;
+                page-break-after: always;
+                break-after: page;
+            }
+            .page-card:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <img src="./img/logo-desa.png" alt="Logo Desa Tegalsari">
+            <div class="doc-meta">
+                <div class="doc-title-row">
+                    <span class="salinan-pill"><i class="fa-solid fa-stamp"></i> SALINAN</span>
+                    <span id="lbl-cat" style="font-size:11px;font-weight:700;color:#2c5bf2;">Dokumen SPJ</span>
+                    <span id="lbl-no" class="doc-no">-</span>
+                </div>
+                <div id="lbl-keg" class="doc-sub">Sistem Informasi Laporan Pertanggungjawaban Desa Tegalsari</div>
+            </div>
+        </div>
+        <div class="actions">
+            <button id="btn-download" type="button" class="btn btn-primary" disabled onclick="downloadWatermarkedPdf()">
+                <i class="fa-solid fa-download"></i> <span>Unduh PDF (Salinan)</span>
+            </button>
+            <button id="btn-print" type="button" class="btn btn-secondary" disabled onclick="window.print()">
+                <i class="fa-solid fa-print"></i> <span>Cetak</span>
+            </button>
+        </div>
+    </header>
+
+    <main id="viewer-wrap" class="viewer-wrap">
+        <div id="status-box" class="status-box">
+            <div class="spinner"></div>
+            <div id="status-title" style="font-size:14px;font-weight:800;color:#0f172a;">Memuat Dokumen Salinan PDF...</div>
+            <div id="status-desc" style="font-size:12px;color:#64748b;margin-top:6px;line-height:1.5;">
+                Mengambil arsip PDF dari Google Drive dan menambahkan tanda air merah <strong>"SALINAN"</strong> di setiap halaman.
+            </div>
+        </div>
+    </main>
+
+    <script>
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
+        let watermarkedPdfBytes = null;
+        let downloadedFileName = 'SALINAN_SPJ_DESA.pdf';
+
+        function showError(title, desc) {
+            const box = document.getElementById('status-box');
+            if (!box) return;
+            box.innerHTML = `
+                <div style="font-size:32px;color:#dc2626;margin-bottom:10px;"><i class="fa-solid fa-circle-exclamation"></i></div>
+                <div style="font-size:14px;font-weight:800;color:#0f172a;">${title}</div>
+                <div style="font-size:12px;color:#64748b;margin-top:8px;line-height:1.55;">${desc}</div>
+            `;
+        }
+
+        function base64ToUint8Array(base64) {
+            const binary = atob(base64);
+            const len = binary.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return bytes;
+        }
+
+        async function stampSalinanWatermark(rawBytes) {
+            const { PDFDocument, rgb, degrees, StandardFonts } = PDFLib;
+            const pdfDoc = await PDFDocument.load(rawBytes);
+            const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+            const pages = pdfDoc.getPages();
+
+            pages.forEach((page) => {
+                const { width, height } = page.getSize();
+                const minDim = Math.min(width, height);
+
+                // 1. Watermark diagonal besar warna merah di tengah tiap halaman
+                const bigText = 'SALINAN';
+                const bigSize = Math.max(54, Math.min(96, Math.round(minDim * 0.145)));
+                const textWidth = boldFont.widthOfTextAtSize(bigText, bigSize);
+                const angleRad = (38 * Math.PI) / 180;
+                const centerX = width / 2;
+                const centerY = height / 2;
+                const drawX = centerX - (textWidth / 2) * Math.cos(angleRad) + (bigSize / 3) * Math.sin(angleRad);
+                const drawY = centerY - (textWidth / 2) * Math.sin(angleRad) - (bigSize / 3) * Math.cos(angleRad);
+
+                page.drawText(bigText, {
+                    x: drawX,
+                    y: drawY,
+                    size: bigSize,
+                    font: boldFont,
+                    color: rgb(0.86, 0.12, 0.12),
+                    opacity: 0.24,
+                    rotate: degrees(38)
+                });
+
+                // 2. Stempel kotak merah "SALINAN" di pojok kanan atas tiap halaman
+                const stampText = 'SALINAN';
+                const stampSize = 11;
+                const stampW = boldFont.widthOfTextAtSize(stampText, stampSize) + 18;
+                const stampH = 20;
+                const boxX = width - stampW - 18;
+                const boxY = height - stampH - 16;
+
+                page.drawRectangle({
+                    x: boxX,
+                    y: boxY,
+                    width: stampW,
+                    height: stampH,
+                    borderColor: rgb(0.86, 0.12, 0.12),
+                    borderWidth: 1.5,
+                    color: rgb(1, 0.95, 0.95),
+                    opacity: 0.85,
+                    borderOpacity: 0.85
+                });
+
+                page.drawText(stampText, {
+                    x: boxX + 9,
+                    y: boxY + 5.5,
+                    size: stampSize,
+                    font: boldFont,
+                    color: rgb(0.86, 0.12, 0.12),
+                    opacity: 0.9
+                });
+            });
+
+            return await pdfDoc.save();
+        }
+
+        async function renderPdfPages(pdfBytes) {
+            const wrap = document.getElementById('viewer-wrap');
+            const loadingTask = pdfjsLib.getDocument({ data: pdfBytes.slice(0) });
+            const pdf = await loadingTask.promise;
+
+            wrap.innerHTML = '';
+            const totalPages = pdf.numPages;
+
+            for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+                const page = await pdf.getPage(pageNum);
+                const dpr = Math.min(window.devicePixelRatio || 1.5, 2.2);
+                const baseViewport = page.getViewport({ scale: 1 });
+                const targetWidth = Math.min(window.innerWidth - 28, 860);
+                const cssScale = Math.max(0.8, targetWidth / baseViewport.width);
+                const viewport = page.getViewport({ scale: cssScale * dpr });
+
+                const card = document.createElement('div');
+                card.className = 'page-card';
+                card.style.width = Math.round(baseViewport.width * cssScale) + 'px';
+
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(viewport.width);
+                canvas.height = Math.round(viewport.height);
+                canvas.style.width = Math.round(baseViewport.width * cssScale) + 'px';
+                canvas.style.height = Math.round(baseViewport.height * cssScale) + 'px';
+
+                const ctx = canvas.getContext('2d');
+                await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+
+                const footer = document.createElement('div');
+                footer.className = 'page-num';
+                footer.textContent = `Halaman ${pageNum} dari ${totalPages} — SALINAN DIGITAL`;
+
+                card.appendChild(canvas);
+                card.appendChild(footer);
+                wrap.appendChild(card);
+            }
+        }
+
+        function downloadWatermarkedPdf() {
+            if (!watermarkedPdfBytes) return;
+            const blob = new Blob([watermarkedPdfBytes], { type: 'application/pdf' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = downloadedFileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+        }
+
+        (async function initSalinanViewer() {
+            const params = new URLSearchParams(window.location.search);
+            const fileId = (params.get('id') || '').trim();
+            const docNo = (params.get('no') || '').trim();
+            const docCat = (params.get('cat') || 'Dokumen SPJ').trim();
+            const docKeg = (params.get('keg') || 'Pemerintah Desa Tegalsari').trim();
+
+            document.getElementById('lbl-cat').textContent = docCat;
+            document.getElementById('lbl-no').textContent = docNo || fileId.slice(0, 12);
+            document.getElementById('lbl-keg').textContent = docKeg;
+            if (docNo) {
+                document.title = `SALINAN - ${docCat} ${docNo}`;
+            }
+
+            if (!fileId) {
+                showError('Link QR Code Tidak Lengkap', 'Parameter ID dokumen PDF tidak ditemukan pada tautan QR Code ini.');
+                return;
+            }
+
+            const gasUrl = (window.SIPAB_CONFIG && window.SIPAB_CONFIG.GAS_API_URL) ? window.SIPAB_CONFIG.GAS_API_URL : '';
+            if (!gasUrl) {
+                showError('Konfigurasi Backend Belum Diatur', 'URL Google Apps Script pada config.js belum terisi.');
+                return;
+            }
+
+            try {
+                const resp = await fetch(gasUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'getPdfSalinanBase64',
+                        args: [fileId]
+                    })
+                });
+                const json = await resp.json();
+                if (!json || !json.ok || !json.data || !json.data.success || !json.data.base64) {
+                    const errMsg = (json && ((json.data && json.data.message) || json.error)) || 'Dokumen PDF tidak dapat dimuat dari server.';
+                    showError('Gagal Memuat Salinan PDF', errMsg + '<br><br><span style="font-size:11px;color:#94a3b8;">Pastikan Code.gs terbaru sudah di-deploy (New Version) di Google Apps Script.</span>');
+                    return;
+                }
+
+                const rawFileName = json.data.fileName || `SPJ_${docNo || fileId}.pdf`;
+                downloadedFileName = rawFileName.toUpperCase().startsWith('SALINAN_') ? rawFileName : ('SALINAN_' + rawFileName);
+
+                document.getElementById('status-title').textContent = 'Menambahkan Watermark SALINAN...';
+                const rawBytes = base64ToUint8Array(json.data.base64);
+                watermarkedPdfBytes = await stampSalinanWatermark(rawBytes);
+
+                await renderPdfPages(watermarkedPdfBytes);
+
+                document.getElementById('btn-download').disabled = false;
+                document.getElementById('btn-print').disabled = false;
+            } catch (err) {
+                showError('Terjadi Kesalahan Koneksi', 'Tidak dapat mengambil dokumen PDF: ' + (err && err.message ? err.message : String(err)));
+            }
+        })();
+    </script>
+</body>
+</html>

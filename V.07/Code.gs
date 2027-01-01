@@ -85,7 +85,8 @@ function doPost(e) {
       generateExcelRekap: generateExcelRekap,
       fetchExternalKegiatanSheet: fetchExternalKegiatanSheet,
       importExternalKegiatanBatch: importExternalKegiatanBatch,
-      rapikanDanBersihkanDrivePdf: rapikanDanBersihkanDrivePdf
+      rapikanDanBersihkanDrivePdf: rapikanDanBersihkanDrivePdf,
+      getPdfSalinanBase64: getPdfSalinanBase64
     };
 
     const handler = allowedHandlers[action];
@@ -4124,6 +4125,66 @@ function rapikanDanBersihkanDrivePdf() {
     return {
       success: false,
       message: 'Gagal merapikan Drive PDF: ' + err.toString()
+    };
+  }
+}
+
+/**
+ * Mengambil isi PDF (base64) khusus untuk penampil QR Code (salinan.html)
+ * agar browser dapat menempelkan watermark merah "SALINAN" di tiap halaman
+ * tanpa mengubah file PDF asli di Google Drive.
+ * Keamanan: hanya mengizinkan file PDF di dalam FOLDER_PDF_ID atau subfoldernya.
+ */
+function getPdfSalinanBase64(fileId) {
+  try {
+    const cleanId = String(fileId || '').trim();
+    if (!/^[a-zA-Z0-9_-]{15,80}$/.test(cleanId)) {
+      return { success: false, message: 'ID file PDF tidak valid.' };
+    }
+
+    const file = DriveApp.getFileById(cleanId);
+    if (file.isTrashed()) {
+      return { success: false, message: 'Dokumen PDF sudah dihapus atau berada di Sampah Drive.' };
+    }
+
+    // Validasi bahwa file berada di dalam FOLDER_PDF_ID atau salah satu subfoldernya
+    const allowedFolderIds = {};
+    allowedFolderIds[FOLDER_PDF_ID] = true;
+    try {
+      const rootFolder = DriveApp.getFolderById(FOLDER_PDF_ID);
+      const subIt = rootFolder.getFolders();
+      while (subIt.hasNext()) {
+        allowedFolderIds[subIt.next().getId()] = true;
+      }
+    } catch (eSub) {}
+
+    let isAllowed = false;
+    const parents = file.getParents();
+    while (parents.hasNext()) {
+      if (allowedFolderIds[parents.next().getId()]) {
+        isAllowed = true;
+        break;
+      }
+    }
+    if (!isAllowed) {
+      return { success: false, message: 'Akses ditolak: file tidak berada dalam folder arsip SPJ.' };
+    }
+
+    const blob = file.getBlob();
+    const mime = blob.getContentType() || 'application/pdf';
+    const pdfBlob = mime === 'application/pdf' ? blob : blob.getAs('application/pdf');
+    const bytes = pdfBlob.getBytes();
+
+    return {
+      success: true,
+      fileName: file.getName(),
+      mimeType: 'application/pdf',
+      base64: Utilities.base64Encode(bytes)
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message: 'Gagal mengambil dokumen PDF: ' + err.toString()
     };
   }
 }

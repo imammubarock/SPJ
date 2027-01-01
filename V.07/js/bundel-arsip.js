@@ -173,6 +173,31 @@
             };
         }
 
+        function _extractDriveFileId(url) {
+            const s = String(url || '').trim();
+            if (!s) return '';
+            const m1 = s.match(/\/d\/([a-zA-Z0-9_-]{15,80})/);
+            if (m1 && m1[1]) return m1[1];
+            const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]{15,80})/);
+            if (m2 && m2[1]) return m2[1];
+            return '';
+        }
+
+        function buildSalinanQrUrl(doc, keg) {
+            const fileId = _extractDriveFileId(doc.pdfUrl || doc.directUrl);
+            if (!fileId) return doc.directUrl || doc.pdfUrl || '';
+            try {
+                const u = new URL('./salinan.html', window.location.href);
+                u.searchParams.set('id', fileId);
+                if (doc.no) u.searchParams.set('no', doc.no);
+                if (doc.catLabel) u.searchParams.set('cat', doc.catLabel);
+                if (keg && keg.nama) u.searchParams.set('keg', keg.nama);
+                return u.href;
+            } catch (e) {
+                return doc.directUrl || doc.pdfUrl || '';
+            }
+        }
+
         function generateQrDataUrl(text, size) {
             const qrSize = size || 132;
             if (typeof QRCode === 'undefined' || !text) return '';
@@ -307,15 +332,18 @@
             }
             qrEmpty.classList.add('hidden');
             qrGrid.innerHTML = data.pdfReadyDocs.map((d, idx) => {
-                const qrDataUrl = generateQrDataUrl(d.directUrl, 136);
+                const qrTargetUrl = buildSalinanQrUrl(d, data.keg);
+                const qrDataUrl = generateQrDataUrl(qrTargetUrl, 136);
                 const tglFmt = d.tanggal ? formatDateIndonesia(d.tanggal) : '-';
-                const safeUrl = _bundelEsc(d.directUrl);
+                const safeOrigUrl = _bundelEsc(d.directUrl);
+                const safeSalinanUrl = _bundelEsc(qrTargetUrl);
                 return `
                     <div class="border border-slate-200 rounded-lg p-3.5 bg-white hover:border-blue-300 hover:shadow-sm transition-all flex items-start gap-3.5">
-                        <div class="flex-shrink-0 p-1.5 bg-white border border-slate-200 rounded-md shadow-xs">
+                        <div class="flex-shrink-0 p-1.5 bg-white border border-slate-200 rounded-md shadow-xs text-center">
                             ${qrDataUrl
                                 ? `<img src="${qrDataUrl}" alt="QR ${_bundelEsc(d.no)}" class="w-[88px] h-[88px] block">`
                                 : `<div class="w-[88px] h-[88px] flex items-center justify-center bg-slate-50 text-slate-300"><i class="fa-solid fa-qrcode text-2xl"></i></div>`}
+                            <span class="block text-[8.5px] font-extrabold text-rose-600 tracking-wider mt-1 uppercase">Watermark Salinan</span>
                         </div>
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center justify-between gap-1 mb-1">
@@ -324,11 +352,16 @@
                             </div>
                             <p class="font-bold text-slate-800 font-mono text-[11px] truncate" title="${_bundelEsc(d.no)}">${_bundelEsc(d.no)}</p>
                             <p class="text-[11px] text-slate-600 line-clamp-2 mt-0.5 leading-snug">${_bundelEsc(d.uraian)}</p>
-                            <div class="flex items-center justify-between mt-2 pt-1.5 border-t border-slate-100">
+                            <div class="flex items-center justify-between gap-2 mt-2 pt-1.5 border-t border-slate-100">
                                 <span class="text-[10px] text-slate-400">${tglFmt}</span>
-                                <button type="button" onclick="openPdfInNewTab('${safeUrl}')" class="text-[10.5px] font-bold text-[#2c5bf2] hover:underline flex items-center gap-1">
-                                    Buka PDF <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
-                                </button>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="window.open('${safeSalinanUrl}', '_blank', 'noopener,noreferrer')" class="text-[10.5px] font-bold text-rose-600 hover:underline flex items-center gap-1" title="Uji buka tampilan QR (dengan watermark merah SALINAN)">
+                                        Salinan <i class="fa-solid fa-stamp text-[9px]"></i>
+                                    </button>
+                                    <button type="button" onclick="openPdfInNewTab('${safeOrigUrl}')" class="text-[10.5px] font-bold text-[#2c5bf2] hover:underline flex items-center gap-1" title="Buka file asli di Drive">
+                                        Asli <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -470,12 +503,12 @@
             const qrCardsHtml = data.pdfReadyDocs.length === 0
                 ? `<div style="padding:28px;text-align:center;border:1.5px dashed #cbd5e1;border-radius:8px;color:#64748b;">Belum ada arsip PDF Google Drive yang terhubung untuk kegiatan ini.</div>`
                 : `<div class="qr-grid">` + data.pdfReadyDocs.map((d, idx) => {
-                    const qrSrc = generateQrDataUrl(d.directUrl, 160);
+                    const qrSrc = generateQrDataUrl(buildSalinanQrUrl(d, k), 160);
                     return `
                         <div class="qr-card">
                             <div class="qr-card-left">
                                 <img src="${qrSrc}" alt="QR ${_bundelEsc(d.no)}" class="qr-img">
-                                <div class="qr-scan-hint">Pindai QR PDF</div>
+                                <div class="qr-scan-hint">Pindai QR Salinan</div>
                             </div>
                             <div class="qr-card-right">
                                 <div class="qr-card-head">
