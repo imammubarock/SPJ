@@ -1333,3 +1333,97 @@
                 })
                 .rapikanDanBersihkanDrivePdf();
         }
+
+        // ==================== THEME & ACCENT COLOR CONTROLLER ====================
+        const SPJ_THEME_STORAGE_KEY = 'sipab_theme_prefs';
+
+        function getSpjThemePrefs() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(SPJ_THEME_STORAGE_KEY) || '{}');
+                return {
+                    style: raw.style || 'classic',
+                    accent: raw.accent || 'blue',
+                    sidebar: raw.sidebar || 'light'
+                };
+            } catch (e) {
+                return { style: 'classic', accent: 'blue', sidebar: 'light' };
+            }
+        }
+
+        function syncThemePopoverUI(prefs) {
+            const p = prefs || getSpjThemePrefs();
+            document.querySelectorAll('#theme-switcher-popover .theme-style-opt').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-theme-style') === p.style);
+            });
+            document.querySelectorAll('#theme-switcher-popover .theme-accent-dot').forEach(btn => {
+                const isAct = btn.getAttribute('data-theme-accent') === p.accent;
+                btn.classList.toggle('active', isAct);
+                btn.innerHTML = isAct ? '<i class="fa-solid fa-check"></i>' : '';
+            });
+            document.querySelectorAll('#theme-switcher-popover .theme-sidebar-opt').forEach(btn => {
+                const isAct = btn.getAttribute('data-theme-sidebar') === p.sidebar;
+                btn.classList.toggle('active', isAct);
+                btn.style.borderColor = isAct ? 'var(--spj-accent)' : '';
+                btn.style.background = isAct ? 'var(--spj-accent-soft)' : '';
+                btn.style.color = isAct ? 'var(--spj-accent)' : '';
+            });
+        }
+
+        function applySpjTheme(prefs) {
+            const p = {
+                style: (prefs && prefs.style) || 'classic',
+                accent: (prefs && prefs.accent) || 'blue',
+                sidebar: (prefs && prefs.sidebar) || 'light'
+            };
+            document.documentElement.setAttribute('data-spj-style', p.style);
+            document.documentElement.setAttribute('data-spj-accent', p.accent);
+            document.documentElement.setAttribute('data-spj-sidebar', p.sidebar);
+            try {
+                localStorage.setItem(SPJ_THEME_STORAGE_KEY, JSON.stringify(p));
+            } catch (e) {}
+            syncThemePopoverUI(p);
+        }
+
+        function toggleThemePopover(ev) {
+            if (ev) ev.stopPropagation();
+            const pop = document.getElementById('theme-switcher-popover');
+            if (!pop) return;
+            const willOpen = pop.classList.contains('hidden');
+            pop.classList.toggle('hidden', !willOpen);
+            if (willOpen) syncThemePopoverUI();
+        }
+
+        function setSpjThemeStyle(style) {
+            const p = getSpjThemePrefs();
+            p.style = style;
+            applySpjTheme(p);
+        }
+
+        function setSpjThemeAccent(accent) {
+            const p = getSpjThemePrefs();
+            p.accent = accent;
+            applySpjTheme(p);
+        }
+
+        function setSpjThemeSidebar(sidebar) {
+            const p = getSpjThemePrefs();
+            p.sidebar = sidebar;
+            applySpjTheme(p);
+        }
+
+        function resetSpjTheme() {
+            applySpjTheme({ style: 'classic', accent: 'blue', sidebar: 'light' });
+            showToast('Tema dikembalikan ke standar Flash Able (Royal Blue).', 'info');
+        }
+
+        document.addEventListener('click', function (ev) {
+            const wrap = document.getElementById('theme-switcher-wrap');
+            const pop = document.getElementById('theme-switcher-popover');
+            if (wrap && pop && !pop.classList.contains('hidden') && !wrap.contains(ev.target)) {
+                pop.classList.add('hidden');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            applySpjTheme(getSpjThemePrefs());
+        });

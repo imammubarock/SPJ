@@ -45,13 +45,17 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="./css/style.css?v=4.4.0">
+    <link rel="stylesheet" href="./css/style.css?v=4.5.0">
     <script>
-        // Cegah flash halaman login saat refresh jika sesi admin masih tersimpan
+        // Cegah flash halaman login & terapkan tema tersimpan sejak awal
         try {
             if (sessionStorage.getItem('sipab_user') || localStorage.getItem('sipab_user')) {
                 document.documentElement.classList.add('has-saved-session');
             }
+            var savedTheme = JSON.parse(localStorage.getItem('sipab_theme_prefs') || '{}');
+            document.documentElement.setAttribute('data-spj-style', savedTheme.style || 'classic');
+            document.documentElement.setAttribute('data-spj-accent', savedTheme.accent || 'blue');
+            document.documentElement.setAttribute('data-spj-sidebar', savedTheme.sidebar || 'light');
         } catch (e) {}
     </script>
 </head>
@@ -558,6 +562,83 @@
                         style="background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;">
                         WIB
                     </span>
+                    <!-- Pemilih Tema & Warna Aksen -->
+                    <div class="relative" id="theme-switcher-wrap">
+                        <button type="button" id="btn-theme-switcher" onclick="toggleThemePopover(event)"
+                            title="Ganti Tema & Warna Aksen"
+                            class="text-xs px-2.5 py-1.5 rounded font-bold flex items-center gap-1.5 border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 shadow-sm transition-colors">
+                            <i class="fa-solid fa-palette" style="color:var(--spj-accent, #2c5bf2);"></i>
+                            <span class="hidden xl:inline text-[11px]">Tema</span>
+                        </button>
+                        <div id="theme-switcher-popover"
+                            class="hidden absolute right-0 mt-2 w-72 bg-white rounded-lg shadow-xl border border-slate-200 p-4 z-50 text-left">
+                            <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-200">
+                                <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-swatchbook" style="color:var(--spj-accent, #2c5bf2);"></i>
+                                    Tema &amp; Warna Aksen
+                                </span>
+                                <button type="button" onclick="resetSpjTheme()"
+                                    class="text-[10.5px] font-semibold text-slate-400 hover:text-rose-600 transition-colors">
+                                    Reset
+                                </button>
+                            </div>
+
+                            <!-- 4 Gaya Tema -->
+                            <div class="mb-3.5">
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Gaya Tampilan</p>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button type="button" data-theme-style="classic" onclick="setSpjThemeStyle('classic')"
+                                        class="theme-style-opt px-2.5 py-2 rounded border border-slate-200 text-left transition-all hover:border-blue-300">
+                                        <span class="block text-[11px] font-bold text-slate-800">Flash Able</span>
+                                        <span class="block text-[9.5px] text-slate-400">Bootstrap 4 tegas</span>
+                                    </button>
+                                    <button type="button" data-theme-style="dark" onclick="setSpjThemeStyle('dark')"
+                                        class="theme-style-opt px-2.5 py-2 rounded border border-slate-200 text-left transition-all hover:border-blue-300">
+                                        <span class="block text-[11px] font-bold text-slate-800">Dark Pro</span>
+                                        <span class="block text-[9.5px] text-slate-400">Mode gelap teduh</span>
+                                    </button>
+                                    <button type="button" data-theme-style="modern" onclick="setSpjThemeStyle('modern')"
+                                        class="theme-style-opt px-2.5 py-2 rounded border border-slate-200 text-left transition-all hover:border-blue-300">
+                                        <span class="block text-[11px] font-bold text-slate-800">Soft Modern</span>
+                                        <span class="block text-[9.5px] text-slate-400">Minimalis membulat</span>
+                                    </button>
+                                    <button type="button" data-theme-style="compact" onclick="setSpjThemeStyle('compact')"
+                                        class="theme-style-opt px-2.5 py-2 rounded border border-slate-200 text-left transition-all hover:border-blue-300">
+                                        <span class="block text-[11px] font-bold text-slate-800">Compact Office</span>
+                                        <span class="block text-[9.5px] text-slate-400">Padat muat banyak</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 6 Warna Aksen -->
+                            <div class="mb-3.5">
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Warna Aksen</p>
+                                <div class="flex items-center justify-between gap-2 px-1">
+                                    <button type="button" data-theme-accent="blue" onclick="setSpjThemeAccent('blue')" title="Royal Blue" class="theme-accent-dot" style="background:#2c5bf2;"></button>
+                                    <button type="button" data-theme-accent="emerald" onclick="setSpjThemeAccent('emerald')" title="Emerald Desa" class="theme-accent-dot" style="background:#059669;"></button>
+                                    <button type="button" data-theme-accent="indigo" onclick="setSpjThemeAccent('indigo')" title="Indigo Elegan" class="theme-accent-dot" style="background:#4f46e5;"></button>
+                                    <button type="button" data-theme-accent="teal" onclick="setSpjThemeAccent('teal')" title="Teal Ocean" class="theme-accent-dot" style="background:#0d9488;"></button>
+                                    <button type="button" data-theme-accent="crimson" onclick="setSpjThemeAccent('crimson')" title="Crimson Tegas" class="theme-accent-dot" style="background:#dc2626;"></button>
+                                    <button type="button" data-theme-accent="amber" onclick="setSpjThemeAccent('amber')" title="Amber Hangat" class="theme-accent-dot" style="background:#d97706;"></button>
+                                </div>
+                            </div>
+
+                            <!-- Gaya Sidebar -->
+                            <div>
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Warna Sidebar</p>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button type="button" data-theme-sidebar="light" onclick="setSpjThemeSidebar('light')"
+                                        class="theme-sidebar-opt px-2.5 py-1.5 rounded border border-slate-200 text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1.5">
+                                        <i class="fa-regular fa-sun text-amber-500"></i> Terang
+                                    </button>
+                                    <button type="button" data-theme-sidebar="dark" onclick="setSpjThemeSidebar('dark')"
+                                        class="theme-sidebar-opt px-2.5 py-1.5 rounded border border-slate-200 text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1.5">
+                                        <i class="fa-solid fa-moon text-indigo-500"></i> Gelap
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     <button onclick="refreshCloudData()"
                         class="text-[11px] text-white px-3 py-1.5 rounded font-semibold flex items-center gap-1 shadow-sm transition-all"
                         style="background:#1e3a8a;" onmouseover="this.style.background='#1e40af'"
@@ -628,7 +709,7 @@
     <!-- ==================== MODULAR CLOUD JAVASCRIPT SYSTEM ==================== -->
     <script src="./js/api-bridge.js?v=3.2.1"></script>
     <script src="./js/auth-rbac.js?v=3.2.5"></script>
-    <script src="./js/core-ui.js?v=3.2.5"></script>
+    <script src="./js/core-ui.js?v=3.2.6"></script>
     <script src="./js/dashboard.js?v=3.2.3"></script>
     <script src="./js/master.js?v=3.2.1"></script>
     <script src="./js/lelang.js?v=3.2.3"></script>

@@ -1185,3 +1185,295 @@
             background: linear-gradient(135deg, #b45309 0%, #d97706 100%) !important;
             box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25) !important;
         }
+
+        /* ==================== THEME & ACCENT COLOR SYSTEM (4 TEMA x 6 AKSEN x 2 SIDEBAR) ==================== */
+        :root,
+        html[data-spj-accent="blue"] {
+            --spj-accent: #2c5bf2;
+            --spj-accent-dark: #1e46d1;
+            --spj-accent-soft: #edf2ff;
+            --spj-accent-border: #bfdbfe;
+            --spj-accent-ring: rgba(44, 91, 242, 0.22);
+        }
+        html[data-spj-accent="emerald"] {
+            --spj-accent: #059669;
+            --spj-accent-dark: #047857;
+            --spj-accent-soft: #ecfdf5;
+            --spj-accent-border: #a7f3d0;
+            --spj-accent-ring: rgba(5, 150, 105, 0.22);
+        }
+        html[data-spj-accent="indigo"] {
+            --spj-accent: #4f46e5;
+            --spj-accent-dark: #4338ca;
+            --spj-accent-soft: #eef2ff;
+            --spj-accent-border: #c7d2fe;
+            --spj-accent-ring: rgba(79, 70, 229, 0.22);
+        }
+        html[data-spj-accent="teal"] {
+            --spj-accent: #0d9488;
+            --spj-accent-dark: #0f766e;
+            --spj-accent-soft: #f0fdfa;
+            --spj-accent-border: #99f6e4;
+            --spj-accent-ring: rgba(13, 148, 136, 0.22);
+        }
+        html[data-spj-accent="crimson"] {
+            --spj-accent: #dc2626;
+            --spj-accent-dark: #b91c1c;
+            --spj-accent-soft: #fef2f2;
+            --spj-accent-border: #fecaca;
+            --spj-accent-ring: rgba(220, 38, 38, 0.22);
+        }
+        html[data-spj-accent="amber"] {
+            --spj-accent: #d97706;
+            --spj-accent-dark: #b45309;
+            --spj-accent-soft: #fffbeb;
+            --spj-accent-border: #fde68a;
+            --spj-accent-ring: rgba(217, 119, 6, 0.22);
+        }
+
+        /* Pemetaan Warna Aksen ke Elemen Kunci */
+        #sidebar > div:first-child {
+            background: var(--spj-accent) !important;
+        }
+        #sidebar .nav-section-title,
+        #breadcrumb-title,
+        header button[onclick="toggleSidebar()"],
+        .nav-btn.nav-active,
+        .nav-btn.nav-active i,
+        .nav-btn:hover,
+        .nav-btn:hover i,
+        .side-sub-btn.side-sub-active,
+        .sub-master-btn.sub-active {
+            color: var(--spj-accent) !important;
+        }
+        #sidebar-active-indicator {
+            background: var(--spj-accent-soft) !important;
+            border-left-color: var(--spj-accent) !important;
+        }
+        #master-subtab-indicator {
+            background: var(--spj-accent) !important;
+        }
+        main .border-t-2.border-blue-600 {
+            border-top-color: var(--spj-accent) !important;
+        }
+        header button[onclick="refreshCloudData()"] {
+            background: var(--spj-accent) !important;
+        }
+        header button[onclick="refreshCloudData()"]:hover {
+            background: var(--spj-accent-dark) !important;
+        }
+        main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+        main select:focus,
+        main textarea:focus {
+            border-color: var(--spj-accent) !important;
+            box-shadow: 0 0 0 3px var(--spj-accent-ring) !important;
+        }
+
+        /* Sidebar Gelap (dapat dikombinasikan dengan tema apa pun) */
+        html[data-spj-sidebar="dark"] #sidebar,
+        html[data-spj-style="dark"] #sidebar {
+            background: #162032 !important;
+            border-right-color: #243247 !important;
+        }
+        html[data-spj-sidebar="dark"] #sidebar .nav-btn,
+        html[data-spj-style="dark"] #sidebar .nav-btn {
+            color: #cbd5e1 !important;
+        }
+        html[data-spj-sidebar="dark"] #sidebar .nav-btn i,
+        html[data-spj-style="dark"] #sidebar .nav-btn i {
+            color: #94a3b8 !important;
+        }
+        html[data-spj-sidebar="dark"] #sidebar .nav-btn:hover,
+        html[data-spj-style="dark"] #sidebar .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.06) !important;
+            color: #ffffff !important;
+        }
+        html[data-spj-sidebar="dark"] #sidebar .nav-btn.nav-active,
+        html[data-spj-style="dark"] #sidebar .nav-btn.nav-active {
+            color: #ffffff !important;
+        }
+        html[data-spj-sidebar="dark"] #sidebar .nav-btn.nav-active i,
+        html[data-spj-style="dark"] #sidebar .nav-btn.nav-active i {
+            color: #ffffff !important;
+        }
+        html[data-spj-sidebar="dark"] #sidebar-active-indicator,
+        html[data-spj-style="dark"] #sidebar-active-indicator {
+            background: rgba(255, 255, 255, 0.10) !important;
+            border-left-color: var(--spj-accent) !important;
+        }
+        html[data-spj-sidebar="dark"] #sidebar .nav-count-badge,
+        html[data-spj-style="dark"] #sidebar .nav-count-badge {
+            background: #243247 !important;
+            color: #e2e8f0 !important;
+        }
+        html[data-spj-sidebar="dark"] #sidebar .side-sub-btn,
+        html[data-spj-style="dark"] #sidebar .side-sub-btn {
+            color: #94a3b8 !important;
+        }
+        html[data-spj-sidebar="dark"] #sidebar .side-sub-btn:hover,
+        html[data-spj-sidebar="dark"] #sidebar .side-sub-btn.side-sub-active,
+        html[data-spj-style="dark"] #sidebar .side-sub-btn:hover,
+        html[data-spj-style="dark"] #sidebar .side-sub-btn.side-sub-active {
+            background: rgba(255, 255, 255, 0.08) !important;
+            color: #ffffff !important;
+        }
+        html[data-spj-sidebar="dark"] #sidebar > div:last-child,
+        html[data-spj-style="dark"] #sidebar > div:last-child {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+            color: #94a3b8 !important;
+        }
+        html[data-spj-sidebar="dark"] #sidebar > div:last-child p.text-slate-600,
+        html[data-spj-style="dark"] #sidebar > div:last-child p.text-slate-600 {
+            color: #e2e8f0 !important;
+        }
+
+        /* ==================== TEMA 2: DARK PRO (MODE GELAP NYAMAN MATA) ==================== */
+        html[data-spj-style="dark"] body {
+            background: #0f172a !important;
+            color: #e2e8f0 !important;
+        }
+        html[data-spj-style="dark"] header,
+        html[data-spj-style="dark"] footer {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+            color: #e2e8f0 !important;
+        }
+        html[data-spj-style="dark"] header span[style*="color:#475569"],
+        html[data-spj-style="dark"] #nav-user-name {
+            color: #cbd5e1 !important;
+        }
+        html[data-spj-style="dark"] main .bg-white,
+        html[data-spj-style="dark"] [id^="modal-"] > div,
+        html[data-spj-style="dark"] #theme-switcher-popover {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+            color: #e2e8f0 !important;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+        }
+        html[data-spj-style="dark"] main .bg-slate-50,
+        html[data-spj-style="dark"] main .bg-slate-50\/80,
+        html[data-spj-style="dark"] main .bg-slate-100,
+        html[data-spj-style="dark"] main .bg-slate-100\/70 {
+            background: #162032 !important;
+            border-color: #334155 !important;
+        }
+        html[data-spj-style="dark"] main .text-slate-900,
+        html[data-spj-style="dark"] main .text-slate-800,
+        html[data-spj-style="dark"] main .text-slate-700,
+        html[data-spj-style="dark"] #theme-switcher-popover .text-slate-800,
+        html[data-spj-style="dark"] #theme-switcher-popover .text-slate-700 {
+            color: #f1f5f9 !important;
+        }
+        html[data-spj-style="dark"] main .text-slate-600,
+        html[data-spj-style="dark"] main .text-slate-500 {
+            color: #cbd5e1 !important;
+        }
+        html[data-spj-style="dark"] main .text-slate-400 {
+            color: #94a3b8 !important;
+        }
+        html[data-spj-style="dark"] main .border-lte-border,
+        html[data-spj-style="dark"] main .border-slate-200,
+        html[data-spj-style="dark"] main .border-slate-300,
+        html[data-spj-style="dark"] main .divide-lte-border > :not([hidden]) ~ :not([hidden]),
+        html[data-spj-style="dark"] main .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+            border-color: #334155 !important;
+        }
+        html[data-spj-style="dark"] main table thead th {
+            background-color: #162032 !important;
+            color: #cbd5e1 !important;
+            border-bottom-color: #334155 !important;
+        }
+        html[data-spj-style="dark"] main table tbody td {
+            border-color: #293548 !important;
+            color: #e2e8f0 !important;
+        }
+        html[data-spj-style="dark"] main table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.04) !important;
+        }
+        html[data-spj-style="dark"] main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+        html[data-spj-style="dark"] main select,
+        html[data-spj-style="dark"] main textarea {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+            color: #f8fafc !important;
+        }
+        html[data-spj-style="dark"] #dash-ticker-track,
+        html[data-spj-style="dark"] #dash-ticker-track-dup {
+            color: #e2e8f0 !important;
+        }
+
+        /* ==================== TEMA 3: SOFT MODERN (MINIMALIS BULAT LEGA) ==================== */
+        html[data-spj-style="modern"] body {
+            background: #f4f7fc !important;
+        }
+        html[data-spj-style="modern"] main .bg-white {
+            border-radius: 14px !important;
+            border-color: #e6ecf5 !important;
+            box-shadow: 0 6px 22px rgba(15, 23, 42, 0.05) !important;
+        }
+        html[data-spj-style="modern"] .fa-kpi-card {
+            border-radius: 16px !important;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12) !important;
+        }
+        html[data-spj-style="modern"] main button,
+        html[data-spj-style="modern"] header button {
+            border-radius: 10px !important;
+        }
+        html[data-spj-style="modern"] main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+        html[data-spj-style="modern"] main select,
+        html[data-spj-style="modern"] main textarea {
+            border-radius: 10px !important;
+        }
+        html[data-spj-style="modern"] .nav-btn {
+            border-radius: 10px !important;
+        }
+
+        /* ==================== TEMA 4: COMPACT OFFICE (PADAT & TEGAS) ==================== */
+        html[data-spj-style="compact"] body {
+            background: #eaedf2 !important;
+        }
+        html[data-spj-style="compact"] main {
+            padding: 0.85rem 1rem !important;
+        }
+        html[data-spj-style="compact"] main .bg-white {
+            border-radius: 2px !important;
+            border-color: #cbd5e1 !important;
+            box-shadow: none !important;
+        }
+        html[data-spj-style="compact"] .fa-kpi-card {
+            border-radius: 3px !important;
+            padding: 13px 15px !important;
+        }
+        html[data-spj-style="compact"] main table th,
+        html[data-spj-style="compact"] main table td {
+            padding: 0.42rem 0.6rem !important;
+            border: 1px solid #cbd5e1 !important;
+        }
+
+        /* Styling Panel Pemilih Tema */
+        .theme-style-opt.active {
+            border-color: var(--spj-accent) !important;
+            background: var(--spj-accent-soft) !important;
+            color: var(--spj-accent) !important;
+        }
+        .theme-accent-dot {
+            width: 26px;
+            height: 26px;
+            border-radius: 9999px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 10px;
+        }
+        .theme-accent-dot:hover {
+            transform: scale(1.12);
+        }
+        .theme-accent-dot.active {
+            box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--spj-accent);
+            transform: scale(1.08);
+        }
