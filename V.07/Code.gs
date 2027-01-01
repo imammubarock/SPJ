@@ -530,7 +530,7 @@ function importExternalKegiatanBatch(items, userRole) {
     }
 
     const ss = getDatabase();
-    const headers = ['id', 'kode', 'nama', 'pagu', 'sumber', 'pelaksanaId', 'tahun', 'isFisik', 'lokasi', 'paguMaterial', 'paguHok', 'rencanaP', 'rencanaL', 'rencanaT', 'rencanaUnit', 'realisasiP', 'realisasiL', 'realisasiT', 'realisasiUnit'];
+    const headers = ['id', 'kode', 'nama', 'pagu', 'sumber', 'pelaksanaId', 'tahun', 'isFisik', 'lokasi', 'paguMaterial', 'paguHok', 'rencanaP', 'rencanaL', 'rencanaT', 'rencanaUnit', 'realisasiP', 'realisasiL', 'realisasiT', 'realisasiUnit', 'statusPelaksanaan'];
     const sheet = getOrCreateSheet(ss, 'kegiatan', headers);
     const existingList = getSheetDataAsJson('kegiatan', headers);
 
@@ -578,8 +578,12 @@ function importExternalKegiatanBatch(items, userRole) {
       }
       existingKeys.add(dupKey);
 
-      maxSeq++;
-      const kode = 'KEG-' + String(maxSeq).padStart(2, '0');
+      const rawKode = String(it.kode || '').trim();
+      let kode = rawKode;
+      if (!kode || kode === '-') {
+        maxSeq++;
+        kode = 'KEG-' + String(maxSeq).padStart(2, '0');
+      }
       const newObj = {
         id: 'keg-' + nowTs + '-' + i,
         kode: kode,
@@ -587,7 +591,8 @@ function importExternalKegiatanBatch(items, userRole) {
         pagu: pagu,
         sumber: sumber,
         pelaksanaId: pelaksanaId,
-        tahun: tahun
+        tahun: tahun,
+        statusPelaksanaan: 'Aktif'
       };
 
       const rowArr = sheetHeaders.map(h => (newObj[h] !== undefined && newObj[h] !== null ? newObj[h] : ''));

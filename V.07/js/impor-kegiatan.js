@@ -347,6 +347,7 @@
             const idxSumber = parseInt(document.getElementById('imp-map-sumber')?.value ?? '-1', 10);
             const idxPel = parseInt(document.getElementById('imp-map-pelaksana')?.value ?? '-1', 10);
             const idxTahun = parseInt(document.getElementById('imp-map-tahun')?.value ?? '-1', 10);
+            const idxKode = parseInt(document.getElementById('imp-map-kode')?.value ?? '-1', 10);
 
             const defSumber = document.getElementById('imp-default-sumber')?.value || 'DDS (Dana Desa)';
             const defPelId = document.getElementById('imp-default-pelaksana')?.value || '';
@@ -389,8 +390,9 @@
                 const valid = nama.length > 0;
                 const isDuplicate = valid && existingSet.has(nama.toLowerCase() + '||' + String(tahun));
 
-                let kode = '-';
-                if (valid && !isDuplicate) {
+                const rawKode = idxKode >= 0 ? String(row[idxKode] || '').trim() : '';
+                let kode = rawKode || '-';
+                if (valid && !isDuplicate && (!rawKode || rawKode === '-')) {
                     nextSeq++;
                     kode = 'KEG-' + String(nextSeq).padStart(2, '0');
                 }
@@ -479,6 +481,7 @@
             const selected = allItems
                 .filter(it => !it.isDuplicate && extKegiatanState.selectedIndexes.has(it.rowIdx))
                 .map(it => ({
+                    kode: (it.kode && it.kode !== '-') ? it.kode : '',
                     nama: it.nama,
                     pagu: it.pagu,
                     sumber: it.sumber,
