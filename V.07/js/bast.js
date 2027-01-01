@@ -223,7 +223,7 @@
 
             const total = (appState.basts || []).length;
             if (total === 0) {
-                body.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada data BAST terbit.</td></tr>`;
+                body.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada data BAST terbit.</td></tr>`;
                 const badge = document.getElementById('badge-count-bast');
                 if (badge) badge.textContent = '0 data';
                 return;
@@ -265,7 +265,7 @@
             if (filtered.length === 0) {
                 body.innerHTML = `
                     <tr>
-                        <td colspan="6" class="p-8 text-center bg-slate-50/50">
+                        <td colspan="7" class="p-8 text-center bg-slate-50/50">
                             <div class="flex flex-col items-center justify-center text-slate-400">
                                 <i class="fa-solid fa-filter-circle-xmark text-3xl mb-2 text-slate-300"></i>
                                 <p class="text-xs font-semibold text-slate-600">Tidak ada dokumen BAST yang sesuai dengan filter / kata kunci.</p>
@@ -280,7 +280,7 @@
                 return;
             }
 
-            filtered.forEach((item) => {
+            filtered.forEach((item, idx) => {
                 const jenis = item.jenis || 'barang';
                 const jenisLabel = jenis === 'gabungan' ? 'Gabungan' : jenis === 'pekerja' ? 'Pekerja' : 'Barang';
                 const jenisClass = jenis === 'gabungan' ? 'bg-indigo-100 text-indigo-700' : jenis === 'pekerja' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700';
@@ -291,6 +291,7 @@
 
                 body.innerHTML += `
                     <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="p-3 text-center font-mono font-bold text-slate-400">${idx + 1}</td>
                         <td class="p-3">
                             <span class="block font-bold text-purple-700 font-mono text-[11px]">${item.no || '-'}</span>
                             <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${jenisClass}">${jenisLabel}</span>

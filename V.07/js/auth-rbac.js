@@ -317,8 +317,8 @@
             if (!screen) return;
             showLoading(false);
             if (show) {
-                document.documentElement.classList.add('has-saved-session');
-            cancel2FA();
+                document.documentElement.classList.remove('has-saved-session');
+                cancel2FA();
                 screen.classList.remove('hidden');
                 hideLoginError();
                 setLoginLoading(false);
@@ -327,6 +327,7 @@
                 const userInput = document.getElementById('login-username');
                 if (userInput) userInput.focus();
             } else {
+                document.documentElement.classList.add('has-saved-session');
                 screen.classList.add('hidden');
             }
         }
@@ -704,8 +705,7 @@
         function handleVerify2FA(e) {
             if (e) e.preventDefault();
             if (!pending2FAState || !pending2FAState.pendingToken) {
-                document.documentElement.classList.add('has-saved-session');
-            cancel2FA();
+                cancel2FA();
                 showLoginError('Sesi verifikasi tidak ditemukan. Silakan login kembali.');
                 return;
             }
@@ -725,8 +725,7 @@
                         completeLoginSuccess(res.user, pending2FAState.remember);
                     } else {
                         if (res && res.expired) {
-                            document.documentElement.classList.add('has-saved-session');
-            cancel2FA();
+                            cancel2FA();
                         }
                         showLoginError(res ? res.message : 'Kode Google Authenticator tidak valid.');
                         const otpInput = document.getElementById('login-totp-code');

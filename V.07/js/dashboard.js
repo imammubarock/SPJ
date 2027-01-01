@@ -136,19 +136,20 @@
                 });
             }
 
-            // 2. Horizontal Bar Chart: Progres Serapan per Kegiatan
-            const barCanvas = document.getElementById('dash-chart-kegiatan');
+            // 2. Tabel Progres Serapan per Kegiatan (Flash Able Clean Progress Table)
+            const progTbody = document.getElementById('dash-kegiatan-progress-tbody');
             const barWrap = document.getElementById('dash-chart-bar-wrap');
             const barEmpty = document.getElementById('dash-chart-bar-empty');
             const barCount = document.getElementById('dash-chart-bar-count');
-            if (!barCanvas) return;
+            if (!progTbody) return;
 
             if (window.dashKegiatanBarChart) {
-                try { window.dashKegiatanBarChart.destroy(); } catch (e) { }
+                try { window.dashKegiatanBarChart.destroy(); window.dashKegiatanBarChart = null; } catch (e) { }
             }
 
             const kegList = (appState.kegiatan || []).map(function (k) {
                 const usage = getKegiatanBudgetUsage(k.id);
+                const isSkipped = String(k.statusPelaksanaan || 'aktif').toLowerCase() === 'tidak_dilaksanakan';
                 return {
                     id: k.id,
                     kode: k.kode || '',
@@ -156,7 +157,8 @@
                     pagu: usage.pagu,
                     used: usage.used,
                     remaining: usage.remaining,
-                    percent: Number(usage.percent.toFixed(1))
+                    percent: Number(usage.percent.toFixed(1)),
+                    isSkipped: isSkipped
                 };
             });
 
@@ -165,113 +167,65 @@
             if (kegList.length === 0) {
                 if (barWrap) barWrap.classList.add('hidden');
                 if (barEmpty) barEmpty.classList.remove('hidden');
+                progTbody.innerHTML = '';
                 return;
             }
             if (barWrap) barWrap.classList.remove('hidden');
             if (barEmpty) barEmpty.classList.add('hidden');
 
-            // Urutkan berdasarkan persentase serapan tertinggi lalu pagu terbesar (tampilkan maks 8 kegiatan teratas)
-            const topKegs = kegList
-                .sort(function (a, b) { return (b.percent - a.percent) || (b.pagu - a.pagu); })
-                .slice(0, 8);
-
-            const labels = topKegs.map(function (k) {
-                const txt = k.nama.length > 30 ? (k.nama.substring(0, 28) + '...') : k.nama;
-                return txt;
-            });
-            const dataVals = topKegs.map(function (k) { return Math.min(k.percent, 120); });
-            const barColors = topKegs.map(function (k) {
-                if (k.percent > 100) return 'rgba(239, 68, 68, 0.88)';
-                if (k.percent >= 90) return 'rgba(245, 158, 11, 0.88)';
-                if (k.percent > 0) return 'rgba(37, 99, 235, 0.86)';
-                return 'rgba(148, 163, 184, 0.55)';
+            // Urutkan: kegiatan aktif dulu (berdasarkan % serapan tertinggi lalu pagu terbesar), lalu yang tidak dilaksanakan
+            const sortedKegs = kegList.sort(function (a, b) {
+                if (a.isSkipped !== b.isSkipped) return a.isSkipped ? 1 : -1;
+                return (b.percent - a.percent) || (b.pagu - a.pagu);
             });
 
-            window.dashKegiatanBarChart = new Chart(barCanvas, {
-                type: 'bar',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Serapan Anggaran (%)',
-                        data: dataVals,
-                        backgroundColor: barColors,
-                        borderRadius: 8,
-                        borderSkipped: false,
-                        maxBarThickness: 22
-                    }]
-                },
-                options: {
-                    indexAxis: 'y',
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    animation: {
-                        duration: 850,
-                        easing: 'easeOutQuart'
-                    },
-                    onClick: function (evt, elements) {
-                        if (elements && elements.length > 0) {
-                            const idx = elements[0].index;
-                            const targetKeg = topKegs[idx];
-                            if (targetKeg && typeof viewLaporanKegiatan === 'function') {
-                                viewLaporanKegiatan(targetKeg.nama);
-                            }
-                        }
-                    },
-                    onHover: function (evt, elements) {
-                        if (evt && evt.native && evt.native.target) {
-                            evt.native.target.style.cursor = (elements && elements.length > 0) ? 'pointer' : 'default';
-                        }
-                    },
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: 'rgba(15, 23, 42, 0.94)',
-                            titleColor: '#ffffff',
-                            bodyColor: '#e2e8f0',
-                            padding: 11,
-                            cornerRadius: 10,
-                            borderColor: 'rgba(96, 165, 250, 0.45)',
-                            borderWidth: 1,
-                            callbacks: {
-                                title: function (items) {
-                                    if (!items || !items.length) return '';
-                                    const k = topKegs[items[0].dataIndex];
-                                    return (k.kode ? k.kode + ' — ' : '') + k.nama;
-                                },
-                                label: function (ctx) {
-                                    const k = topKegs[ctx.dataIndex];
-                                    return [
-                                        ' Serapan: ' + k.percent + '%',
-                                        ' Realisasi: ' + formatRupiah(k.used),
-                                        ' Pagu: ' + formatRupiah(k.pagu),
-                                        ' Sisa: ' + formatRupiah(k.remaining),
-                                        ' (Klik batang untuk buka laporan detail)'
-                                    ];
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        x: {
-                            min: 0,
-                            suggestedMax: 100,
-                            grid: { color: 'rgba(203, 213, 225, 0.45)' },
-                            ticks: {
-                                font: { size: 10, family: 'monospace', weight: 'bold' },
-                                color: '#475569',
-                                callback: function (v) { return v + '%'; }
-                            }
-                        },
-                        y: {
-                            grid: { display: false },
-                            ticks: {
-                                font: { size: 10, weight: '600' },
-                                color: '#1e293b'
-                            }
-                        }
-                    }
+            progTbody.innerHTML = sortedKegs.map(function (k, idx) {
+                const safeNamaAttr = String(k.nama).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                const barWidth = Math.min(Math.max(k.percent, 0), 100);
+                let barColor = '#cbd5e1';
+                let pctColor = 'text-slate-400';
+                if (k.isSkipped) {
+                    barColor = '#94a3b8';
+                    pctColor = 'text-slate-400';
+                } else if (k.percent > 100) {
+                    barColor = '#e53935';
+                    pctColor = 'text-rose-600';
+                } else if (k.percent >= 90) {
+                    barColor = '#22c55e';
+                    pctColor = 'text-emerald-600';
+                } else if (k.percent > 0) {
+                    barColor = '#2c5bf2';
+                    pctColor = 'text-blue-600';
                 }
-            });
+
+                const statusBadge = k.isSkipped
+                    ? `<span class="inline-block ml-1.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-100 text-slate-500 border border-slate-200 uppercase">Tidak Dilaksanakan</span>`
+                    : '';
+
+                return `
+                    <tr onclick="if(typeof viewLaporanKegiatan==='function') viewLaporanKegiatan('${safeNamaAttr}')"
+                        class="hover:bg-blue-50/60 transition-colors cursor-pointer group ${k.isSkipped ? 'opacity-65' : ''}">
+                        <td class="py-2.5 px-3 text-center font-mono font-bold text-slate-400 text-[11px]">${idx + 1}</td>
+                        <td class="py-2.5 px-3">
+                            <div class="font-semibold text-slate-800 group-hover:text-blue-700 leading-snug text-[11.5px]">${k.nama}${statusBadge}</div>
+                            ${k.kode ? `<div class="text-[10px] font-mono text-slate-400 mt-0.5">${k.kode}</div>` : ''}
+                        </td>
+                        <td class="py-2.5 px-3 text-right font-mono whitespace-nowrap">
+                            <div class="text-[11px] font-bold text-slate-700">${formatRupiah(k.used)}</div>
+                            <div class="text-[10px] text-slate-400">dari ${formatRupiah(k.pagu)}</div>
+                        </td>
+                        <td class="py-2.5 px-3">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-[11px] font-extrabold font-mono ${pctColor}">${k.percent}%</span>
+                                <span class="text-[9.5px] text-slate-400 group-hover:text-blue-600"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full rounded-full transition-all duration-500" style="width: ${barWidth}%; background-color: ${barColor};"></div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
         }
 
         function renderDashboardUnworkedKegiatan() {

@@ -665,7 +665,7 @@
 
             const total = (appState.auctions || []).length;
             if (total === 0) {
-                body.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada paket lelang TPK yang tercatat.</td></tr>`;
+                body.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada paket lelang TPK yang tercatat.</td></tr>`;
                 const badge = document.getElementById('badge-count-lelang');
                 if (badge) badge.textContent = '0 data';
                 return;
@@ -716,7 +716,7 @@
             if (filtered.length === 0) {
                 body.innerHTML = `
                     <tr>
-                        <td colspan="6" class="p-8 text-center bg-slate-50/50">
+                        <td colspan="7" class="p-8 text-center bg-slate-50/50">
                             <div class="flex flex-col items-center justify-center text-slate-400">
                                 <i class="fa-solid fa-filter-circle-xmark text-3xl mb-2 text-slate-300"></i>
                                 <p class="text-xs font-semibold text-slate-600">Tidak ada paket lelang yang sesuai dengan filter / kata kunci.</p>
@@ -731,7 +731,7 @@
                 return;
             }
 
-            filtered.forEach((item) => {
+            filtered.forEach((item, idx) => {
                 // Pastikan suppliers & items sudah berupa array, bukan string JSON
                 if (typeof item.suppliers === 'string') { try { item.suppliers = JSON.parse(item.suppliers); } catch (e) { item.suppliers = []; } }
                 if (typeof item.items === 'string') { try { item.items = JSON.parse(item.items); } catch (e) { item.items = []; } }
@@ -747,6 +747,7 @@
 
                 body.innerHTML += `
                     <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="p-3 text-center font-mono font-bold text-slate-400">${idx + 1}</td>
                         <td class="p-3">
                             <span class="block font-bold text-lte-blue font-mono text-[11px]">SPP: ${item.no}</span>
                             <span class="block font-bold text-teal-800 font-mono text-[10px] mt-0.5">BAHP: ${item.noBa || '-'}</span>
