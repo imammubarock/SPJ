@@ -617,19 +617,15 @@
 
         function handleMasterMenuClick() {
             const sidebar = document.getElementById('sidebar');
-            const panel = document.getElementById('master-accordion-panel');
-            const isMasterActive = document.getElementById('btn-master')?.classList.contains('nav-active');
             const isCollapsed = sidebar && sidebar.classList.contains('sidebar-collapsed') && window.innerWidth >= 768;
-
             if (isCollapsed) {
-                switchTab('master');
-                return;
+                toggleSidebarCollapse(false);
             }
-
-            if (isMasterActive && panel && panel.classList.contains('open')) {
-                setMasterAccordionOpen(false);
-            } else {
-                setMasterAccordionOpen(true);
+            if (window.RavenTheme && typeof window.RavenTheme.toggleSidebarGroup === 'function') {
+                window.RavenTheme.toggleSidebarGroup('master');
+            }
+            const isMasterActive = document.getElementById('btn-master')?.classList.contains('nav-active');
+            if (!isMasterActive) {
                 switchTab('master');
             }
         }
@@ -1145,13 +1141,15 @@
                 });
             }
 
+            // Otomatis tutup sub-menu sidebar yang tidak sedang digunakan
+            if (window.RavenTheme && typeof window.RavenTheme.syncSidebarGroupForTab === 'function') {
+                window.RavenTheme.syncSidebarGroupForTab(tabId);
+            }
+
             const pageTitle = tabId === 'spj-barang' ? 'SPJ Pengadaan' : tabId === 'spj-pekerja' ? 'SPJ Pekerja (Upah)' : tabId === 'bast' ? 'BAST Resmi' : tabId === 'lelang' ? 'Lelang Barang (TPK)' : tabId === 'rekap' ? 'Ekspor Laporan Rekapitulasi' : tabId.charAt(0).toUpperCase() + tabId.slice(1);
             document.getElementById('breadcrumb-title').textContent = pageTitle;
 
-            if (tabId === 'dashboard') {
-                if (window.dashCompositionChart) { try { window.dashCompositionChart.reset(); window.dashCompositionChart.update(); } catch (e) { } }
-                if (window.dashKegiatanBarChart) { try { window.dashKegiatanBarChart.reset(); window.dashKegiatanBarChart.update(); } catch (e) { } }
-            } else if (tabId === 'rekap') {
+            if (tabId === 'rekap') {
                 previewRekap();
             } else if (tabId === 'master') {
                 requestAnimationFrame(function () {
@@ -1160,8 +1158,8 @@
                 });
             }
 
-            // Jalankan Animated Number Counter pada seluruh angka di tab yang dibuka
-            scheduleCountUp(targetTab, { fromZero: true, duration: 750 });
+            // Jalankan Animated Number Counter cepat (320ms) agar perpindahan tab terasa instan
+            scheduleCountUp(targetTab, { fromZero: false, duration: 320 });
 
             const isMobile = window.innerWidth < 768;
             if (isMobile) {

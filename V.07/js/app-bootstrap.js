@@ -3,7 +3,7 @@
  * Memuat seluruh partial HTML tab & modal secara paralel sebelum inisialisasi aplikasi.
  */
 (function () {
-    const ASSET_VERSION = '3.2.1';
+    const ASSET_VERSION = '3.3.0';
 
     const TAB_PARTIALS = [
         './tabs/tab-dashboard.html',
@@ -21,7 +21,7 @@
     ];
 
     async function fetchPartialHtml(url) {
-        const resp = await fetch(`${url}?v=${ASSET_VERSION}`, { cache: 'no-cache' });
+        const resp = await fetch(`${url}?v=${ASSET_VERSION}`, { cache: 'default' });
         if (!resp.ok) {
             throw new Error(`Gagal memuat ${url} (HTTP ${resp.status})`);
         }

@@ -1,0 +1,531 @@
+/* ============================================================================
+ * SIPAB DESA — RAVEN OBSIDIAN GLASS THEME (v3.3)
+ * Terinspirasi dari Raven Dark Glass Dashboard:
+ * - Obsidian Dark Glass & Light Frosted Glass (bisa ganti warna / gambar latar)
+ * - Pengaturan transparansi & blur kaca real-time
+ * - Animasi 60fps modern (staggered card, sheen hover, smooth accordion)
+ * ============================================================================ */
+
+:root {
+  --raven-accent: #f97316;
+  --raven-accent-rgb: 249, 115, 22;
+  --raven-accent-2: #8b5cf6;
+  --raven-bg-base: #090d16;
+  --raven-bg-gradient: radial-gradient(ellipse 65% 45% at 15% 0%, rgba(249, 115, 22, 0.22) 0%, transparent 65%),
+                       radial-gradient(ellipse 60% 45% at 85% 0%, rgba(139, 92, 246, 0.24) 0%, transparent 65%),
+                       linear-gradient(180deg, #0d1220 0%, #070a12 100%);
+  --raven-bg-image: none;
+  --raven-bg-dim: 0.55;
+  --raven-glass-alpha: 0.72;
+  --raven-sidebar-alpha: 0.84;
+  --raven-blur: 18px;
+  --raven-border: rgba(255, 255, 255, 0.085);
+  --raven-border-hover: rgba(var(--raven-accent-rgb), 0.42);
+  --raven-text: #f1f5f9;
+  --raven-text-muted: #94a3b8;
+  --raven-card-bg: rgba(15, 21, 35, var(--raven-glass-alpha));
+  --raven-surface-soft: rgba(255, 255, 255, 0.045);
+  --raven-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.72);
+  --raven-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ==================== BACKGROUND LAYER (WARNA / GRADIEN / GAMBAR) ==================== */
+body.raven-glass-mode {
+  background-color: var(--raven-bg-base) !important;
+  background-image: var(--raven-bg-gradient) !important;
+  background-attachment: fixed !important;
+  color: var(--raven-text) !important;
+  transition: background-color 0.35s var(--raven-ease), color 0.25s ease;
+}
+
+#raven-bg-image-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-image: var(--raven-bg-image);
+  opacity: 0;
+  transition: opacity 0.45s var(--raven-ease);
+}
+
+body.raven-has-bg-image #raven-bg-image-layer {
+  opacity: 1;
+}
+
+#raven-bg-image-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 9, 18, var(--raven-bg-dim));
+}
+
+body.raven-light-mode #raven-bg-image-layer::after {
+  background: rgba(241, 245, 249, calc(var(--raven-bg-dim) * 0.65));
+}
+
+/* Ambient Aura Raven di bagian atas */
+body.raven-glass-mode #glass-ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+body.raven-glass-mode .glass-orb-1 {
+  position: absolute;
+  top: -120px;
+  left: 12%;
+  width: 480px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--raven-accent-rgb), 0.24) 0%, transparent 70%);
+  filter: blur(55px);
+  animation: ravenAuraFloat 14s ease-in-out infinite alternate;
+}
+
+body.raven-glass-mode .glass-orb-2 {
+  position: absolute;
+  top: -100px;
+  right: 8%;
+  width: 520px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.24) 0%, transparent 70%);
+  filter: blur(60px);
+  animation: ravenAuraFloat 18s ease-in-out infinite alternate-reverse;
+}
+
+body.raven-glass-mode .glass-orb-3 {
+  position: absolute;
+  bottom: -140px;
+  left: 42%;
+  width: 420px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.12) 0%, transparent 70%);
+  filter: blur(65px);
+}
+
+@keyframes ravenAuraFloat {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(28px, 18px, 0) scale(1.08); }
+}
+
+/* ==================== SIDEBAR RAVEN GLASS ==================== */
+body.raven-glass-mode #sidebar {
+  background: rgba(10, 14, 24, var(--raven-sidebar-alpha)) !important;
+  backdrop-filter: blur(var(--raven-blur)) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(var(--raven-blur)) saturate(165%) !important;
+  border-right: 1px solid var(--raven-border) !important;
+  color: #cbd5e1 !important;
+  box-shadow: 8px 0 32px rgba(0, 0, 0, 0.35) !important;
+  transition: width 0.26s var(--raven-ease), transform 0.26s var(--raven-ease) !important;
+}
+
+body.raven-glass-mode #sidebar.sidebar-collapsed {
+  width: 72px !important;
+}
+
+body.raven-glass-mode #sidebar.sidebar-collapsed .sidebar-brand-text,
+body.raven-glass-mode #sidebar.sidebar-collapsed .sidebar-user-info,
+body.raven-glass-mode #sidebar.sidebar-collapsed .nav-section-title,
+body.raven-glass-mode #sidebar.sidebar-collapsed .nav-label,
+body.raven-glass-mode #sidebar.sidebar-collapsed .nav-pill-tag,
+body.raven-glass-mode #sidebar.sidebar-collapsed .nav-count-badge,
+body.raven-glass-mode #sidebar.sidebar-collapsed .raven-group-chevron,
+body.raven-glass-mode #sidebar.sidebar-collapsed .raven-submenu-wrap,
+body.raven-glass-mode #sidebar.sidebar-collapsed .sidebar-footer-full {
+  display: none !important;
+}
+
+body.raven-glass-mode #sidebar.sidebar-collapsed .sidebar-footer-mini {
+  display: block !important;
+}
+
+body.raven-glass-mode #sidebar.sidebar-collapsed .nav-btn,
+body.raven-glass-mode #sidebar.sidebar-collapsed .raven-group-trigger {
+  justify-content: center !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+body.raven-glass-mode #sidebar .sidebar-header-row {
+  background: rgba(255, 255, 255, 0.02) !important;
+  border-bottom: 1px solid var(--raven-border) !important;
+}
+
+body.raven-glass-mode #sidebar .nav-section-title {
+  color: rgba(148, 163, 184, 0.62) !important;
+  font-size: 9.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.1em !important;
+  margin-top: 12px !important;
+  margin-bottom: 5px !important;
+}
+
+body.raven-glass-mode #sidebar .nav-btn,
+body.raven-glass-mode #sidebar .raven-group-trigger {
+  color: #cbd5e1 !important;
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+  position: relative;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.16s ease, border-color 0.18s ease !important;
+}
+
+body.raven-glass-mode #sidebar .nav-btn i,
+body.raven-glass-mode #sidebar .raven-group-trigger i {
+  color: #94a3b8 !important;
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+body.raven-glass-mode #sidebar .nav-btn:hover,
+body.raven-glass-mode #sidebar .raven-group-trigger:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #ffffff !important;
+}
+
+body.raven-glass-mode #sidebar .nav-btn:hover i,
+body.raven-glass-mode #sidebar .raven-group-trigger:hover i {
+  color: var(--raven-accent) !important;
+}
+
+body.raven-glass-mode #sidebar .nav-btn.nav-active {
+  background: linear-gradient(90deg, rgba(var(--raven-accent-rgb), 0.18) 0%, rgba(255, 255, 255, 0.05) 100%) !important;
+  color: #ffffff !important;
+  border-color: rgba(var(--raven-accent-rgb), 0.28) !important;
+  box-shadow: inset 3px 0 0 var(--raven-accent), 0 4px 16px -6px rgba(var(--raven-accent-rgb), 0.45) !important;
+}
+
+body.raven-glass-mode #sidebar .nav-btn.nav-active i {
+  color: var(--raven-accent) !important;
+}
+
+/* Smooth CSS Grid Accordion untuk semua grup submenu sidebar */
+.raven-submenu-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.26s var(--raven-ease), opacity 0.22s ease;
+  margin-left: 14px;
+  padding-left: 10px;
+  border-left: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.raven-submenu-wrap.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 3px;
+  margin-bottom: 4px;
+}
+
+.raven-submenu-inner {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.raven-group-chevron {
+  font-size: 9px !important;
+  transition: transform 0.24s var(--raven-ease) !important;
+}
+
+.raven-group-trigger.is-open .raven-group-chevron {
+  transform: rotate(180deg);
+  color: var(--raven-accent) !important;
+}
+
+body.raven-glass-mode #sidebar .side-sub-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6.5px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #94a3b8;
+  background: transparent;
+  border: 1px solid transparent;
+  text-align: left;
+  transition: all 0.16s ease;
+}
+
+body.raven-glass-mode #sidebar .side-sub-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+body.raven-glass-mode #sidebar .side-sub-btn.side-sub-active,
+body.raven-glass-mode #sidebar .side-sub-btn.nav-active {
+  background: rgba(var(--raven-accent-rgb), 0.16);
+  color: #ffffff;
+  border-color: rgba(var(--raven-accent-rgb), 0.3);
+}
+
+/* ==================== TOP NAVBAR RAVEN GLASS ==================== */
+body.raven-glass-mode header.raven-topbar {
+  background: rgba(11, 16, 28, calc(var(--raven-glass-alpha) + 0.06)) !important;
+  backdrop-filter: blur(var(--raven-blur)) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(var(--raven-blur)) saturate(160%) !important;
+  border-bottom: 1px solid var(--raven-border) !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25) !important;
+}
+
+body.raven-glass-mode header.raven-topbar #breadcrumb-title {
+  color: #f8fafc !important;
+}
+
+/* ==================== KARTU GLASS RAVEN & PERMUKAAN ==================== */
+.raven-card {
+  background: var(--raven-card-bg) !important;
+  backdrop-filter: blur(var(--raven-blur)) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(var(--raven-blur)) saturate(160%) !important;
+  border: 1px solid var(--raven-border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--raven-shadow) !important;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.24s var(--raven-ease), border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.raven-card:hover {
+  border-color: var(--raven-border-hover) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 22px 44px -18px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(var(--raven-accent-rgb), 0.14) !important;
+}
+
+.raven-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  pointer-events: none;
+}
+
+/* Global Dark Glass Adaptation untuk semua tab & kartu eksisting SIPAB */
+body.raven-glass-mode:not(.raven-light-mode) main .bg-white,
+body.raven-glass-mode:not(.raven-light-mode) #modals-mount-point .bg-white {
+  background-color: var(--raven-card-bg) !important;
+  backdrop-filter: blur(var(--raven-blur)) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(var(--raven-blur)) saturate(150%) !important;
+  border-color: var(--raven-border) !important;
+  color: #e2e8f0 !important;
+}
+
+body.raven-glass-mode:not(.raven-light-mode) main .bg-slate-50,
+body.raven-glass-mode:not(.raven-light-mode) main .bg-slate-100,
+body.raven-glass-mode:not(.raven-light-mode) #modals-mount-point .bg-slate-50 {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+  border-color: var(--raven-border) !important;
+}
+
+body.raven-glass-mode:not(.raven-light-mode) main .border-lte-border,
+body.raven-glass-mode:not(.raven-light-mode) main .border-slate-200,
+body.raven-glass-mode:not(.raven-light-mode) main .border-slate-100 {
+  border-color: var(--raven-border) !important;
+}
+
+body.raven-glass-mode:not(.raven-light-mode) main .text-slate-900,
+body.raven-glass-mode:not(.raven-light-mode) main .text-slate-800,
+body.raven-glass-mode:not(.raven-light-mode) #modals-mount-point .text-slate-800,
+body.raven-glass-mode:not(.raven-light-mode) #modals-mount-point .text-slate-900 {
+  color: #f8fafc !important;
+}
+
+body.raven-glass-mode:not(.raven-light-mode) main .text-slate-700,
+body.raven-glass-mode:not(.raven-light-mode) main .text-slate-600,
+body.raven-glass-mode:not(.raven-light-mode) #modals-mount-point .text-slate-700,
+body.raven-glass-mode:not(.raven-light-mode) #modals-mount-point .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+
+body.raven-glass-mode:not(.raven-light-mode) main .text-slate-500,
+body.raven-glass-mode:not(.raven-light-mode) main .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+body.raven-glass-mode:not(.raven-light-mode) main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+body.raven-glass-mode:not(.raven-light-mode) main select,
+body.raven-glass-mode:not(.raven-light-mode) main textarea,
+body.raven-glass-mode:not(.raven-light-mode) #modals-mount-point input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+body.raven-glass-mode:not(.raven-light-mode) #modals-mount-point select,
+body.raven-glass-mode:not(.raven-light-mode) #modals-mount-point textarea {
+  background-color: rgba(15, 23, 42, 0.72) !important;
+  border-color: rgba(148, 163, 184, 0.24) !important;
+  color: #f8fafc !important;
+}
+
+body.raven-glass-mode:not(.raven-light-mode) main table thead,
+body.raven-glass-mode:not(.raven-light-mode) main table thead tr {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  color: #cbd5e1 !important;
+}
+
+body.raven-glass-mode:not(.raven-light-mode) main table tbody tr:hover {
+  background-color: rgba(var(--raven-accent-rgb), 0.08) !important;
+}
+
+body.raven-glass-mode:not(.raven-light-mode) footer {
+  background: rgba(10, 14, 24, calc(var(--raven-glass-alpha) + 0.05)) !important;
+  border-top: 1px solid var(--raven-border) !important;
+  color: #94a3b8 !important;
+}
+
+/* ==================== MODE LIGHT FROSTED GLASS ==================== */
+body.raven-glass-mode.raven-light-mode {
+  --raven-bg-base: #eef4ff;
+  --raven-bg-gradient: radial-gradient(ellipse 65% 45% at 15% 0%, rgba(var(--raven-accent-rgb), 0.16) 0%, transparent 65%),
+                       radial-gradient(ellipse 60% 45% at 85% 0%, rgba(139, 92, 246, 0.16) 0%, transparent 65%),
+                       linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+  --raven-card-bg: rgba(255, 255, 255, var(--raven-glass-alpha));
+  --raven-border: rgba(148, 163, 184, 0.28);
+  --raven-text: #0f172a;
+  --raven-text-muted: #475569;
+  --raven-shadow: 0 14px 32px -14px rgba(15, 23, 42, 0.12);
+}
+
+body.raven-glass-mode.raven-light-mode #sidebar {
+  background: rgba(255, 255, 255, var(--raven-sidebar-alpha)) !important;
+  color: #334155 !important;
+  border-right: 1px solid rgba(148, 163, 184, 0.25) !important;
+  box-shadow: 6px 0 24px rgba(15, 23, 42, 0.06) !important;
+}
+
+body.raven-glass-mode.raven-light-mode #sidebar .nav-btn,
+body.raven-glass-mode.raven-light-mode #sidebar .raven-group-trigger,
+body.raven-glass-mode.raven-light-mode #sidebar .side-sub-btn {
+  color: #334155 !important;
+}
+
+body.raven-glass-mode.raven-light-mode #sidebar .nav-btn.nav-active,
+body.raven-glass-mode.raven-light-mode #sidebar .side-sub-btn.side-sub-active {
+  background: rgba(var(--raven-accent-rgb), 0.12) !important;
+  color: #0f172a !important;
+}
+
+body.raven-glass-mode.raven-light-mode #sidebar .text-white {
+  color: #0f172a !important;
+}
+
+body.raven-glass-mode.raven-light-mode header.raven-topbar {
+  background: rgba(255, 255, 255, calc(var(--raven-glass-alpha) + 0.08)) !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.25) !important;
+}
+
+body.raven-glass-mode.raven-light-mode header.raven-topbar #breadcrumb-title {
+  color: #0f172a !important;
+}
+
+body.raven-glass-mode.raven-light-mode .raven-card {
+  color: #0f172a !important;
+}
+
+/* ==================== ANIMASI MODERN 60FPS ==================== */
+@keyframes ravenCardIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.raven-anim-card {
+  animation: ravenCardIn 0.38s var(--raven-ease) both;
+  will-change: transform, opacity;
+}
+
+.raven-anim-card:nth-child(1) { animation-delay: 0.02s; }
+.raven-anim-card:nth-child(2) { animation-delay: 0.06s; }
+.raven-anim-card:nth-child(3) { animation-delay: 0.10s; }
+.raven-anim-card:nth-child(4) { animation-delay: 0.14s; }
+
+/* Sparkline bars ala Raven Dashboard */
+.raven-mini-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 44px;
+}
+
+.raven-mini-bars span {
+  width: 7px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, var(--raven-accent) 0%, rgba(var(--raven-accent-rgb), 0.35) 100%);
+  transform-origin: bottom;
+  animation: ravenBarGrow 0.65s var(--raven-ease) both;
+}
+
+@keyframes ravenBarGrow {
+  from { transform: scaleY(0.15); opacity: 0.3; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+/* Panel Drawer Kustomisasi Tema & Transparansi */
+#raven-theme-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  background: rgba(2, 6, 23, 0.58);
+  backdrop-filter: blur(4px);
+  display: none;
+  justify-content: flex-end;
+}
+
+#raven-theme-drawer-backdrop.open {
+  display: flex;
+}
+
+#raven-theme-drawer {
+  width: 100%;
+  max-width: 360px;
+  height: 100%;
+  background: rgba(13, 18, 32, 0.94);
+  backdrop-filter: blur(26px) saturate(180%);
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.55);
+  animation: ravenDrawerSlide 0.28s var(--raven-ease) both;
+}
+
+@keyframes ravenDrawerSlide {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.raven-swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.18s var(--raven-ease), border-color 0.18s ease;
+}
+
+.raven-swatch:hover { transform: scale(1.1); }
+.raven-swatch.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(var(--raven-accent-rgb), 0.45);
+}
+
+/* Scrollbar halus */
+body.raven-glass-mode:not(.raven-light-mode) .custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.4);
+}
+body.raven-glass-mode:not(.raven-light-mode) .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
+}
+body.raven-glass-mode:not(.raven-light-mode) .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--raven-accent);
+}
