@@ -817,6 +817,31 @@
                 }
             }
 
+            /* Loading Button & Top Slim Progress Bar (Anti Double-Click) */
+            .spj-btn-loading {
+                opacity: 0.82 !important;
+                cursor: wait !important;
+                pointer-events: none !important;
+            }
+
+            .spj-top-loading-bar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 3px;
+                z-index: 9999;
+                background: linear-gradient(90deg, #2c5bf2 0%, #38bdf8 50%, #2c5bf2 100%);
+                background-size: 200% 100%;
+                animation: spjTopBarShimmer 1.1s linear infinite;
+                pointer-events: none;
+            }
+
+            @keyframes spjTopBarShimmer {
+                0% { background-position: 200% 0; }
+                100% { background-position: -200% 0; }
+            }
+
             #login-screen input::placeholder {
                 color: #94a3b8;
             }

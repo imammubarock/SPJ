@@ -551,112 +551,120 @@
             overlay.classList.add('hidden');
         }
 
-        function showLoading(show, text = 'Menghubungkan ke Google Drive...') {
-            const overlay = document.getElementById('loading-overlay');
-            if (!overlay) return;
+        // ==================== GLOBAL LOADING BUTTON ENGINE (ANTI DOUBLE-CLICK) ====================
+        window._spjLastActionBtn = null;
+        window._spjActiveLoadingBtns = new Set();
 
-            const overlayText = document.getElementById('loading-text');
-            const stepText = document.getElementById('loading-step-text');
-            const badgeEl = document.getElementById('loading-badge');
-            const accentBar = document.getElementById('loading-accent-bar');
-            const visualEl = document.getElementById('loading-visual');
-            const fillEl = document.getElementById('loading-progress-fill');
-            const pctEl = document.getElementById('loading-pct');
-            const timerEl = document.getElementById('loading-timer');
+        function _deriveShortLoadingLabel(msg) {
+            const s = String(msg || '').toLowerCase();
+            if (s.includes('pdf') || s.includes('cetak')) return 'Membuat PDF...';
+            if (s.includes('hapus') || s.includes('delete')) return 'Menghapus...';
+            if (s.includes('ekspor') || s.includes('export') || s.includes('rekap')) return 'Mengekspor...';
+            if (s.includes('impor') || s.includes('import')) return 'Mengimpor...';
+            if (s.includes('rapikan') || s.includes('drive')) return 'Merapikan...';
+            if (s.includes('sinkron') || s.includes('refresh') || s.includes('memuat')) return 'Menyinkronkan...';
+            if (s.includes('perbarui') || s.includes('update')) return 'Memperbarui...';
+            if (s.includes('simpan') || s.includes('save')) return 'Menyimpan...';
+            return 'Memproses...';
+        }
+
+        function setButtonLoading(btn, isLoading, loadingText) {
+            if (!btn || !(btn instanceof HTMLElement)) return;
+            if (isLoading) {
+                if (btn.dataset.spjBtnLoading === '1') return;
+                btn.dataset.spjOrigHtml = btn.innerHTML;
+                btn.dataset.spjOrigDisabled = btn.disabled ? '1' : '0';
+                btn.dataset.spjBtnLoading = '1';
+                btn.disabled = true;
+                btn.classList.add('spj-btn-loading');
+
+                const isIconOnly = (btn.textContent || '').trim() === '';
+                if (isIconOnly) {
+                    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
+                } else {
+                    const label = loadingText || 'Memproses...';
+                    btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i><span>${label}</span>`;
+                }
+                window._spjActiveLoadingBtns.add(btn);
+            } else {
+                if (btn.dataset.spjBtnLoading !== '1') return;
+                if (btn.dataset.spjOrigHtml !== undefined) {
+                    btn.innerHTML = btn.dataset.spjOrigHtml;
+                }
+                btn.disabled = (btn.dataset.spjOrigDisabled === '1');
+                btn.classList.remove('spj-btn-loading');
+                delete btn.dataset.spjOrigHtml;
+                delete btn.dataset.spjOrigDisabled;
+                delete btn.dataset.spjBtnLoading;
+                window._spjActiveLoadingBtns.delete(btn);
+            }
+        }
+
+        function resetAllLoadingButtons() {
+            Array.from(window._spjActiveLoadingBtns).forEach(btn => {
+                try { setButtonLoading(btn, false); } catch (e) {}
+            });
+            window._spjActiveLoadingBtns.clear();
+        }
+
+        function _ensureMiniLoadingBar() {
+            let bar = document.getElementById('spj-top-loading-bar');
+            if (!bar) {
+                bar = document.createElement('div');
+                bar.id = 'spj-top-loading-bar';
+                bar.className = 'spj-top-loading-bar hidden';
+                document.body.appendChild(bar);
+            }
+            return bar;
+        }
+
+        // Capture-phase listener: blokir double-click pada tombol yang sedang loading & catat tombol terakhir yang diklik
+        document.addEventListener('click', function (ev) {
+            const btn = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+            if (!btn) return;
+            if (btn.dataset.spjBtnLoading === '1' || btn.disabled) {
+                ev.preventDefault();
+                ev.stopImmediatePropagation();
+                return;
+            }
+            // Abaikan tombol navigasi sidebar & tombol tutup modal
+            if (btn.classList.contains('nav-btn') || btn.classList.contains('side-sub-btn') || btn.classList.contains('sub-master-btn')) return;
+            window._spjLastActionBtn = { el: btn, ts: Date.now() };
+        }, true);
+
+        document.addEventListener('submit', function (ev) {
+            const form = ev.target;
+            if (!form || !form.querySelector) return;
+            const submitBtn = form.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                if (submitBtn.dataset.spjBtnLoading === '1') {
+                    ev.preventDefault();
+                    ev.stopImmediatePropagation();
+                    return;
+                }
+                window._spjLastActionBtn = { el: submitBtn, ts: Date.now() };
+            }
+        }, true);
+
+        function showLoading(show, text = 'Menghubungkan ke Google Drive...') {
+            // Pastikan fullscreen overlay lama selalu tersembunyi (diganti Loading Button + bar tipis non-blocking)
+            dismissLoadingImmediately();
+            const topBar = _ensureMiniLoadingBar();
 
             if (show) {
-                _clearLoadingTimers();
-                const profile = _detectLoadingProfile(text);
                 _loadingCtrl.active = true;
-                _loadingCtrl.completing = false;
-                _loadingCtrl.startTs = Date.now();
-                _loadingCtrl.progress = 12;
-                _loadingCtrl.stepIdx = 0;
-                _loadingCtrl.steps = profile.steps;
+                if (topBar) topBar.classList.remove('hidden');
 
-                if (overlayText) overlayText.textContent = text;
-                if (stepText) stepText.textContent = profile.steps[0] || '';
-                if (badgeEl) {
-                    badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider border ' + profile.badgeCls;
-                    badgeEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${profile.dotCls} animate-pulse"></span>${profile.badge}`;
+                const last = window._spjLastActionBtn;
+                if (last && last.el && (Date.now() - last.ts) < 2500 && document.body.contains(last.el)) {
+                    setButtonLoading(last.el, true, _deriveShortLoadingLabel(text));
                 }
-                if (accentBar) accentBar.className = 'h-1.5 w-full bg-gradient-to-r ' + profile.accentCls;
-                if (visualEl) visualEl.innerHTML = _getLoadingSvg(profile.mode);
-                if (fillEl) {
-                    fillEl.style.backgroundImage = profile.barBg;
-                    fillEl.style.width = '12%';
-                }
-                if (pctEl) pctEl.textContent = '12%';
-                if (timerEl) timerEl.textContent = '0,0 dtk';
-                _renderLoadingStepDots(profile.steps.length, 0, false);
-
-                overlay.classList.remove('hidden', 'is-leaving');
-                overlay.classList.add('flex');
-                requestAnimationFrame(() => overlay.classList.add('is-visible'));
-
-                _loadingCtrl.tickInterval = setInterval(() => {
-                    if (!_loadingCtrl.active || _loadingCtrl.completing) return;
-                    const elapsedMs = Date.now() - _loadingCtrl.startTs;
-                    const secStr = (elapsedMs / 1000).toFixed(1).replace('.', ',');
-                    if (timerEl) timerEl.textContent = secStr + ' dtk';
-
-                    // Kurva progres asimtotik halus (mendekati 92% agar tidak tampak macet)
-                    const remaining = Math.max(0, 92 - _loadingCtrl.progress);
-                    _loadingCtrl.progress = Math.min(92, _loadingCtrl.progress + Math.max(0.45, remaining * 0.045));
-                    const pctRound = Math.round(_loadingCtrl.progress);
-                    if (fillEl) fillEl.style.width = pctRound + '%';
-                    if (pctEl) pctEl.textContent = pctRound + '%';
-
-                    const nextIdx = Math.min(profile.steps.length - 1, Math.floor(elapsedMs / profile.stepMs));
-                    if (nextIdx !== _loadingCtrl.stepIdx) {
-                        _loadingCtrl.stepIdx = nextIdx;
-                        if (stepText) stepText.textContent = profile.steps[nextIdx];
-                        _renderLoadingStepDots(profile.steps.length, nextIdx, false);
-                    }
-                }, 140);
                 return;
             }
 
-            // show === false: jika overlay belum pernah aktif, abaikan
-            if (!_loadingCtrl.active) {
-                dismissLoadingImmediately();
-                return;
-            }
-
-            // Tunda singkat 24ms agar jika langsung disambung showLoading(true) / error toast tidak berkedip
-            if (_loadingCtrl.deferTimer) clearTimeout(_loadingCtrl.deferTimer);
-            _loadingCtrl.deferTimer = setTimeout(() => {
-                if (!_loadingCtrl.active) return;
-                _loadingCtrl.completing = true;
-                if (_loadingCtrl.tickInterval) { clearInterval(_loadingCtrl.tickInterval); _loadingCtrl.tickInterval = null; }
-
-                const elapsedSec = Math.max(0.1, (Date.now() - _loadingCtrl.startTs) / 1000);
-                const secStr = elapsedSec.toFixed(1).replace('.', ',');
-
-                if (badgeEl) {
-                    badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider border bg-emerald-50 text-emerald-700 border-emerald-200/80';
-                    badgeEl.innerHTML = '<i class="fa-solid fa-check text-[9px]"></i>SELESAI';
-                }
-                if (accentBar) accentBar.className = 'h-1.5 w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-400';
-                if (visualEl) visualEl.innerHTML = _getLoadingSvg('done');
-                if (overlayText) overlayText.textContent = 'Proses Selesai!';
-                if (stepText) stepText.textContent = `Tuntas dalam ${secStr} detik`;
-                if (timerEl) timerEl.textContent = secStr + ' dtk';
-                if (fillEl) {
-                    fillEl.style.backgroundImage = 'linear-gradient(90deg,#10b981,#059669,#10b981)';
-                    fillEl.style.width = '100%';
-                }
-                if (pctEl) pctEl.textContent = '100%';
-                _renderLoadingStepDots((_loadingCtrl.steps || []).length || 3, 99, true);
-
-                _loadingCtrl.hideTimer = setTimeout(() => {
-                    overlay.classList.add('is-leaving');
-                    overlay.classList.remove('is-visible');
-                    _loadingCtrl.hideTimer = setTimeout(() => {
-                        dismissLoadingImmediately();
-                    }, 240);
-                }, 480);
-            }, 24);
+            _loadingCtrl.active = false;
+            if (topBar) topBar.classList.add('hidden');
+            resetAllLoadingButtons();
         }
 
         function toggleSidebar() {
