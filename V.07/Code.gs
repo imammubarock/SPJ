@@ -1749,10 +1749,41 @@ function compactSignatureBlocksInDoc(body) {
     const colParas = [];
     for (let c = 0; c < numCols; c++) colParas.push([]);
 
+    // Buang paragraf kosong berlebih tepat di atas tabel tanda tangan (sisakan maks 1 baris kosong)
+    try {
+      const tblIdx = body.getChildIndex(tbl);
+      let scanIdx = tblIdx - 1;
+      // Lewati 1 baris tanggal tepat di atas tabel (mis. "Tegalsari, ...") jika ada
+      if (scanIdx >= 0 && body.getChild(scanIdx).getType() === DocumentApp.ElementType.PARAGRAPH) {
+        const pTxt = (body.getChild(scanIdx).asParagraph().getText() || '').trim();
+        if (pTxt !== '' && /tegalsari|tanggal|\d{4}/i.test(pTxt)) {
+          body.getChild(scanIdx).asParagraph().setSpacingBefore(4);
+          body.getChild(scanIdx).asParagraph().setSpacingAfter(2);
+          scanIdx--;
+        }
+      }
+      // Hapus baris-baris kosong berlebih di atasnya (sisakan 0-1 baris kosong)
+      let emptyAbove = 0;
+      while (scanIdx >= 0 && body.getChild(scanIdx).getType() === DocumentApp.ElementType.PARAGRAPH) {
+        const p = body.getChild(scanIdx).asParagraph();
+        if ((p.getText() || '').trim() === '') {
+          emptyAbove++;
+          if (emptyAbove > 1) {
+            body.removeChild(p);
+          } else {
+            p.setSpacingBefore(0);
+            p.setSpacingAfter(0);
+          }
+          scanIdx--;
+        } else {
+          break;
+        }
+      }
+    } catch (eAbove) {}
+
     let prevRowWasEmpty = false;
     for (let r = 0; r < numRows; r++) {
       const row = tbl.getRow(r);
-      // Cek apakah baris ini baris kosong pemisah ruang tanda tangan
       let rowHasText = false;
       for (let c = 0; c < numCols; c++) {
         if ((row.getCell(c).getText() || '').trim() !== '') {
@@ -1762,12 +1793,12 @@ function compactSignatureBlocksInDoc(body) {
       }
 
       if (!rowHasText) {
-        // Gabungkan beberapa baris kosong berurutan menjadi 1 ruang tanda tangan lega (4 baris kosong ~2 cm untuk TTD & stempel)
+        // Gabungkan beberapa baris kosong berurutan menjadi 3 baris kosong lega (~1.6 cm untuk TTD & stempel)
         if (!prevRowWasEmpty) {
           for (let c = 0; c < numCols; c++) {
             const pBlank = row.getCell(c).getChild(0);
             if (pBlank && pBlank.getType() === DocumentApp.ElementType.PARAGRAPH) {
-              for (let b = 0; b < 4; b++) {
+              for (let b = 0; b < 3; b++) {
                 colParas[c].push(pBlank.copy());
               }
             }
@@ -1791,6 +1822,13 @@ function compactSignatureBlocksInDoc(body) {
       }
     }
 
+    // Pangkas baris kosong di paling bawah tiap kolom agar tidak menambah tinggi tak perlu
+    for (let c = 0; c < numCols; c++) {
+      while (colParas[c].length > 1 && (colParas[c][colParas[c].length - 1].asParagraph().getText() || '').trim() === '') {
+        colParas[c].pop();
+      }
+    }
+
     // Pertahankan Row 1 (karena di template Row 1 sudah memiliki preventOverflow=true)
     const keepRowIdx = numRows >= 2 ? 1 : 0;
     const targetRow = tbl.getRow(keepRowIdx);
@@ -1798,20 +1836,20 @@ function compactSignatureBlocksInDoc(body) {
     for (let c = 0; c < numCols; c++) {
       const targetCell = targetRow.getCell(c);
       try {
-        targetCell.setPaddingTop(4);
-        targetCell.setPaddingBottom(4);
+        targetCell.setPaddingTop(1);
+        targetCell.setPaddingBottom(1);
       } catch (ePad) {}
 
       const items = colParas[c];
       if (items.length === 0) continue;
 
-      // Hapus isi lama targetCell lalu masukkan semua paragraf yang sudah dikumpulkan
       targetCell.clear();
       for (let k = 0; k < items.length; k++) {
         const appended = targetCell.appendParagraph(items[k]);
         try {
           appended.setSpacingBefore(0);
-          appended.setSpacingAfter(2);
+          appended.setSpacingAfter(0);
+          appended.setLineSpacing(1.05);
         } catch (eSp) {}
       }
       // Hapus paragraf kosong bawaan pertama hasil clear()
@@ -1896,16 +1934,6 @@ function protectSignatureViaDocsApi(docId) {
             fields: 'preventOverflow'
           }
         });
-        // Kunci semua paragraf di dalam tabel tanda tangan agar antar-baris tidak terpecah
-        if (item.startIndex && item.endIndex && item.endIndex > item.startIndex) {
-          requests.push({
-            updateParagraphStyle: {
-              range: { startIndex: item.startIndex, endIndex: item.endIndex - 1 },
-              paragraphStyle: { keepLinesTogether: true, keepWithNext: true },
-              fields: 'keepLinesTogether,keepWithNext'
-            }
-          });
-        }
       }
     } else if (item.paragraph) {
       const pText = extractElemText(item);
