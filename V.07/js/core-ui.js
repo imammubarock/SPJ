@@ -674,6 +674,22 @@
             return bar;
         }
 
+        function _ensureLoadingStatusPill() {
+            let pill = document.getElementById('spj-live-loading-pill');
+            if (!pill) {
+                pill = document.createElement('div');
+                pill.id = 'spj-live-loading-pill';
+                pill.className = 'spj-live-loading-pill hidden';
+                pill.innerHTML = `
+                    <span class="spj-pill-spinner" id="spj-pill-icon"><i class="fa-solid fa-circle-notch fa-spin"></i></span>
+                    <span class="spj-pill-text" id="spj-pill-text">Sedang memproses...</span>
+                    <span class="spj-pill-timer" id="spj-pill-timer">0,0 dtk</span>
+                `;
+                document.body.appendChild(pill);
+            }
+            return pill;
+        }
+
         // Capture-phase listener: blokir double-click pada tombol yang sedang loading & catat tombol terakhir yang diklik
         document.addEventListener('click', function (ev) {
             const btn = ev.target && ev.target.closest ? ev.target.closest('button') : null;
@@ -703,13 +719,32 @@
         }, true);
 
         function showLoading(show, text = 'Menghubungkan ke Google Drive...') {
-            // Pastikan fullscreen overlay lama selalu tersembunyi (diganti Loading Button + bar tipis non-blocking)
+            // Pastikan fullscreen overlay lama selalu tersembunyi (diganti Loading Button + Pill Status Jelas + Top Bar)
             dismissLoadingImmediately();
             const topBar = _ensureMiniLoadingBar();
+            const pill = _ensureLoadingStatusPill();
+            const pillText = document.getElementById('spj-pill-text');
+            const pillIcon = document.getElementById('spj-pill-icon');
+            const pillTimer = document.getElementById('spj-pill-timer');
 
             if (show) {
+                _clearLoadingTimers();
                 _loadingCtrl.active = true;
+                _loadingCtrl.startTs = Date.now();
                 if (topBar) topBar.classList.remove('hidden');
+
+                if (pill) {
+                    pill.classList.remove('hidden', 'is-done');
+                    if (pillIcon) pillIcon.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
+                    if (pillText) pillText.textContent = text || 'Sedang memproses...';
+                    if (pillTimer) pillTimer.textContent = '0,0 dtk';
+                }
+
+                _loadingCtrl.tickInterval = setInterval(() => {
+                    if (!_loadingCtrl.active) return;
+                    const secStr = ((Date.now() - _loadingCtrl.startTs) / 1000).toFixed(1).replace('.', ',');
+                    if (pillTimer) pillTimer.textContent = secStr + ' dtk';
+                }, 150);
 
                 const last = window._spjLastActionBtn;
                 if (last && last.el && (Date.now() - last.ts) < 2500 && document.body.contains(last.el)) {
@@ -718,9 +753,26 @@
                 return;
             }
 
+            const wasActive = !!_loadingCtrl.active;
+            _clearLoadingTimers();
             _loadingCtrl.active = false;
             if (topBar) topBar.classList.add('hidden');
             resetAllLoadingButtons();
+
+            if (pill) {
+                if (wasActive && !pill.classList.contains('hidden')) {
+                    pill.classList.add('is-done');
+                    if (pillIcon) pillIcon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                    if (pillText) pillText.textContent = 'Proses Selesai';
+                    _loadingCtrl.hideTimer = setTimeout(() => {
+                        pill.classList.add('hidden');
+                        pill.classList.remove('is-done');
+                    }, 550);
+                } else {
+                    pill.classList.add('hidden');
+                    pill.classList.remove('is-done');
+                }
+            }
         }
 
         function toggleSidebar() {
