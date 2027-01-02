@@ -6,9 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistem Informasi Laporan Pertanggungjawaban Kegiatan Pembangunan Desa</title>
     <link rel="icon" type="image/png" href="./img/logo-desa.png">
-    <!-- Google Fonts: Plus Jakarta Sans & Inter + Caveat untuk Tanda Tangan Digital -->
+    <!-- Google Fonts: Outfit & Plus Jakarta Sans (Tipografi Editorial Mewah) + Caveat untuk Tanda Tangan Digital -->
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Caveat:wght@700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap"
         rel="stylesheet">
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -25,7 +25,8 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        display: ['Outfit', 'Plus Jakarta Sans', 'sans-serif'],
                         signature: ['Caveat', 'cursive']
                     },
                     colors: {
@@ -45,7 +46,7 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="./css/style.css?v=6.0.0">
+    <link rel="stylesheet" href="./css/style.css?v=6.1.0">
     <script>
         // Cegah flash halaman login & pulihkan preferensi Kustomisasi Tema sebelum render pertama
         (function () {
@@ -703,17 +704,6 @@
                 </button>
             </div>
 
-            <!-- Quick Search Menu -->
-            <div class="sidebar-search-wrap px-4 pb-2 shrink-0">
-                <div class="eco-sidebar-search">
-                    <i class="fa-solid fa-magnifying-glass text-[10.5px] opacity-50"></i>
-                    <input type="text" id="sidebar-menu-search" placeholder="Cari menu..."
-                        oninput="if(typeof filterSidebarMenu==='function') filterSidebarMenu(this.value)"
-                        autocomplete="off">
-                    <span class="eco-search-kbd">⌘1</span>
-                </div>
-            </div>
-
             <!-- Navigation Links -->
             <nav id="sidebar-nav" class="flex-grow py-1.5 px-3.5 space-y-1 overflow-y-auto custom-scrollbar">
                 <div id="sidebar-active-indicator" aria-hidden="true"></div>
@@ -1039,18 +1029,18 @@
 
     <!-- ==================== MODULAR CLOUD JAVASCRIPT SYSTEM ==================== -->
     <script src="./js/api-bridge.js?v=3.2.18"></script>
-    <script src="./js/auth-rbac.js?v=3.4.0"></script>
-    <script src="./js/core-ui.js?v=3.4.0"></script>
-    <script src="./js/dashboard.js?v=3.4.0"></script>
-    <script src="./js/master.js?v=3.2.15"></script>
-    <script src="./js/lelang.js?v=3.2.22"></script>
+    <script src="./js/auth-rbac.js?v=3.5.0"></script>
+    <script src="./js/core-ui.js?v=3.5.0"></script>
+    <script src="./js/dashboard.js?v=3.5.0"></script>
+    <script src="./js/master.js?v=3.5.0"></script>
+    <script src="./js/lelang.js?v=3.5.0"></script>
     <script src="./js/spj-barang.js?v=3.2.22"></script>
     <script src="./js/spj-pekerja.js?v=3.2.22"></script>
     <script src="./js/bast.js?v=3.2.22"></script>
     <script src="./js/rekap-fisik.js?v=3.2.5"></script>
     <script src="./js/bundel-arsip.js?v=3.2.14"></script>
     <script src="./js/impor-kegiatan.js?v=3.2.11"></script>
-    <script src="./js/app-bootstrap.js?v=3.4.0"></script>
+    <script src="./js/app-bootstrap.js?v=3.5.0"></script>
 </body>
 
 </html>

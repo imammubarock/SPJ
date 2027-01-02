@@ -1,27 +1,34 @@
     <!-- MODAL 1: LELANG BARANG (WIZARD FORM MULTI-STEP) -->
     <div id="modal-lelang"
         class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
-        <div class="bg-white rounded shadow-md w-full max-w-4xl overflow-hidden flex flex-col max-h-[95vh]">
-            <div class="bg-lte-blue text-white p-4 flex items-center justify-between">
-                <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-gavel"></i> Sistem Lelang
-                    Barang & Negosiasi - TPK Desa</h3>
-                <button onclick="closeModal('modal-lelang')" class="text-white/80 hover:text-white"><i
-                        class="fa-solid fa-times text-lg"></i></button>
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[95vh]">
+            <div class="hz-modal-header text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-white/14 border border-white/20 flex items-center justify-center text-sm">
+                        <i class="fa-solid fa-gavel"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-bold text-base leading-tight">Sistem Lelang Barang &amp; Negosiasi - TPK Desa</h3>
+                        <p class="text-[11px] text-white/70">Evaluasi multi-supplier &amp; penetapan pemenang otomatis</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-lelang')" class="text-white/80 hover:text-white w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center transition-colors"><i
+                        class="fa-solid fa-xmark text-base"></i></button>
             </div>
 
             <!-- Step Indicators -->
             <div
-                class="bg-slate-100 border-b border-slate-200 px-6 py-3 flex items-center justify-center gap-8 text-xs font-semibold select-none">
-                <div id="ind-step1" class="flex items-center gap-1.5 text-lte-blue"><span
-                        class="w-5 h-5 rounded-full bg-lte-blue text-white flex items-center justify-center text-[10px]">1</span>
-                    Detail Paket & Kebutuhan</div>
-                <div class="h-px w-10 bg-slate-300"></div>
+                class="bg-slate-100 border-b border-slate-200 px-6 py-3 flex items-center justify-center gap-6 sm:gap-8 text-xs font-semibold select-none">
+                <div id="ind-step1" class="spj-step-active flex items-center gap-1.5 spj-text-theme font-bold"><span
+                        class="w-5 h-5 rounded-full bg-slate-300 text-slate-700 flex items-center justify-center text-[10px] font-bold">1</span>
+                    Detail Paket &amp; Kebutuhan</div>
+                <div class="h-px w-8 sm:w-10 bg-slate-300"></div>
                 <div id="ind-step2" class="flex items-center gap-1.5 text-slate-400"><span
-                        class="w-5 h-5 rounded-full bg-slate-300 text-slate-600 flex items-center justify-center text-[10px]">2</span>
+                        class="w-5 h-5 rounded-full bg-slate-300 text-slate-600 flex items-center justify-center text-[10px] font-bold">2</span>
                     Input Negosiasi Supplier</div>
-                <div class="h-px w-10 bg-slate-300"></div>
+                <div class="h-px w-8 sm:w-10 bg-slate-300"></div>
                 <div id="ind-step3" class="flex items-center gap-1.5 text-slate-400"><span
-                        class="w-5 h-5 rounded-full bg-slate-300 text-slate-600 flex items-center justify-center text-[10px]">3</span>
+                        class="w-5 h-5 rounded-full bg-slate-300 text-slate-600 flex items-center justify-center text-[10px] font-bold">3</span>
                     Hasil Pengesahan TPK</div>
             </div>
 
@@ -30,9 +37,9 @@
                 <input type="hidden" id="lelang-edit-id">
 
                 <div
-                    class="bg-gradient-to-r from-teal-50 to-blue-50 border-l-4 border-teal-600 p-4 rounded-r text-slate-700 space-y-1.5 shadow-sm">
-                    <h4 class="font-bold text-teal-900 flex items-center gap-1.5 text-xs"><i
-                            class="fa-solid fa-circle-info text-sm text-teal-600"></i> Panduan Pengisian & Aturan
+                    class="bg-slate-50 border border-slate-200 p-4 rounded-2xl text-slate-700 space-y-1.5">
+                    <h4 class="font-bold text-slate-800 flex items-center gap-1.5 text-xs"><i
+                            class="fa-solid fa-circle-info text-sm spj-text-theme"></i> Panduan Pengisian &amp; Aturan
                         Administrasi Lelang TPK</h4>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px] text-slate-600 leading-relaxed">
                         <div>
@@ -105,24 +112,24 @@
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
-                    <div class="md:col-span-1 bg-slate-50 p-3 rounded border border-slate-200">
+                    <div class="md:col-span-1 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-[11px] font-extrabold text-slate-700 uppercase"><i
-                                    class="fa-solid fa-store text-blue-500 mr-1"></i> Supplier Penawar</span>
+                                    class="fa-solid fa-store spj-text-theme mr-1"></i> Supplier Penawar</span>
                             <button type="button" onclick="addLelangSupplierRow()"
-                                class="bg-blue-100 hover:bg-blue-200 text-lte-blue font-bold text-[10px] px-2 py-1 rounded">
+                                class="spj-badge-theme font-bold text-[10px] px-2.5 py-1 cursor-pointer">
                                 <i class="fa-solid fa-plus"></i> Tambah Toko
                             </button>
                         </div>
                         <div id="supplier-container" class="space-y-2"></div>
                     </div>
 
-                    <div class="md:col-span-2 bg-white rounded border border-lte-border overflow-hidden">
-                        <div class="bg-slate-50 px-3 py-2 border-b border-lte-border flex items-center justify-between">
+                    <div class="md:col-span-2 bg-white rounded-2xl border border-lte-border overflow-hidden">
+                        <div class="bg-slate-50 px-3.5 py-2.5 border-b border-lte-border flex items-center justify-between">
                             <span class="text-[11px] font-extrabold text-slate-700 uppercase"><i
-                                    class="fa-solid fa-cart-shopping text-blue-500 mr-1"></i> Kebutuhan Barang</span>
+                                    class="fa-solid fa-cart-shopping spj-text-theme mr-1"></i> Kebutuhan Barang</span>
                             <button type="button" onclick="addLelangItemRow()"
-                                class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-[10px] px-2.5 py-1 rounded">
+                                class="spj-badge-theme font-bold text-[10px] px-2.5 py-1 cursor-pointer">
                                 <i class="fa-solid fa-plus-circle"></i> Tambah Baris
                             </button>
                         </div>
@@ -146,9 +153,9 @@
 
                 <div class="flex justify-end gap-3 pt-4 border-t border-lte-border">
                     <button type="button" onclick="closeModal('modal-lelang')"
-                        class="px-4 py-2 font-bold text-slate-500 hover:bg-slate-100 rounded">Batal</button>
+                        class="px-4 py-2 font-bold text-slate-500 hover:bg-slate-100 rounded-xl transition-colors">Batal</button>
                     <button type="button" onclick="goToStep2()"
-                        class="px-5 py-2 font-bold text-white bg-lte-blue hover:bg-blue-600 rounded shadow-sm flex items-center gap-1.5">
+                        class="spj-btn-theme px-5 py-2 font-bold text-white flex items-center gap-1.5">
                         Lanjut ke Negosiasi <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </div>
@@ -169,8 +176,8 @@
                         <i class="fa-solid fa-arrow-left"></i> Kembali ke Form Barang
                     </button>
                     <button type="button" onclick="goToStep3()"
-                        class="px-5 py-2 font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded shadow-sm flex items-center gap-1.5">
-                        Proses & Sahkan Pemenang <i class="fa-solid fa-circle-check"></i>
+                        class="spj-btn-theme px-5 py-2 font-bold text-white flex items-center gap-1.5">
+                        Proses &amp; Sahkan Pemenang <i class="fa-solid fa-circle-check"></i>
                     </button>
                 </div>
             </div>
@@ -241,8 +248,8 @@
                         <i class="fa-solid fa-arrow-left"></i> Kembali ke Negosiasi
                     </button>
                     <button type="button" onclick="finalizeLelang()"
-                        class="px-5 py-2 font-bold text-white bg-lte-blue hover:bg-blue-600 rounded shadow-sm flex items-center gap-1.5">
-                        Sahkan & Simpan Hasil Lelang <i class="fa-solid fa-cloud-arrow-up"></i>
+                        class="spj-btn-theme px-5 py-2 font-bold text-white flex items-center gap-1.5">
+                        Sahkan &amp; Simpan Hasil Lelang <i class="fa-solid fa-cloud-arrow-up"></i>
                     </button>
                 </div>
             </div>
@@ -252,13 +259,19 @@
     <!-- MODAL 2: SPJ PENGADAAN BARANG (Multi-Item & 6 Tanggal Aliran) -->
     <div id="modal-spj-barang"
         class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
-        <div class="bg-white rounded shadow-md w-full max-w-4xl overflow-hidden flex flex-col max-h-[95vh]">
-            <div class="bg-lte-green text-white p-4 flex items-center justify-between">
-                <h3 id="modal-spj-barang-title" class="font-bold text-sm flex items-center gap-2"><i
-                        class="fa-solid fa-boxes-packing"></i> Form SPJ
-                    Pengadaan Barang (Multi-Item & Multi-Tanggal)</h3>
-                <button onclick="closeModal('modal-spj-barang')" class="text-white/80 hover:text-white"><i
-                        class="fa-solid fa-times text-lg"></i></button>
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[95vh]">
+            <div class="hz-modal-header text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-white/14 border border-white/20 flex items-center justify-center text-sm">
+                        <i class="fa-solid fa-boxes-packing"></i>
+                    </span>
+                    <div>
+                        <h3 id="modal-spj-barang-title" class="font-bold text-base leading-tight">Form SPJ Pengadaan Barang</h3>
+                        <p class="text-[11px] text-white/70">Rincian belanja multi-item &amp; 6 tahapan tanggal administrasi</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-spj-barang')" class="text-white/80 hover:text-white w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center transition-colors"><i
+                        class="fa-solid fa-xmark text-base"></i></button>
             </div>
             <form id="form-spj-barang" onsubmit="submitSpjBarang(event)"
                 class="p-6 space-y-4 overflow-y-auto custom-scrollbar text-xs bg-white">
@@ -329,10 +342,10 @@
                 <div class="bg-white rounded border border-lte-border overflow-hidden mt-2">
                     <div class="bg-slate-50 px-3 py-2 border-b border-lte-border flex items-center justify-between">
                         <span class="text-[11px] font-extrabold text-slate-700 uppercase"><i
-                                class="fa-solid fa-boxes-stacked text-emerald-600 mr-1"></i> Rincian Belanja Barang
+                                class="fa-solid fa-boxes-stacked spj-text-theme mr-1"></i> Rincian Belanja Barang
                             (Multi-Item)</span>
                         <button type="button" id="btn-add-spj-item" onclick="addSpjItemRow()"
-                            class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-[10px] px-2.5 py-1 rounded">
+                            class="spj-badge-theme font-bold text-[10px] px-2.5 py-1 cursor-pointer">
                             <i class="fa-solid fa-plus-circle"></i> Tambah Item Barang
                         </button>
                     </div>
@@ -356,7 +369,7 @@
                     <div
                         class="bg-slate-50 px-3 py-2 border-t border-lte-border text-right font-bold text-slate-700 flex justify-between items-center text-xs">
                         <span>TOTAL TAGIHAN BELANJA:</span>
-                        <span id="spj-modal-total" class="font-mono text-lte-green text-sm">Rp 0</span>
+                        <span id="spj-modal-total" class="font-mono spj-text-theme text-base font-extrabold">Rp 0</span>
                     </div>
                 </div>
 
@@ -413,9 +426,9 @@
 
                 <div class="flex justify-end gap-3 pt-4 border-t border-lte-border">
                     <button type="button" onclick="closeModal('modal-spj-barang')"
-                        class="px-4 py-2 font-bold text-slate-500 hover:bg-slate-100 rounded text-xs">Batal</button>
+                        class="px-4 py-2 font-bold text-slate-500 hover:bg-slate-100 rounded-xl text-xs transition-colors">Batal</button>
                     <button type="submit" id="btn-submit-spj-barang"
-                        class="px-5 py-2 font-bold text-white bg-lte-green hover:bg-green-600 rounded text-xs shadow-sm">Simpan
+                        class="spj-btn-theme px-5 py-2 font-bold text-white text-xs">Simpan
                         SPJ Barang</button>
                 </div>
             </form>
@@ -425,18 +438,19 @@
     <!-- MODAL 3: SPJ PEKERJA (4 PILLAR SYSTEM: INFORMASI, REGISTRASI, ABSENSI, REKAPITULASI) -->
     <div id="modal-spj-pekerja"
         class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
-        <div class="bg-white rounded shadow-md w-full max-w-6xl overflow-hidden flex flex-col h-[95vh]">
-            <div class="bg-lte-yellow text-slate-900 p-4 flex items-center justify-between shadow-sm">
-                <div class="flex items-center gap-2">
-                    <i class="fa-solid fa-person-digging text-lg"></i>
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-6xl overflow-hidden flex flex-col h-[95vh]">
+            <div class="hz-modal-header text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-white/14 border border-white/20 flex items-center justify-center text-sm">
+                        <i class="fa-solid fa-person-digging"></i>
+                    </span>
                     <div>
-                        <h3 class="font-bold text-sm">Modul Swakelola Desa: Penyusunan Daftar Upah Pekerja Lapangan</h3>
-                        <p class="text-[10px] text-slate-700 font-medium">Berdasarkan Alur Absensi Absolut Swakelola
-                            Padat Karya Tunai (PKTD)</p>
+                        <h3 class="font-bold text-base leading-tight">Penyusunan Daftar Upah Pekerja Lapangan (Swakelola)</h3>
+                        <p class="text-[11px] text-white/70">Berdasarkan alur absensi Swakelola Padat Karya Tunai Desa (PKTD)</p>
                     </div>
                 </div>
-                <button onclick="closeModal('modal-spj-pekerja')" class="text-slate-900/80 hover:text-slate-900"><i
-                        class="fa-solid fa-times text-lg"></i></button>
+                <button onclick="closeModal('modal-spj-pekerja')" class="text-white/80 hover:text-white w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center transition-colors"><i
+                        class="fa-solid fa-xmark text-base"></i></button>
             </div>
 
             <div class="flex-grow p-6 overflow-y-auto custom-scrollbar space-y-6 bg-slate-50 text-xs">
@@ -444,9 +458,9 @@
 
                 <!-- PILLAR 1: INFORMASI UMUM PROYEK -->
                 <div class="bg-white rounded p-4 shadow-sm border border-slate-200 space-y-3">
-                    <div class="flex items-center gap-2 text-slate-800 border-b border-slate-100 pb-2">
+                    <div class="flex items-center gap-2.5 text-slate-800 border-b border-slate-100 pb-2.5">
                         <span
-                            class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs">1</span>
+                            class="w-6 h-6 rounded-full spj-bg-theme text-white flex items-center justify-center font-bold text-xs">1</span>
                         <h4 class="font-bold text-xs uppercase tracking-wider">Informasi Umum Proyek Fisik Swakelola
                         </h4>
                     </div>
@@ -486,10 +500,10 @@
 
                 <!-- PILLAR 2: REGISTRASI CALON PEKERJA & DEMOGRAFI -->
                 <div class="bg-white rounded p-4 shadow-sm border border-slate-200 space-y-3">
-                    <div class="flex items-center gap-2 text-slate-800 border-b border-slate-100 pb-2">
+                    <div class="flex items-center gap-2.5 text-slate-800 border-b border-slate-100 pb-2.5">
                         <span
-                            class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs">2</span>
-                        <h4 class="font-bold text-xs uppercase tracking-wider">Registrasi Calon Pekerja & Status Sosial
+                            class="w-6 h-6 rounded-full spj-bg-theme text-white flex items-center justify-center font-bold text-xs">2</span>
+                        <h4 class="font-bold text-xs uppercase tracking-wider">Registrasi Calon Pekerja &amp; Status Sosial
                             Demografi</h4>
                     </div>
 
@@ -546,7 +560,7 @@
                         </div>
                         <div class="md:col-span-1 flex items-end gap-1">
                             <button type="button" id="btn-register-worker" onclick="registerWorker()"
-                                class="w-full py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded flex items-center justify-center gap-1 shadow-sm transition-all text-xs"
+                                class="spj-btn-theme w-full py-2 text-white font-bold flex items-center justify-center gap-1 text-xs"
                                 title="Tambah Pekerja">
                                 <i class="fa-solid fa-user-plus" id="icon-register-worker"></i> <span
                                     id="text-register-worker">Tambah</span>
@@ -586,9 +600,9 @@
                 <!-- PILLAR 3: LEMBAR ABSENSI 1 SIKLUS KERJA (KELIPATAN 7 HARI) -->
                 <div class="bg-white rounded p-4 shadow-sm border border-slate-200 space-y-3">
                     <div class="flex items-center justify-between flex-wrap gap-2 border-b border-slate-100 pb-2">
-                        <div class="flex items-center gap-2 text-slate-800">
+                        <div class="flex items-center gap-2.5 text-slate-800">
                             <span
-                                class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs">3</span>
+                                class="w-6 h-6 rounded-full spj-bg-theme text-white flex items-center justify-center font-bold text-xs">3</span>
                             <h4 class="font-bold text-xs uppercase tracking-wider">Lembar Kehadiran Fisik per Siklus
                                 Kerja</h4>
                         </div>
@@ -651,10 +665,10 @@
 
                 <!-- PILLAR 4: REKAPITULASI & DAFTAR PEMBAYARAN UPAH -->
                 <div class="bg-white rounded p-4 shadow-sm border border-slate-200 space-y-3">
-                    <div class="flex items-center gap-2 text-slate-800 border-b border-slate-100 pb-2">
+                    <div class="flex items-center gap-2.5 text-slate-800 border-b border-slate-100 pb-2.5">
                         <span
-                            class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs">4</span>
-                        <h4 class="font-bold text-xs uppercase tracking-wider">Lembar Rekapitulasi Penggajian &
+                            class="w-6 h-6 rounded-full spj-bg-theme text-white flex items-center justify-center font-bold text-xs">4</span>
+                        <h4 class="font-bold text-xs uppercase tracking-wider">Lembar Rekapitulasi Penggajian &amp;
                             Pembayaran Bersih</h4>
                     </div>
 
@@ -721,10 +735,10 @@
                 <!-- Action Bar -->
                 <div class="flex justify-end gap-3 pt-4 border-t border-slate-200">
                     <button type="button" onclick="closeModal('modal-spj-pekerja')"
-                        class="px-4 py-2 font-bold text-slate-500 hover:bg-slate-100 rounded text-xs">Batal</button>
+                        class="px-4 py-2 font-bold text-slate-500 hover:bg-slate-100 rounded-xl text-xs transition-colors">Batal</button>
                     <button type="button" id="btn-submit-spj-pekerja" onclick="saveRichWorkerSpj()"
-                        class="px-5 py-2 font-bold text-slate-900 bg-lte-yellow hover:bg-yellow-500 rounded text-xs shadow-sm flex items-center gap-1.5 transition-all">
-                        <i class="fa-solid fa-cloud-arrow-up"></i> Simpan & Sahkan Daftar Upah
+                        class="spj-btn-theme px-5 py-2 font-bold text-white text-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Simpan &amp; Sahkan Daftar Upah
                     </button>
                 </div>
             </div>
@@ -734,38 +748,45 @@
     <!-- MODAL 4: BAST -->
     <div id="modal-bast"
         class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
-        <div class="bg-white rounded shadow-md w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div class="bg-purple-600 text-white p-4 flex items-center justify-between">
-                <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-file-signature"></i> Form
-                    Berita Acara Serah Terima (BAST)</h3>
-                <button onclick="closeModal('modal-bast')" class="text-white/80 hover:text-white"><i
-                        class="fa-solid fa-times text-lg"></i></button>
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="hz-modal-header text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-white/14 border border-white/20 flex items-center justify-center text-sm">
+                        <i class="fa-solid fa-file-signature"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-bold text-base leading-tight">Form Berita Acara Serah Terima (BAST)</h3>
+                        <p class="text-[11px] text-white/70">Pengesahan serah terima hasil pekerjaan fisik &amp; barang</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-bast')" class="text-white/80 hover:text-white w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center transition-colors"><i
+                        class="fa-solid fa-xmark text-base"></i></button>
             </div>
             <form id="form-bast" onsubmit="submitBast(event)"
                 class="p-6 space-y-4 overflow-y-auto custom-scrollbar text-xs">
                 <input type="hidden" id="bast-edit-id">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="sm:col-span-2 bg-purple-50/50 p-3 rounded border border-purple-200">
-                        <label class="block text-[10px] font-extrabold text-purple-900 uppercase mb-2">Pilih Lingkup
+                    <div class="sm:col-span-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                        <label class="block text-[10px] font-extrabold text-slate-700 uppercase mb-2">Pilih Lingkup
                             Pekerjaan BAST</label>
-                        <div class="flex flex-wrap gap-4 text-slate-700 font-semibold">
+                        <div class="flex flex-wrap gap-3 text-slate-700 font-semibold">
                             <label
-                                class="inline-flex items-center gap-1.5 cursor-pointer bg-white px-2.5 py-1.5 rounded border border-purple-200 hover:border-purple-400">
+                                class="inline-flex items-center gap-1.5 cursor-pointer bg-white px-3 py-1.5 rounded-xl border border-slate-200 hover:border-slate-400 transition-colors">
                                 <input type="radio" name="bast-jenis" id="bast-jenis-barang" value="barang" checked
-                                    onchange="onBastJenisChange()" class="text-purple-600 focus:ring-purple-500">
+                                    onchange="onBastJenisChange()" class="accent-[var(--spj-accent)]">
                                 <span>1. Pengadaan Barang Saja</span>
                             </label>
                             <label
-                                class="inline-flex items-center gap-1.5 cursor-pointer bg-white px-2.5 py-1.5 rounded border border-purple-200 hover:border-purple-400">
+                                class="inline-flex items-center gap-1.5 cursor-pointer bg-white px-3 py-1.5 rounded-xl border border-slate-200 hover:border-slate-400 transition-colors">
                                 <input type="radio" name="bast-jenis" id="bast-jenis-pekerja" value="pekerja"
-                                    onchange="onBastJenisChange()" class="text-purple-600 focus:ring-purple-500">
+                                    onchange="onBastJenisChange()" class="accent-[var(--spj-accent)]">
                                 <span>2. Pekerja Saja (Upah)</span>
                             </label>
                             <label
-                                class="inline-flex items-center gap-1.5 cursor-pointer bg-white px-2.5 py-1.5 rounded border border-purple-200 hover:border-purple-400">
+                                class="inline-flex items-center gap-1.5 cursor-pointer bg-white px-3 py-1.5 rounded-xl border border-slate-200 hover:border-slate-400 transition-colors">
                                 <input type="radio" name="bast-jenis" id="bast-jenis-gabungan" value="gabungan"
-                                    onchange="onBastJenisChange()" class="text-purple-600 focus:ring-purple-500">
-                                <span>3. Gabungan (Barang & Pekerja)</span>
+                                    onchange="onBastJenisChange()" class="accent-[var(--spj-accent)]">
+                                <span>3. Gabungan (Barang &amp; Pekerja)</span>
                             </label>
                         </div>
                     </div>
@@ -827,7 +848,7 @@
                             class="font-bold text-[10px] text-slate-700 uppercase mb-2 flex items-center justify-between">
                             <span>Daftar Barang Belanja (Realized SPJ)</span>
                             <span id="bast-items-count"
-                                class="bg-purple-100 text-purple-800 text-[9px] px-2 py-0.5 rounded font-black">0
+                                class="spj-badge-theme text-[9.5px] px-2.5 py-0.5 font-extrabold">0
                                 Item</span>
                         </h5>
                         <div class="overflow-x-auto max-h-40 custom-scrollbar border border-slate-200 rounded bg-white">
@@ -857,9 +878,9 @@
                 </div>
                 <div class="flex justify-end gap-3 pt-4 border-t border-lte-border">
                     <button type="button" onclick="closeModal('modal-bast')"
-                        class="px-4 py-2 font-bold text-slate-500 hover:bg-slate-100 rounded text-xs">Batal</button>
+                        class="px-4 py-2 font-bold text-slate-500 hover:bg-slate-100 rounded-xl text-xs transition-colors">Batal</button>
                     <button type="submit"
-                        class="px-5 py-2 font-bold text-white bg-purple-600 hover:bg-purple-700 rounded text-xs shadow-sm">Simpan
+                        class="spj-btn-theme px-5 py-2 font-bold text-white text-xs">Simpan
                         BAST</button>
                 </div>
             </form>
@@ -871,20 +892,20 @@
     <div id="modal-import-kegiatan"
         class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center z-50 p-3 sm:p-4">
         <div
-            class="bg-white rounded-xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden border border-slate-200">
-            <div class="bg-emerald-700 text-white px-5 py-3.5 flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <span class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center text-sm">
+            class="bg-white rounded-3xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden border border-slate-200">
+            <div class="hz-modal-header text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-white/14 border border-white/20 flex items-center justify-center text-sm">
                         <i class="fa-solid fa-database"></i>
                     </span>
                     <div>
-                        <h3 class="font-bold text-sm tracking-wide">Import Data Kegiatan dari Siskeudes</h3>
-                        <p id="imp-keg-ss-title" class="text-[11px] text-emerald-100">Sinkronisasi Data APBDes Siskeudes</p>
+                        <h3 class="font-bold text-base leading-tight">Import Data Kegiatan dari Siskeudes</h3>
+                        <p id="imp-keg-ss-title" class="text-[11px] text-white/75">Sinkronisasi Data APBDes Siskeudes</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeModal('modal-import-kegiatan')"
-                    class="text-white/80 hover:text-white p-1">
-                    <i class="fa-solid fa-xmark text-lg"></i>
+                    class="text-white/80 hover:text-white w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark text-base"></i>
                 </button>
             </div>
 
@@ -1073,9 +1094,9 @@
                     agar tidak duplikat.</span>
                 <div class="flex items-center gap-2">
                     <button type="button" onclick="closeModal('modal-import-kegiatan')"
-                        class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-lg">Batal</button>
+                        class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">Batal</button>
                     <button type="button" id="btn-submit-import-kegiatan" onclick="submitImportKegiatan()"
-                        class="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm flex items-center gap-1.5">
+                        class="spj-btn-theme px-4 py-2 text-xs font-bold text-white flex items-center gap-1.5">
                         <i class="fa-solid fa-cloud-arrow-down"></i> Tambahkan Kegiatan Terpilih
                     </button>
                 </div>
@@ -1086,23 +1107,23 @@
     <!-- MODAL: ATUR DRAF GOOGLE DOCS SEBELUM FINALISASI PDF -->
     <div id="modal-draft-pdf-workflow"
         class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
-        <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200">
-            <div class="px-5 py-3.5 text-white flex items-center justify-between" style="background:#2c5bf2;">
-                <div class="flex items-center gap-2.5">
-                    <span class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center text-sm">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200">
+            <div class="hz-modal-header px-6 py-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-white/14 border border-white/20 flex items-center justify-center text-sm">
                         <i class="fa-solid fa-file-pen"></i>
                     </span>
                     <div>
-                        <h3 class="font-bold text-sm">Atur Draf Google Docs Sebelum Jadi PDF</h3>
-                        <p id="draft-wf-subtitle" class="text-[11px] text-blue-100">SPJ Upah Pekerja</p>
+                        <h3 class="font-bold text-base leading-tight">Atur Draf Google Docs Sebelum Jadi PDF</h3>
+                        <p id="draft-wf-subtitle" class="text-[11px] text-white/75">SPJ Upah Pekerja</p>
                     </div>
                 </div>
             </div>
 
-            <div class="p-5 space-y-4 text-xs text-slate-700">
-                <div class="p-3 rounded-lg bg-blue-50 border border-blue-200 space-y-2">
-                    <p class="font-bold text-blue-900 flex items-center gap-1.5">
-                        <i class="fa-solid fa-circle-check text-blue-600"></i>
+            <div class="p-6 space-y-4 text-xs text-slate-700">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                    <p class="font-bold text-slate-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-check spj-text-theme"></i>
                         Draf Google Docs sudah siap diatur!
                     </p>
                     <ol class="list-decimal list-inside space-y-1 text-[11.5px] text-slate-600 leading-relaxed">
@@ -1112,22 +1133,22 @@
                     </ol>
                 </div>
 
-                <div class="flex items-center justify-between p-2.5 rounded border border-slate-200 bg-slate-50">
+                <div class="flex items-center justify-between p-3 rounded-2xl border border-slate-200 bg-slate-50">
                     <span class="text-[11px] text-slate-500">Tab Google Docs tertutup atau terblokir?</span>
                     <button type="button" id="btn-reopen-draft-doc" onclick="reopenActiveDraftDoc()"
-                        class="px-3 py-1.5 rounded bg-white hover:bg-blue-50 text-[#2c5bf2] border border-blue-200 font-bold text-[11px] flex items-center gap-1.5 transition-colors">
+                        class="px-3.5 py-1.5 rounded-xl bg-white spj-text-theme border border-slate-200 font-bold text-[11px] flex items-center gap-1.5 transition-colors">
                         <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Draf Google Docs
                     </button>
                 </div>
             </div>
 
-            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
                 <button type="button" onclick="cancelActiveDraftDoc()"
-                    class="px-3.5 py-2 rounded text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 flex items-center gap-1.5 transition-colors">
+                    class="px-4 py-2 rounded-xl text-xs font-bold text-rose-600 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 flex items-center gap-1.5 transition-colors">
                     <i class="fa-solid fa-trash-can"></i> Batal &amp; Hapus Draf
                 </button>
                 <button type="button" id="btn-finalize-draft-pdf" onclick="finalizeActiveDraftToPdf()"
-                    class="px-4 py-2 rounded text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm flex items-center gap-1.5 transition-colors">
+                    class="spj-btn-theme px-4 py-2 text-xs font-bold text-white flex items-center gap-1.5">
                     <i class="fa-solid fa-file-pdf"></i> Selesai Atur &rarr; Jadikan PDF Final
                 </button>
             </div>

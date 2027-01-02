@@ -253,7 +253,7 @@
             document.getElementById('lelang-step-1').classList.remove('hidden');
             document.getElementById('lelang-step-2').classList.add('hidden');
             document.getElementById('lelang-step-3').classList.add('hidden');
-            document.getElementById('ind-step1').className = "flex items-center gap-1.5 text-lte-blue font-bold";
+            document.getElementById('ind-step1').className = "spj-step-active flex items-center gap-1.5 spj-text-theme font-bold";
             document.getElementById('ind-step2').className = "flex items-center gap-1.5 text-slate-400";
             document.getElementById('ind-step3').className = "flex items-center gap-1.5 text-slate-400";
         }
@@ -407,7 +407,7 @@
             document.getElementById('lelang-step-2').classList.remove('hidden');
             document.getElementById('lelang-step-3').classList.add('hidden');
             document.getElementById('ind-step1').className = "flex items-center gap-1.5 text-slate-400";
-            document.getElementById('ind-step2').className = "flex items-center gap-1.5 text-lte-blue font-bold";
+            document.getElementById('ind-step2').className = "spj-step-active flex items-center gap-1.5 spj-text-theme font-bold";
             document.getElementById('ind-step3').className = "flex items-center gap-1.5 text-slate-400";
         }
 
@@ -545,7 +545,7 @@
             document.getElementById('lelang-step-3').classList.remove('hidden');
             document.getElementById('ind-step1').className = "flex items-center gap-1.5 text-slate-400";
             document.getElementById('ind-step2').className = "flex items-center gap-1.5 text-slate-400";
-            document.getElementById('ind-step3').className = "flex items-center gap-1.5 text-lte-blue font-bold";
+            document.getElementById('ind-step3').className = "spj-step-active flex items-center gap-1.5 spj-text-theme font-bold";
         }
 
         function finalizeLelang() {

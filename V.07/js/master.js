@@ -34,8 +34,8 @@
             const titleEl = document.getElementById('mf-title');
             const subEl = document.getElementById('mf-subtitle');
 
-            if (cardEl) cardEl.className = `bg-white rounded-2xl w-full ${meta.maxW} max-h-[90vh] flex flex-col overflow-hidden`;
-            if (headerEl) headerEl.style.background = meta.headerBg;
+            if (cardEl) cardEl.className = `bg-white rounded-3xl w-full ${meta.maxW} max-h-[90vh] flex flex-col overflow-hidden`;
+            if (headerEl) headerEl.style.background = '';
             if (iconEl) iconEl.className = `fa-solid ${meta.icon}`;
             if (titleEl) titleEl.textContent = (isEdit ? 'Edit ' : 'Tambah ') + meta.label;
             if (subEl) subEl.textContent = meta.subtitle;

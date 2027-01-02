@@ -238,8 +238,46 @@
         body.glass-theme {
             background: transparent !important;
             color: var(--eco-text-strong) !important;
-            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
             -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+            letter-spacing: -0.008em;
+        }
+
+        /* ==================== LUXURY EDITORIAL TYPOGRAPHY SYSTEM ==================== */
+        h1, h2, h3, h4,
+        .hz-page-title,
+        .hz-card-heading,
+        .eco-brand-title,
+        .hz-kpi-num,
+        .hz-fin-value,
+        .hz-format-val,
+        .hz-format-pct,
+        #mf-title {
+            font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif !important;
+        }
+
+        /* Ubah angka & nomor surat dari font mesin ketik kaku menjadi angka tabular mewah */
+        main .font-mono:not(code),
+        header .font-mono:not(code),
+        #spj-theme-drawer .font-mono:not(code),
+        [id^="modal-"] .font-mono:not(code):not(#login-totp-code):not(#tfa-secret-display) {
+            font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif !important;
+            font-variant-numeric: tabular-nums lining-nums !important;
+            letter-spacing: -0.015em;
+        }
+
+        /* Haluskan label uppercase agar tampil berkelas seperti majalah/fintech */
+        main label.uppercase,
+        main th.uppercase,
+        main tr.uppercase th,
+        [id^="modal-"] label.uppercase,
+        [id^="modal-"] th.uppercase,
+        [id^="modal-"] tr.uppercase th {
+            letter-spacing: 0.055em !important;
+            font-weight: 700 !important;
         }
 
         /* ==================== WALLPAPER, RIBBONS & TEXT CONTRAST OVERLAY ==================== */
@@ -766,17 +804,17 @@
         }
 
         .hz-kpi-icon-circle {
-            width: 44px;
-            height: 44px;
+            width: 48px;
+            height: 48px;
             border-radius: 999px;
             background: #ffffff;
             color: var(--spj-accent);
-            font-size: 15px;
+            font-size: 16px;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 12px rgba(28, 25, 23, 0.06);
-            transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+            box-shadow: 0 6px 16px rgba(28, 25, 23, 0.07);
+            transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
         }
 
         html.dark-mode .hz-kpi-icon-circle {
@@ -791,23 +829,78 @@
         }
 
         .hz-kpi-title {
-            font-size: 11.5px;
+            font-size: 12px;
             font-weight: 600;
+            letter-spacing: 0.01em;
             color: var(--eco-text-muted);
         }
 
         .hz-kpi-num {
-            font-size: 20px;
-            font-weight: 800;
-            letter-spacing: -0.025em;
+            font-size: clamp(1.35rem, 1.85vw, 1.65rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
             line-height: 1.2;
             color: var(--eco-text-strong);
             font-variant-numeric: tabular-nums;
             margin-top: 2px;
+            white-space: nowrap;
         }
 
         .hz-kpi-num.hz-kpi-num-money {
-            font-size: 15.5px;
+            font-size: clamp(1.12rem, 1.48vw, 1.42rem);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* 3 Kartu Ringkasan Keuangan Mewah (Total Pagu, Total Realisasi, Siap Dibelanjakan / Silpa) */
+        .hz-fin-card {
+            position: relative;
+            overflow: hidden;
+            padding: 22px 24px;
+            border-radius: 22px;
+            background: var(--eco-card-bg);
+            backdrop-filter: blur(var(--spj-glass-blur)) saturate(165%);
+            -webkit-backdrop-filter: blur(var(--spj-glass-blur)) saturate(165%);
+            border: 1px solid var(--eco-card-border);
+            box-shadow: var(--eco-card-shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .hz-fin-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 36px rgba(28, 25, 23, 0.09);
+        }
+
+        .hz-fin-card-obsidian {
+            background: linear-gradient(155deg, #1d1c1f 0%, #141416 62%, #0e0e10 100%) !important;
+            border-color: rgba(255, 255, 255, 0.14) !important;
+            color: #ffffff !important;
+            box-shadow: 0 20px 42px rgba(15, 15, 18, 0.24) !important;
+        }
+
+        .hz-fin-label {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--eco-text-muted);
+            letter-spacing: 0.01em;
+        }
+
+        .hz-fin-card-obsidian .hz-fin-label {
+            color: rgba(255, 255, 255, 0.72) !important;
+        }
+
+        .hz-fin-value {
+            font-size: clamp(1.38rem, 2vw, 1.82rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.2;
+            color: var(--eco-text-strong);
+            font-variant-numeric: tabular-nums;
+            margin-top: 6px;
+        }
+
+        .hz-fin-card-obsidian .hz-fin-value {
+            color: #ffffff !important;
         }
 
         .hz-card-heading {
@@ -1339,24 +1432,139 @@
             color: var(--eco-text-strong);
         }
 
-        /* ==================== FROSTED MODALS & MASTER SUBTABS ==================== */
-        [id^="modal-"] > div {
-            background: rgba(253, 251, 249, 0.96) !important;
-            backdrop-filter: blur(22px) !important;
-            -webkit-backdrop-filter: blur(22px) !important;
-            border: 1px solid rgba(255, 255, 255, 0.9) !important;
-            border-radius: 22px !important;
-            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24) !important;
+        /* ==================== LUXURY HIREAZEC FROSTED POPUP MODALS (ALL FORMS & DIALOGS) ==================== */
+        [id^="modal-"] {
+            background: rgba(18, 16, 15, 0.48) !important;
+            backdrop-filter: blur(8px) saturate(135%) !important;
+            -webkit-backdrop-filter: blur(8px) saturate(135%) !important;
         }
 
-        html.dark-mode [id^="modal-"] > div {
+        [id^="modal-"] > div,
+        #mf-card {
+            background: rgba(252, 249, 246, 0.96) !important;
+            backdrop-filter: blur(26px) saturate(165%) !important;
+            -webkit-backdrop-filter: blur(26px) saturate(165%) !important;
+            border: 1px solid rgba(255, 255, 255, 0.92) !important;
+            border-radius: 24px !important;
+            box-shadow: 0 28px 70px -12px rgba(18, 16, 14, 0.34), 0 4px 16px rgba(18, 16, 14, 0.08) !important;
+            color: var(--eco-text-strong);
+        }
+
+        html.dark-mode [id^="modal-"] > div,
+        html.dark-mode #mf-card {
             background: rgba(22, 22, 26, 0.96) !important;
             border-color: rgba(255, 255, 255, 0.14) !important;
             color: var(--eco-text-strong) !important;
         }
 
+        /* Header Mewah Obsidian + Aksen Tema pada Seluruh Form Popup */
+        .hz-modal-header,
         #mf-header {
-            background: linear-gradient(135deg, #1d1c1f 0%, var(--spj-accent) 100%) !important;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #17171a 0%, #232020 55%, var(--spj-accent) 145%) !important;
+            color: #ffffff !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
+        }
+
+        .hz-modal-header h3,
+        #mf-header h3 {
+            font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif !important;
+            font-weight: 700 !important;
+            letter-spacing: -0.015em !important;
+            color: #ffffff !important;
+        }
+
+        /* Harmonisasi permukaan dalam, form, tabel, dan input di seluruh Popup Modal */
+        [id^="modal-"] form.bg-white,
+        [id^="modal-"] .bg-white:not(.hz-kpi-icon-circle),
+        #mf-body {
+            background: rgba(255, 255, 255, 0.86) !important;
+            border-color: rgba(24, 24, 27, 0.09) !important;
+        }
+
+        html.dark-mode [id^="modal-"] form.bg-white,
+        html.dark-mode [id^="modal-"] .bg-white:not(.hz-kpi-icon-circle),
+        html.dark-mode #mf-body {
+            background: rgba(28, 28, 34, 0.88) !important;
+            border-color: rgba(255, 255, 255, 0.10) !important;
+        }
+
+        [id^="modal-"] .bg-slate-50,
+        [id^="modal-"] .bg-slate-50\/60,
+        [id^="modal-"] .bg-slate-100,
+        [id^="modal-"] .bg-slate-100\/80 {
+            background: rgba(245, 241, 236, 0.78) !important;
+            border-color: rgba(24, 24, 27, 0.08) !important;
+        }
+
+        html.dark-mode [id^="modal-"] .bg-slate-50,
+        html.dark-mode [id^="modal-"] .bg-slate-50\/60,
+        html.dark-mode [id^="modal-"] .bg-slate-100,
+        html.dark-mode [id^="modal-"] .bg-slate-100\/80 {
+            background: rgba(36, 36, 43, 0.78) !important;
+            border-color: rgba(255, 255, 255, 0.09) !important;
+        }
+
+        [id^="modal-"] .text-slate-900,
+        [id^="modal-"] .text-slate-800 {
+            color: var(--eco-text-strong) !important;
+        }
+
+        [id^="modal-"] .text-slate-700,
+        [id^="modal-"] .text-slate-600 {
+            color: var(--eco-text-main) !important;
+        }
+
+        [id^="modal-"] .text-slate-500 {
+            color: var(--eco-text-muted) !important;
+        }
+
+        [id^="modal-"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+        [id^="modal-"] select,
+        [id^="modal-"] textarea {
+            background-color: var(--eco-input-bg) !important;
+            color: var(--eco-text-strong) !important;
+            border: 1px solid var(--eco-input-border) !important;
+            border-radius: 11px !important;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease !important;
+        }
+
+        [id^="modal-"] input[readonly] {
+            background-color: rgba(241, 237, 232, 0.85) !important;
+        }
+
+        html.dark-mode [id^="modal-"] input[readonly] {
+            background-color: rgba(38, 38, 46, 0.85) !important;
+        }
+
+        [id^="modal-"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([readonly]):focus,
+        [id^="modal-"] select:focus,
+        [id^="modal-"] textarea:focus {
+            border-color: var(--spj-accent) !important;
+            box-shadow: 0 0 0 3px rgba(var(--spj-accent-rgb), 0.16) !important;
+            outline: none !important;
+        }
+
+        [id^="modal-"] table thead th,
+        [id^="modal-"] table thead tr {
+            background-color: rgba(244, 239, 234, 0.9) !important;
+            color: var(--eco-text-muted) !important;
+            border-color: var(--eco-table-border) !important;
+        }
+
+        html.dark-mode [id^="modal-"] table thead th,
+        html.dark-mode [id^="modal-"] table thead tr {
+            background-color: rgba(38, 38, 46, 0.9) !important;
+        }
+
+        /* Step Circle Aktif pada Wizard Lelang */
+        #ind-step1.spj-step-active > span,
+        #ind-step2.spj-step-active > span,
+        #ind-step3.spj-step-active > span {
+            background: var(--spj-accent) !important;
+            color: #ffffff !important;
+            box-shadow: 0 3px 10px rgba(var(--spj-accent-rgb), 0.32);
         }
 
         #master-subtabs-bar {
