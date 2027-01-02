@@ -1661,6 +1661,9 @@ function generatePDF(type, id, userRole) {
       populateBastDynamicTables(body, dataObj, allData);
     }
 
+    // Hapus otomatis halaman kosong (trailing empty paragraphs & page break ganda) tanpa mengubah tata letak template
+    try { removeBlankPagesInDoc(body); } catch (eBlank) {}
+
     doc.saveAndClose();
 
     const pdfBlob = tempFile.getAs(MimeType.PDF);
@@ -1857,6 +1860,12 @@ function finalizeDraftToPdf(type, id, draftId, userRole) {
 
     const oldPdfUrl = dataObj.pdfUrl || '';
     const draftFile = DriveApp.getFileById(draftId);
+    // Bersihkan halaman kosong otomatis sebelum konversi draf menjadi PDF final
+    try {
+      const draftDoc = DocumentApp.openById(draftId);
+      removeBlankPagesInDoc(draftDoc.getBody());
+      draftDoc.saveAndClose();
+    } catch (eCleanDraft) {}
     const pdfBlob = draftFile.getAs(MimeType.PDF).setName(finalName + '.pdf');
     const pdfFile = pdfFolder.createFile(pdfBlob);
     pdfFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
@@ -1908,6 +1917,117 @@ function getFileIdFromUrl(url) {
   if (!url) return null;
   const match = url.match(/[-\w]{25,}/);
   return match ? match[0] : null;
+}
+
+/**
+ * Menghapus otomatis halaman kosong pada dokumen Google Docs sebelum diekspor ke PDF
+ * (berlaku untuk Lelang, SPJ Pengadaan, SPJ Pekerja, dan BAST) tanpa mengubah isi maupun tata letak tabel.
+ * 1. Menghapus PageBreak ganda / berurutan yang hanya dipisahkan paragraf kosong (penyebab halaman kosong di tengah).
+ * 2. Menghapus paragraf kosong & PageBreak di akhir dokumen (penyebab halaman kosong di halaman terakhir).
+ * 3. Mengecilkan paragraf kosong wajib setelah tabel di akhir dokumen menjadi 1pt agar tidak tumpah ke halaman baru.
+ */
+function removeBlankPagesInDoc(body) {
+  if (!body) return;
+
+  const isParagraphEmptyOnly = (p) => {
+    if (!p || p.getType() !== DocumentApp.ElementType.PARAGRAPH) return false;
+    const para = p.asParagraph();
+    if ((para.getText() || '').trim() !== '') return false;
+    const n = para.getNumChildren();
+    for (let i = 0; i < n; i++) {
+      const t = para.getChild(i).getType();
+      if (t === DocumentApp.ElementType.INLINE_IMAGE ||
+          t === DocumentApp.ElementType.INLINE_DRAWING ||
+          t === DocumentApp.ElementType.HORIZONTAL_RULE ||
+          t === DocumentApp.ElementType.PAGE_BREAK) {
+        return false;
+      }
+    }
+    return true;
+  };
+
+  const hasPageBreak = (p) => {
+    if (!p || p.getType() !== DocumentApp.ElementType.PARAGRAPH) return false;
+    const para = p.asParagraph();
+    const n = para.getNumChildren();
+    for (let i = 0; i < n; i++) {
+      if (para.getChild(i).getType() === DocumentApp.ElementType.PAGE_BREAK) return true;
+    }
+    return false;
+  };
+
+  const isOnlyPageBreak = (p) => {
+    if (!hasPageBreak(p)) return false;
+    const para = p.asParagraph();
+    if ((para.getText() || '').trim() !== '') return false;
+    const n = para.getNumChildren();
+    for (let i = 0; i < n; i++) {
+      const t = para.getChild(i).getType();
+      if (t === DocumentApp.ElementType.INLINE_IMAGE || t === DocumentApp.ElementType.INLINE_DRAWING) return false;
+    }
+    return true;
+  };
+
+  // 1. Bersihkan PageBreak ganda atau PageBreak yang hanya diikuti ruang kosong sebelum PageBreak berikutnya
+  let seenBreakWithoutContent = false;
+  const toRemoveMid = [];
+  for (let i = 0; i < body.getNumChildren(); i++) {
+    const el = body.getChild(i);
+    if (isOnlyPageBreak(el)) {
+      if (seenBreakWithoutContent || i === 0) {
+        toRemoveMid.push(el);
+      } else {
+        seenBreakWithoutContent = true;
+      }
+    } else if (isParagraphEmptyOnly(el)) {
+      // tetap dalam status seenBreakWithoutContent
+    } else if (hasPageBreak(el)) {
+      // Paragraf berisi teks + page break: konten sudah ada, lalu break baru dimulai
+      seenBreakWithoutContent = true;
+    } else {
+      seenBreakWithoutContent = false;
+    }
+  }
+  for (let k = toRemoveMid.length - 1; k >= 0; k--) {
+    try { toRemoveMid[k].removeFromParent(); } catch (eRmMid) {}
+  }
+
+  // 2. Hapus paragraf kosong & PageBreak di bagian paling akhir dokumen
+  for (let i = body.getNumChildren() - 1; i > 0; i--) {
+    const el = body.getChild(i);
+    if (isOnlyPageBreak(el)) {
+      try { el.removeFromParent(); } catch (eRmPb) {}
+      continue;
+    }
+    if (isParagraphEmptyOnly(el)) {
+      const prevEl = body.getChild(i - 1);
+      // Google Docs tidak mengizinkan menghapus paragraf terakhir jika elemen sebelumnya adalah Tabel
+      if (i === body.getNumChildren() - 1 && prevEl && prevEl.getType() === DocumentApp.ElementType.TABLE) {
+        try {
+          const p = el.asParagraph();
+          p.setSpacingBefore(0);
+          p.setSpacingAfter(0);
+          p.setLineSpacing(0.06);
+          p.editAsText().setFontSize(1);
+        } catch (eShrink) {}
+        break;
+      }
+      try { el.removeFromParent(); } catch (eRmEnd) { break; }
+      continue;
+    }
+    // Jika paragraf terakhir berisi teks + trailing PageBreak di ujungnya, hapus PageBreak-nya saja
+    if (hasPageBreak(el)) {
+      try {
+        const para = el.asParagraph();
+        for (let c = para.getNumChildren() - 1; c >= 0; c--) {
+          if (para.getChild(c).getType() === DocumentApp.ElementType.PAGE_BREAK) {
+            para.getChild(c).removeFromParent();
+          }
+        }
+      } catch (eStripPb) {}
+    }
+    break;
+  }
 }
 
 /**
