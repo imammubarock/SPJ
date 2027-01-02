@@ -690,23 +690,59 @@
             return pill;
         }
 
-        // Capture-phase listener: blokir double-click pada tombol yang sedang loading & catat tombol terakhir yang diklik
+        // Capture-phase listener: proteksi ketat anti double-click (debounce 450ms + blokir klik tombol aksi saat proses berjalan)
         document.addEventListener('click', function (ev) {
             const btn = ev.target && ev.target.closest ? ev.target.closest('button') : null;
             if (!btn) return;
+
+            // 1. Jika tombol sedang loading atau disabled -> blokir mutlak
             if (btn.dataset.spjBtnLoading === '1' || btn.disabled) {
                 ev.preventDefault();
                 ev.stopImmediatePropagation();
                 return;
             }
-            // Abaikan tombol navigasi sidebar & tombol tutup modal
-            if (btn.classList.contains('nav-btn') || btn.classList.contains('side-sub-btn') || btn.classList.contains('sub-master-btn')) return;
-            window._spjLastActionBtn = { el: btn, ts: Date.now() };
+
+            // 2. Izinkan tombol navigasi sidebar, subtab, dan tombol buka ulang/tutup modal
+            const isNavOrSafe =
+                btn.classList.contains('nav-btn') ||
+                btn.classList.contains('side-sub-btn') ||
+                btn.classList.contains('sub-master-btn') ||
+                btn.id === 'btn-reopen-draft-doc' ||
+                (btn.getAttribute('onclick') || '').includes('closeModal') ||
+                (btn.getAttribute('onclick') || '').includes('toggleSidebar');
+            if (isNavOrSafe) return;
+
+            // 3. Jika sedang ada proses cloud aktif -> cegah klik tombol aksi lain agar tidak tabrakan / double submit
+            if (_loadingCtrl && _loadingCtrl.active) {
+                ev.preventDefault();
+                ev.stopImmediatePropagation();
+                const pill = document.getElementById('spj-live-loading-pill');
+                if (pill) {
+                    pill.style.transform = 'translateX(-50%) scale(1.05)';
+                    setTimeout(() => { pill.style.transform = 'translateX(-50%)'; }, 160);
+                }
+                return;
+            }
+
+            // 4. Cooldown cepat 450ms pada tombol yang sama untuk mencegah klik ganda tak sengaja (double-tap)
+            const nowTs = Date.now();
+            if (btn._spjLastClickTs && (nowTs - btn._spjLastClickTs) < 450) {
+                ev.preventDefault();
+                ev.stopImmediatePropagation();
+                return;
+            }
+            btn._spjLastClickTs = nowTs;
+            window._spjLastActionBtn = { el: btn, ts: nowTs };
         }, true);
 
         document.addEventListener('submit', function (ev) {
             const form = ev.target;
             if (!form || !form.querySelector) return;
+            if (_loadingCtrl && _loadingCtrl.active) {
+                ev.preventDefault();
+                ev.stopImmediatePropagation();
+                return;
+            }
             const submitBtn = form.querySelector('button[type="submit"]');
             if (submitBtn) {
                 if (submitBtn.dataset.spjBtnLoading === '1') {
