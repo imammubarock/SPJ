@@ -1661,10 +1661,9 @@ function generatePDF(type, id, userRole) {
       populateBastDynamicTables(body, dataObj, allData);
     }
 
-    // Rapikan blok tanda tangan agar tidak meluap/terpotong antar halaman
-    try {
-      compactSignatureBlocksInDoc(body);
-    } catch (eCompact) {}
+    // Rapikan blok tanda tangan & bersihkan halaman kosong berlebih sebelum jadi PDF
+    try { compactSignatureBlocksInDoc(body); } catch (eCompact) {}
+    try { cleanEmptyPagesInDoc(body); } catch (eClean) {}
 
     doc.saveAndClose();
 
@@ -1797,6 +1796,7 @@ function createDraftDoc(type, id, userRole) {
     }
 
     try { compactSignatureBlocksInDoc(body); } catch (eCompact) {}
+    try { cleanEmptyPagesInDoc(body); } catch (eClean) {}
     doc.saveAndClose();
     try { protectSignatureViaDocsApi(draftFile.getId()); } catch (eDocsApi) {}
 
@@ -1858,6 +1858,12 @@ function finalizeDraftToPdf(type, id, draftId, userRole) {
 
     const oldPdfUrl = dataObj.pdfUrl || '';
     const draftFile = DriveApp.getFileById(draftId);
+    // Bersihkan halaman kosong / trailing enter berlebih pada draf tepat sebelum dikonversi ke PDF Final
+    try {
+      const draftDoc = DocumentApp.openById(draftId);
+      cleanEmptyPagesInDoc(draftDoc.getBody());
+      draftDoc.saveAndClose();
+    } catch (eCleanDraft) {}
     const pdfBlob = draftFile.getAs(MimeType.PDF).setName(finalName + '.pdf');
     const pdfFile = pdfFolder.createFile(pdfBlob);
     pdfFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
@@ -1902,6 +1908,145 @@ function discardDraftDoc(draftId) {
     return { success: true };
   } catch (e) {
     return { success: false, message: e.toString() };
+  }
+}
+
+/**
+ * Membersihkan halaman kosong otomatis sebelum Google Docs dikonversi ke PDF:
+ * 1. Menghapus Page Break ganda / berurutan yang menghasilkan halaman kosong di tengah dokumen.
+ * 2. Menghapus paragraf kosong & Page Break berlebih di akhir dokumen (aman, tidak menyentuh gambar/kop/tabel).
+ * 3. Mengecilkan paragraf kosong wajib terakhir (di bawah tabel) menjadi 1pt agar tidak meluber ke halaman kosong baru.
+ */
+function cleanEmptyPagesInDoc(body) {
+  if (!body) return;
+
+  const hasMediaOrRule = function (para) {
+    try {
+      const cnt = para.getNumChildren();
+      for (let i = 0; i < cnt; i++) {
+        const t = para.getChild(i).getType();
+        if (
+          t === DocumentApp.ElementType.INLINE_IMAGE ||
+          t === DocumentApp.ElementType.INLINE_DRAWING ||
+          t === DocumentApp.ElementType.HORIZONTAL_RULE ||
+          t === DocumentApp.ElementType.FOOTNOTE
+        ) {
+          return true;
+        }
+      }
+    } catch (e) {}
+    return false;
+  };
+
+  const hasPageBreakChild = function (para) {
+    try {
+      const cnt = para.getNumChildren();
+      for (let i = 0; i < cnt; i++) {
+        if (para.getChild(i).getType() === DocumentApp.ElementType.PAGE_BREAK) {
+          return true;
+        }
+      }
+    } catch (e) {}
+    return false;
+  };
+
+  // Pass 1: Hapus Page Break ganda & paragraf kosong tepat setelah Page Break (cegah halaman tengah kosong)
+  let prevWasPageBreak = false;
+  let i = 0;
+  while (i < body.getNumChildren()) {
+    const el = body.getChild(i);
+    if (el.getType() === DocumentApp.ElementType.PARAGRAPH) {
+      const p = el.asParagraph();
+      const txt = (p.getText() || '').trim();
+      const media = hasMediaOrRule(p);
+      const pb = hasPageBreakChild(p);
+
+      if (txt === '' && !media) {
+        if (pb) {
+          if (prevWasPageBreak && body.getNumChildren() > 1) {
+            try { body.removeChild(el); continue; } catch (eRm1) {}
+          }
+          prevWasPageBreak = true;
+        } else if (prevWasPageBreak && i < body.getNumChildren() - 1) {
+          // Hapus baris kosong tepat di bawah Page Break agar tidak mendorong konten atau bikin halaman kosong
+          try { body.removeChild(el); continue; } catch (eRm2) {}
+        }
+      } else {
+        prevWasPageBreak = pb;
+      }
+    } else if (el.getType() === DocumentApp.ElementType.PAGE_BREAK) {
+      if (prevWasPageBreak && body.getNumChildren() > 1) {
+        try { body.removeChild(el); continue; } catch (eRm3) {}
+      }
+      prevWasPageBreak = true;
+    } else {
+      prevWasPageBreak = false;
+    }
+    i++;
+  }
+
+  // Pass 2: Hapus paragraf kosong & Page Break berlebih di bagian paling akhir dokumen
+  while (body.getNumChildren() > 1) {
+    const lastIdx = body.getNumChildren() - 1;
+    const lastEl = body.getChild(lastIdx);
+
+    if (lastEl.getType() === DocumentApp.ElementType.PAGE_BREAK) {
+      try { body.removeChild(lastEl); continue; } catch (eRmPb) { break; }
+    }
+
+    if (lastEl.getType() === DocumentApp.ElementType.PARAGRAPH) {
+      const p = lastEl.asParagraph();
+      const txt = (p.getText() || '').trim();
+      const media = hasMediaOrRule(p);
+      const pb = hasPageBreakChild(p);
+
+      if (txt === '' && !media) {
+        // Jika paragraf kosong terakhir memiliki Page Break, hapus Page Break-nya
+        if (pb) {
+          for (let c = p.getNumChildren() - 1; c >= 0; c--) {
+            if (p.getChild(c).getType() === DocumentApp.ElementType.PAGE_BREAK) {
+              try { p.removeChild(p.getChild(c)); } catch (eRmPbc) {}
+            }
+          }
+        }
+        // Cek elemen sebelumnya: jika juga paragraf kosong/page break, hapus elemen sebelumnya (karena paragraf terakhir tidak bisa dihapus jika tepat di bawah tabel)
+        const prevEl = body.getChild(lastIdx - 1);
+        if (prevEl.getType() === DocumentApp.ElementType.PAGE_BREAK) {
+          try { body.removeChild(prevEl); continue; } catch (eRmPrevPb) { break; }
+        }
+        if (prevEl.getType() === DocumentApp.ElementType.PARAGRAPH) {
+          const prevP = prevEl.asParagraph();
+          const prevTxt = (prevP.getText() || '').trim();
+          if (prevTxt === '' && !hasMediaOrRule(prevP)) {
+            try { body.removeChild(prevEl); continue; } catch (eRmPrevP) { break; }
+          }
+        }
+        // Coba hapus paragraf terakhir jika elemen sebelumnya bukan tabel (jika gagal karena aturan Docs, berhenti)
+        if (prevEl.getType() !== DocumentApp.ElementType.TABLE) {
+          try { body.removeChild(lastEl); continue; } catch (eRmLast) { break; }
+        }
+      }
+    }
+    break;
+  }
+
+  // Pass 3: Kecilkan paragraf kosong wajib di akhir dokumen (tepat di bawah tabel terakhir) menjadi 1pt agar tidak bikin halaman kosong baru
+  const finalIdx = body.getNumChildren() - 1;
+  if (finalIdx >= 0) {
+    const finalEl = body.getChild(finalIdx);
+    if (finalEl.getType() === DocumentApp.ElementType.PARAGRAPH) {
+      const fp = finalEl.asParagraph();
+      if ((fp.getText() || '').trim() === '' && !hasMediaOrRule(fp)) {
+        try {
+          fp.setSpacingBefore(0);
+          fp.setSpacingAfter(0);
+          fp.setLineSpacing(0.06);
+          const attrs = {};
+          attrs[DocumentApp.Attribute.FONT_SIZE] = 1;
+          fp.setAttributes(attrs);
+        } catch (eShrink) {}
+      }
+    }
   }
 }
 
