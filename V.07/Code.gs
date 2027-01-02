@@ -1940,6 +1940,7 @@ function compactSignatureBlocksInDoc(body) {
     const colParas = [];
     for (let c = 0; c < numCols; c++) colParas.push([]);
 
+    let prevRowWasBlank = false;
     for (let r = 0; r < numRows; r++) {
       const row = tbl.getRow(r);
       // Cek apakah baris ini baris kosong pemisah ruang tanda tangan
@@ -1951,17 +1952,24 @@ function compactSignatureBlocksInDoc(body) {
         }
       }
 
-      for (let c = 0; c < numCols; c++) {
-        const cell = row.getCell(c);
-        const childCount = cell.getNumChildren();
-        if (!rowHasText) {
-          // Baris ruang tanda tangan: tambahkan 2 baris kosong yang rapi (cukup untuk TTD)
-          const pBlank = cell.getChild(0);
-          if (pBlank && pBlank.getType() === DocumentApp.ElementType.PARAGRAPH) {
-            colParas[c].push(pBlank.copy());
-            colParas[c].push(pBlank.copy());
+      if (!rowHasText) {
+        // Jika ada 2 baris kosong berurutan (mis. Row 2 & Row 3), cukup tambahkan ruang TTD sekali (4 baris kosong lega)
+        if (!prevRowWasBlank) {
+          for (let c = 0; c < numCols; c++) {
+            const pBlank = row.getCell(c).getChild(0);
+            if (pBlank && pBlank.getType() === DocumentApp.ElementType.PARAGRAPH) {
+              for (let b = 0; b < 4; b++) {
+                colParas[c].push(pBlank.copy());
+              }
+            }
           }
-        } else {
+        }
+        prevRowWasBlank = true;
+      } else {
+        prevRowWasBlank = false;
+        for (let c = 0; c < numCols; c++) {
+          const cell = row.getCell(c);
+          const childCount = cell.getNumChildren();
           for (let ch = 0; ch < childCount; ch++) {
             const child = cell.getChild(ch);
             if (child.getType() === DocumentApp.ElementType.PARAGRAPH) {
