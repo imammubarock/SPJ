@@ -39,11 +39,11 @@
             // Adjust progress bar color based on absorption
             const progressEl = document.getElementById('dash-realisasi-progress');
             if (percent > 100) {
-                progressEl.className = "bg-rose-600 h-full rounded-full transition-all duration-500";
+                progressEl.className = "bg-rose-500 h-full rounded-full transition-all duration-500";
             } else if (percent >= 90) {
                 progressEl.className = "bg-amber-500 h-full rounded-full transition-all duration-500";
             } else {
-                progressEl.className = "bg-gradient-to-r from-teal-500 to-emerald-600 h-full rounded-full transition-all duration-500";
+                progressEl.className = "bg-gradient-to-r from-[#2584f4] to-[#38bdf8] h-full rounded-full transition-all duration-500";
             }
 
             // Perbarui Grafik Visualisasi Dashboard (Donut & Bar Chart)
@@ -85,9 +85,10 @@
                 const donutData = hasBudgetData
                     ? [spjTot, netTot, sisaAnggaran < 0 ? Math.abs(sisaAnggaran) : sisaChartVal]
                     : [1];
+                const isDark = document.documentElement.classList.contains('dark-mode');
                 const donutColors = hasBudgetData
-                    ? ['#10b981', '#f59e0b', sisaAnggaran < 0 ? '#f43f5e' : '#93c5fd']
-                    : ['#e2e8f0'];
+                    ? ['#2584f4', '#eab308', sisaAnggaran < 0 ? '#f43f5e' : '#fb923c']
+                    : [isDark ? '#334155' : '#e2e8f0'];
 
                 window.dashCompositionChart = new Chart(donutCanvas, {
                     type: 'doughnut',
@@ -96,8 +97,8 @@
                         datasets: [{
                             data: donutData,
                             backgroundColor: donutColors,
-                            borderColor: 'rgba(255, 255, 255, 0.92)',
-                            borderWidth: 2,
+                            borderColor: isDark ? 'rgba(15, 23, 42, 0.85)' : 'rgba(255, 255, 255, 0.95)',
+                            borderWidth: 2.5,
                             borderRadius: 6,
                             hoverOffset: 7
                         }]

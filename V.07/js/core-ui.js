@@ -850,6 +850,74 @@
             }, 340);
         }
 
+        // ==================== DARK MODE & SIDEBAR QUICK SEARCH (ECOMIC GLASS UI) ====================
+        function syncSpjDarkModeUI() {
+            const isDark = document.documentElement.classList.contains('dark-mode');
+            const sw = document.getElementById('eco-darkmode-switch');
+            const ic = document.getElementById('eco-darkmode-icon');
+            if (sw) sw.classList.toggle('is-on', isDark);
+            if (ic) ic.className = isDark ? 'fa-solid fa-sun w-4 text-center text-amber-400' : 'fa-regular fa-moon w-4 text-center';
+        }
+
+        function toggleSpjDarkMode(forceState) {
+            const nextDark = typeof forceState === 'boolean'
+                ? forceState
+                : !document.documentElement.classList.contains('dark-mode');
+            document.documentElement.classList.toggle('dark-mode', nextDark);
+            try {
+                localStorage.setItem('sipab_dark_mode', nextDark ? '1' : '0');
+            } catch (e) {}
+            syncSpjDarkModeUI();
+            if (typeof updateDashboardStats === 'function' && window.dashCompositionChart) {
+                try { updateDashboardStats(); } catch (eChart) {}
+            }
+        }
+
+        function filterSidebarMenu(rawQuery) {
+            const q = String(rawQuery || '').trim().toLowerCase();
+            const navBtns = document.querySelectorAll('#sidebar-nav .nav-btn');
+            const subBtns = document.querySelectorAll('#master-accordion-panel .side-sub-btn');
+            const perms = (typeof getCurrentUserPermissions === 'function') ? getCurrentUserPermissions() : null;
+
+            let anyMasterSubMatch = false;
+            subBtns.forEach(sb => {
+                const txt = (sb.textContent || '').trim().toLowerCase();
+                const match = !q || txt.includes(q);
+                sb.style.display = match ? '' : 'none';
+                if (q && match) anyMasterSubMatch = true;
+            });
+
+            navBtns.forEach(btn => {
+                const tabKey = (btn.id || '').replace(/^btn-/, '');
+                if (currentUser && perms && perms.tabs && !perms.tabs.includes(tabKey)) {
+                    return;
+                }
+                const txt = ((btn.textContent || '') + ' ' + (btn.getAttribute('data-tooltip') || '')).toLowerCase();
+                const match = !q || txt.includes(q) || (tabKey === 'master' && anyMasterSubMatch);
+                btn.style.display = match ? '' : 'none';
+            });
+
+            if (q && anyMasterSubMatch) {
+                setMasterAccordionOpen(true);
+            }
+            const activeNav = document.querySelector('#sidebar-nav .nav-btn.nav-active');
+            if (activeNav && activeNav.style.display !== 'none') {
+                requestAnimationFrame(() => moveSidebarIndicator(activeNav));
+            }
+        }
+
+        document.addEventListener('keydown', function (ev) {
+            if ((ev.ctrlKey || ev.metaKey) && ev.key === '1') {
+                const searchEl = document.getElementById('sidebar-menu-search');
+                if (searchEl && searchEl.offsetParent !== null) {
+                    ev.preventDefault();
+                    searchEl.focus();
+                    searchEl.select();
+                }
+            }
+        });
+        setTimeout(syncSpjDarkModeUI, 50);
+
         function setMasterAccordionOpen(open) {
             const panel = document.getElementById('master-accordion-panel');
             const chev = document.getElementById('master-accordion-chevron');

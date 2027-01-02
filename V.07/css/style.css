@@ -165,173 +165,240 @@
             display: none !important;
         }
 
-        /* ==================== FLASH ABLE BOOTSTRAP 4 THEME ==================== */
+        /* ==================== ECOMIC PASTEL FROSTED GLASSMORPHISM THEME ==================== */
         :root {
-            --bs4-primary: #2c5bf2;
-            --bs4-primary-hover: #1d4ed8;
-            --bs4-secondary: #6c757d;
-            --bs4-success: #22c55e;
-            --bs4-info: #0ea5e9;
-            --bs4-warning: #fb923c;
-            --bs4-danger: #e53935;
-            --bs4-light: #f8fafc;
-            --bs4-dark: #1e293b;
-            --bs4-body-bg: #eef2f7;
-            --bs4-border: #e2e8f0;
-            --bs4-text: #212529;
+            --eco-primary: #2584f4;
+            --eco-primary-hover: #1a73e8;
+            --eco-primary-glow: rgba(37, 132, 244, 0.30);
+            --eco-text-strong: #0f172a;
+            --eco-text-main: #1e293b;
+            --eco-text-muted: #475569;
+            --eco-text-soft: #64748b;
+            --eco-card-bg: rgba(255, 255, 255, 0.72);
+            --eco-card-border: rgba(255, 255, 255, 0.88);
+            --eco-card-shadow: 0 10px 30px rgba(15, 23, 42, 0.05), 0 2px 8px rgba(15, 23, 42, 0.03);
+            --eco-subcard-bg: rgba(255, 255, 255, 0.54);
+            --eco-sidebar-bg: rgba(255, 255, 255, 0.44);
+            --eco-sidebar-border: rgba(255, 255, 255, 0.72);
+            --eco-topbar-bg: rgba(255, 255, 255, 0.36);
+            --eco-table-head-bg: rgba(241, 245, 249, 0.72);
+            --eco-table-border: rgba(203, 213, 225, 0.55);
+            --eco-row-hover: rgba(255, 255, 255, 0.78);
+            --eco-input-bg: rgba(255, 255, 255, 0.84);
+            --eco-input-border: rgba(203, 213, 225, 0.85);
         }
 
+        html.dark-mode {
+            --eco-primary: #3b82f6;
+            --eco-primary-hover: #2563eb;
+            --eco-primary-glow: rgba(59, 130, 246, 0.38);
+            --eco-text-strong: #f8fafc;
+            --eco-text-main: #e2e8f0;
+            --eco-text-muted: #cbd5e1;
+            --eco-text-soft: #94a3b8;
+            --eco-card-bg: rgba(15, 23, 42, 0.68);
+            --eco-card-border: rgba(148, 163, 184, 0.18);
+            --eco-card-shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+            --eco-subcard-bg: rgba(30, 41, 59, 0.62);
+            --eco-sidebar-bg: rgba(15, 23, 42, 0.58);
+            --eco-sidebar-border: rgba(148, 163, 184, 0.16);
+            --eco-topbar-bg: rgba(15, 23, 42, 0.46);
+            --eco-table-head-bg: rgba(30, 41, 59, 0.78);
+            --eco-table-border: rgba(148, 163, 184, 0.16);
+            --eco-row-hover: rgba(30, 41, 59, 0.65);
+            --eco-input-bg: rgba(15, 23, 42, 0.78);
+            --eco-input-border: rgba(148, 163, 184, 0.28);
+        }
+
+        body.ecomic-glass-theme,
         body.bs4-theme,
         body.glass-theme {
-            background: var(--bs4-body-bg) !important;
-            color: var(--bs4-text) !important;
+            background: linear-gradient(135deg, #dce5f7 0%, #eaeff9 36%, #f4eee8 72%, #e3f0ee 100%) !important;
+            color: var(--eco-text-strong) !important;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+            -webkit-font-smoothing: antialiased;
         }
 
+        html.dark-mode body.ecomic-glass-theme,
+        html.dark-mode body.bs4-theme {
+            background: linear-gradient(135deg, #0b1120 0%, #111827 45%, #17152b 78%, #0c1a24 100%) !important;
+            color: var(--eco-text-strong) !important;
+        }
+
+        /* Ambient Pastel Orbs Backdrop (Persis Ecomic) */
         #glass-ambient-bg {
-            display: none !important;
+            display: block !important;
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
         }
 
-        /* Flash Able Clean White Sidebar */
+        .eco-orb {
+            position: absolute;
+            border-radius: 9999px;
+            filter: blur(55px);
+            pointer-events: none;
+        }
+
+        .eco-orb-blue {
+            width: 440px;
+            height: 440px;
+            top: -110px;
+            left: -80px;
+            background: radial-gradient(circle, rgba(129, 161, 248, 0.45) 0%, rgba(147, 197, 253, 0.14) 65%, transparent 100%);
+        }
+
+        .eco-orb-pink {
+            width: 340px;
+            height: 340px;
+            bottom: -60px;
+            left: -55px;
+            background: radial-gradient(circle, rgba(232, 121, 249, 0.44) 0%, rgba(244, 114, 182, 0.22) 55%, transparent 100%);
+        }
+
+        .eco-orb-warm {
+            width: 480px;
+            height: 380px;
+            top: 22%;
+            left: 38%;
+            background: radial-gradient(circle, rgba(253, 224, 171, 0.36) 0%, rgba(254, 215, 170, 0.14) 60%, transparent 100%);
+        }
+
+        .eco-orb-mint {
+            width: 400px;
+            height: 400px;
+            bottom: -90px;
+            right: -70px;
+            background: radial-gradient(circle, rgba(167, 243, 208, 0.34) 0%, rgba(125, 211, 252, 0.16) 60%, transparent 100%);
+        }
+
+        html.dark-mode .eco-orb-blue {
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.28) 0%, transparent 72%);
+        }
+        html.dark-mode .eco-orb-pink {
+            background: radial-gradient(circle, rgba(192, 38, 211, 0.24) 0%, transparent 72%);
+        }
+        html.dark-mode .eco-orb-warm {
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.16) 0%, transparent 72%);
+        }
+        html.dark-mode .eco-orb-mint {
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.18) 0%, transparent 72%);
+        }
+
+        /* ==================== FROSTED TRANSLUCENT SIDEBAR ==================== */
         #sidebar {
-            background: #ffffff !important;
-            backdrop-filter: none !important;
-            -webkit-backdrop-filter: none !important;
-            border-right: 1px solid #e2e8f0 !important;
-            box-shadow: 2px 0 12px rgba(24, 39, 75, 0.05) !important;
-            color: #475569 !important;
+            background: var(--eco-sidebar-bg) !important;
+            backdrop-filter: blur(24px) saturate(165%) !important;
+            -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
+            border-right: 1px solid var(--eco-sidebar-border) !important;
+            box-shadow: 4px 0 24px rgba(15, 23, 42, 0.04) !important;
+            color: var(--eco-text-main) !important;
         }
 
-        /* Flash Able 4 Vibrant Solid KPI Cards */
-        .fa-kpi-card {
-            border-radius: 4px;
-            padding: 18px 20px 14px 20px;
-            color: #ffffff;
-            box-shadow: 0 3px 12px rgba(24, 39, 75, 0.12);
-            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        .eco-brand-logo-box {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            padding: 3.5px;
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 4px 12px rgba(37, 132, 244, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
         }
 
-        .fa-kpi-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(24, 39, 75, 0.18);
+        html.dark-mode .eco-brand-logo-box {
+            background: rgba(30, 41, 59, 0.9);
+            border-color: rgba(148, 163, 184, 0.25);
         }
 
-        .fa-kpi-red {
-            background: linear-gradient(135deg, #e53935 0%, #c62828 100%);
+        .eco-brand-title {
+            color: var(--eco-text-strong);
+            letter-spacing: -0.02em;
         }
 
-        .fa-kpi-blue {
-            background: linear-gradient(135deg, #2c5bf2 0%, #1d4ed8 100%);
+        .eco-brand-sub {
+            color: var(--eco-text-soft);
         }
 
-        .fa-kpi-green {
-            background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+        /* Quick Search Input in Sidebar (Search... ⌘1 🔍) */
+        .eco-sidebar-search {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 10px;
+            border-radius: 12px;
+            background: var(--eco-subcard-bg);
+            border: 1px solid var(--eco-card-border);
+            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
+            transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
         }
 
-        .fa-kpi-orange {
-            background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
+        .eco-sidebar-search:focus-within {
+            background: var(--eco-input-bg);
+            border-color: rgba(37, 132, 244, 0.55);
+            box-shadow: 0 0 0 3px rgba(37, 132, 244, 0.12);
         }
 
-        .fa-kpi-icon-circle {
-            width: 44px;
-            height: 44px;
-            border-radius: 999px;
-            background: #ffffff;
+        .eco-sidebar-search input {
+            width: 100%;
+            min-width: 0;
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            outline: none !important;
+            font-size: 11.5px;
+            font-weight: 500;
+            color: var(--eco-text-strong);
+            padding: 0;
+        }
+
+        .eco-sidebar-search input::placeholder {
+            color: var(--eco-text-soft);
+        }
+
+        .eco-search-kbd {
+            font-size: 9.5px;
+            font-weight: 700;
+            padding: 1.5px 5px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(203, 213, 225, 0.7);
+            color: var(--eco-text-muted);
+            flex-shrink: 0;
+        }
+
+        html.dark-mode .eco-search-kbd {
+            background: rgba(15, 23, 42, 0.75);
+            border-color: rgba(148, 163, 184, 0.25);
+        }
+
+        .eco-search-icon {
+            width: 22px;
+            height: 22px;
+            border-radius: 7px;
+            background: rgba(255, 255, 255, 0.85);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 18px;
+            font-size: 10px;
+            color: var(--eco-text-muted);
             flex-shrink: 0;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
         }
 
-        /* Bootstrap 4 Solid White Navbar & Footer */
-        header {
-            background: #ffffff !important;
-            backdrop-filter: none !important;
-            -webkit-backdrop-filter: none !important;
-            border-bottom: 1px solid #e2e8f0 !important;
-            box-shadow: 0 1px 4px rgba(24, 39, 75, 0.04) !important;
-            color: #1e293b !important;
+        html.dark-mode .eco-search-icon {
+            background: rgba(15, 23, 42, 0.75);
         }
 
-        footer {
-            background: #ffffff !important;
-            backdrop-filter: none !important;
-            -webkit-backdrop-filter: none !important;
-            border-top: 1px solid #e2e8f0 !important;
-            color: #64748b !important;
+        .eco-nav-section {
+            color: var(--eco-text-soft);
         }
 
-        /* Flash Able Crisp White Cards */
-        main .bg-white {
-            background: #ffffff !important;
-            backdrop-filter: none !important;
-            -webkit-backdrop-filter: none !important;
-            border-color: #e2e8f0 !important;
-            border-radius: 4px !important;
-            box-shadow: 0 2px 8px rgba(24, 39, 75, 0.06) !important;
-            transition: box-shadow 0.18s ease, border-color 0.18s ease;
-        }
-
-        #tab-dashboard .grid>.bg-white:hover {
-            transform: none !important;
-            background: #ffffff !important;
-            border-color: #b8daff !important;
-            box-shadow: 0 0 1px rgba(0, 0, 0, 0.15), 0 4px 10px rgba(0, 0, 0, 0.12) !important;
-        }
-
-        main .bg-slate-50,
-        main .bg-slate-50\/80,
-        main .bg-slate-100,
-        main .bg-slate-100\/70 {
-            background: #f8f9fa !important;
-            backdrop-filter: none !important;
-            -webkit-backdrop-filter: none !important;
-        }
-
-        /* Bootstrap 4 Tables */
-        main table thead th {
-            background-color: #e9ecef !important;
-            color: #495057 !important;
-            border-bottom: 2px solid #dee2e6 !important;
-        }
-
-        main table tbody td {
-            border-color: #dee2e6 !important;
-        }
-
-        main table tbody tr:hover {
-            background: rgba(0, 0, 0, 0.04) !important;
-        }
-
-        /* Bootstrap 4 Form Controls */
-        main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
-        main select,
-        main textarea {
-            border-color: #ced4da !important;
-            border-radius: 0.25rem !important;
-        }
-
-        main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
-        main select:focus,
-        main textarea:focus {
-            border-color: #80bdff !important;
-            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25) !important;
-            outline: none !important;
-        }
-
-        /* Bootstrap 4 Modals */
-        [id^="modal-"]>div {
-            background: #ffffff !important;
-            backdrop-filter: none !important;
-            -webkit-backdrop-filter: none !important;
-            border: 1px solid rgba(0, 0, 0, 0.2) !important;
-            border-radius: 0.3rem !important;
-            box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.3) !important;
-        }
-
-        /* ==================== BOOTSTRAP 4 SIDEBAR NAV & SUB-TABS ==================== */
+        /* Sidebar Navigation Pills */
         #sidebar-nav {
             position: relative;
         }
@@ -340,52 +407,105 @@
             position: relative;
             overflow: hidden;
             z-index: 1;
-            color: #475569 !important;
+            color: var(--eco-text-main) !important;
             border-left: none !important;
-            border-radius: 4px !important;
-            transition: background-color 0.15s ease, color 0.15s ease !important;
+            border-radius: 12px !important;
+            font-weight: 600;
+            transition: background-color 0.16s ease, color 0.16s ease !important;
         }
 
         .nav-btn i {
-            color: #64748b !important;
-            transition: color 0.15s ease;
+            color: var(--eco-text-muted) !important;
+            transition: color 0.16s ease;
         }
 
-        .nav-btn:hover {
-            background: #f1f5f9 !important;
-            color: #2c5bf2 !important;
-            transform: none !important;
-            box-shadow: none !important;
+        .nav-btn:hover:not(.nav-active) {
+            background: rgba(255, 255, 255, 0.56) !important;
+            color: var(--eco-primary) !important;
         }
 
-        .nav-btn:hover i {
-            transform: none !important;
-            color: #2c5bf2 !important;
+        html.dark-mode .nav-btn:hover:not(.nav-active) {
+            background: rgba(30, 41, 59, 0.65) !important;
+            color: #60a5fa !important;
         }
 
+        .nav-btn:hover:not(.nav-active) i {
+            color: var(--eco-primary) !important;
+        }
+
+        /* Active Nav Item: Crisp White Text Over Blue Pill (Persis Ecomic!) */
         .nav-btn.nav-active {
-            color: #2c5bf2 !important;
+            color: #ffffff !important;
             font-weight: 700;
-            transform: none !important;
         }
 
         .nav-btn.nav-active i {
-            color: #2c5bf2 !important;
-            transform: none !important;
+            color: #ffffff !important;
         }
 
-        /* Sliding Active Indicator (Flash Able Left Royal Blue Accent + Soft Tint) */
+        .eco-nav-tag {
+            font-size: 9px;
+            font-weight: 700;
+            padding: 1.5px 7px;
+            border-radius: 999px;
+            background: rgba(37, 132, 244, 0.12);
+            color: var(--eco-primary);
+            transition: all 0.16s ease;
+        }
+
+        .eco-nav-tag-green {
+            font-size: 9px;
+            font-weight: 700;
+            padding: 1.5px 7px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.14);
+            color: #059669;
+            transition: all 0.16s ease;
+        }
+
+        html.dark-mode .eco-nav-tag-green {
+            color: #34d399;
+        }
+
+        .eco-nav-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 1px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.72);
+            color: var(--eco-text-muted);
+            border: 1px solid rgba(203, 213, 225, 0.5);
+            transition: all 0.16s ease;
+        }
+
+        html.dark-mode .eco-nav-badge {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: rgba(148, 163, 184, 0.2);
+        }
+
+        .nav-btn.nav-active .eco-nav-tag,
+        .nav-btn.nav-active .eco-nav-tag-green,
+        .nav-btn.nav-active .eco-nav-badge {
+            background: rgba(255, 255, 255, 0.24) !important;
+            color: #ffffff !important;
+            border-color: rgba(255, 255, 255, 0.35) !important;
+        }
+
+        .nav-btn.nav-active #master-accordion-chevron {
+            color: #ffffff !important;
+        }
+
+        /* Sliding Blue Pill Indicator (Persis Ecomic Blue Pill) */
         #sidebar-active-indicator {
             position: absolute;
-            left: 10px;
-            right: 10px;
+            left: 12px;
+            right: 12px;
             top: 0;
-            height: 36px;
-            border-radius: 4px;
-            background: #edf2ff;
+            height: 38px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2b8af7 0%, #1b72e8 100%);
             border: none;
-            border-left: 3.5px solid #2c5bf2;
-            box-shadow: none;
+            box-shadow: 0 6px 16px var(--eco-primary-glow);
             pointer-events: none;
             z-index: 0;
             opacity: 0;
@@ -394,33 +514,344 @@
                 opacity 0.18s ease;
         }
 
+        /* Bottom Dark Mode Toggle & User Profile Card */
+        .eco-sidebar-bottom {
+            border-top: 1px solid var(--eco-table-border);
+        }
+
+        .eco-darkmode-row {
+            color: var(--eco-text-main);
+            transition: background-color 0.16s ease;
+        }
+
+        .eco-darkmode-row:hover {
+            background: var(--eco-subcard-bg);
+        }
+
+        .eco-switch {
+            width: 38px;
+            height: 21px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.78);
+            border: none;
+            padding: 2px;
+            position: relative;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .eco-switch-thumb {
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+            transform: translateX(0);
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .eco-switch.is-on {
+            background: var(--eco-primary);
+        }
+
+        .eco-switch.is-on .eco-switch-thumb {
+            transform: translateX(17px);
+        }
+
+        .eco-profile-card {
+            background: var(--eco-subcard-bg);
+            border: 1px solid var(--eco-card-border);
+            color: var(--eco-text-strong);
+        }
+
+        .eco-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #2584f4 0%, #6366f1 100%);
+            color: #ffffff;
+            font-size: 11.5px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 3px 10px rgba(37, 132, 244, 0.26);
+        }
+
+        /* ==================== SEAMLESS AIRY GLASS TOPBAR & FOOTER ==================== */
+        header.eco-topbar,
+        header {
+            background: var(--eco-topbar-bg) !important;
+            backdrop-filter: blur(18px) saturate(150%) !important;
+            -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+            border-bottom: 1px solid var(--eco-sidebar-border) !important;
+            box-shadow: none !important;
+            color: var(--eco-text-strong) !important;
+        }
+
+        .eco-greeting-heading {
+            color: var(--eco-text-strong);
+        }
+
+        .eco-greeting-sub {
+            color: var(--eco-text-muted);
+        }
+
+        .eco-breadcrumb-pill {
+            background: rgba(37, 132, 244, 0.12);
+            color: var(--eco-primary);
+            border: 1px solid rgba(37, 132, 244, 0.24);
+        }
+
+        html.dark-mode .eco-breadcrumb-pill {
+            background: rgba(59, 130, 246, 0.2);
+            color: #93c5fd;
+        }
+
+        .eco-icon-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 999px;
+            background: var(--eco-card-bg);
+            border: 1px solid var(--eco-card-border);
+            color: var(--eco-text-main);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .eco-icon-circle:hover {
+            background: #ffffff;
+            color: var(--eco-primary);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+        }
+
+        html.dark-mode .eco-icon-circle:hover {
+            background: rgba(30, 41, 59, 0.95);
+            color: #60a5fa;
+        }
+
+        .eco-glass-pill {
+            border-radius: 12px;
+            background: var(--eco-card-bg);
+            border: 1px solid var(--eco-card-border);
+            color: var(--eco-text-strong);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        .eco-glass-pill select {
+            color: var(--eco-text-strong);
+        }
+
+        .eco-glass-pill select option {
+            background: #ffffff;
+            color: #0f172a;
+        }
+
+        .eco-btn-primary {
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2b8af7 0%, #1a73e8 100%);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 6px 16px var(--eco-primary-glow);
+            cursor: pointer;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+        }
+
+        .eco-btn-primary:hover {
+            filter: brightness(1.05);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px var(--eco-primary-glow);
+        }
+
+        footer {
+            background: var(--eco-topbar-bg) !important;
+            backdrop-filter: blur(14px) !important;
+            -webkit-backdrop-filter: blur(14px) !important;
+            border-top: 1px solid var(--eco-sidebar-border) !important;
+            color: var(--eco-text-muted) !important;
+        }
+
+        /* ==================== ECOMIC FROSTED GLASS KPI CARDS ==================== */
+        .eco-kpi-card {
+            background: var(--eco-card-bg);
+            backdrop-filter: blur(20px) saturate(165%);
+            -webkit-backdrop-filter: blur(20px) saturate(165%);
+            border: 1px solid var(--eco-card-border);
+            border-radius: 18px;
+            padding: 18px 20px 16px 20px;
+            box-shadow: var(--eco-card-shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        .eco-kpi-card:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.86);
+            box-shadow: 0 14px 34px rgba(37, 132, 244, 0.10), 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+
+        html.dark-mode .eco-kpi-card:hover {
+            background: rgba(30, 41, 59, 0.82);
+        }
+
+        .eco-kpi-label {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--eco-text-muted);
+        }
+
+        .eco-kpi-dots {
+            font-size: 12px;
+            color: var(--eco-text-soft);
+        }
+
+        .eco-kpi-value {
+            font-size: 26px;
+            line-height: 1.15;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: var(--eco-text-strong);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .eco-kpi-value.eco-kpi-money {
+            font-size: 21px;
+        }
+
+        .eco-kpi-sub {
+            color: var(--eco-text-soft);
+            font-weight: 500;
+        }
+
+        /* ==================== GLOBAL FROSTED GLASS CARDS, TABLES & SHARP CONTRAST ==================== */
+        #dash-ticker-wrapper,
+        main .bg-white {
+            background: var(--eco-card-bg) !important;
+            backdrop-filter: blur(18px) saturate(160%) !important;
+            -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+            border: 1px solid var(--eco-card-border) !important;
+            border-top-width: 1px !important;
+            border-radius: 18px !important;
+            box-shadow: var(--eco-card-shadow) !important;
+            transition: box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        /* Pertahankan aksen border kiri 4px pada kartu ringkasan bundel */
+        #bundel-summary-strip > .border-l-4 {
+            border-left-width: 4px !important;
+        }
+
+        main .bg-slate-50,
+        main .bg-slate-50\/80,
+        main .bg-slate-50\/50,
+        main .bg-slate-100,
+        main .bg-slate-100\/70,
+        main .bg-slate-100\/80 {
+            background: var(--eco-subcard-bg) !important;
+            border-color: var(--eco-table-border) !important;
+        }
+
+        /* Ketajaman Teks Maksimal di Atas Kaca (Light & Dark Mode) */
+        main .text-slate-900,
+        main .text-slate-800 {
+            color: var(--eco-text-strong) !important;
+        }
+
+        main .text-slate-700,
+        main .text-slate-600 {
+            color: var(--eco-text-main) !important;
+        }
+
+        main .text-slate-500 {
+            color: var(--eco-text-muted) !important;
+        }
+
+        main .text-slate-400 {
+            color: var(--eco-text-soft) !important;
+        }
+
+        /* Clean Airy Tables (Ala Recent Customers Ecomic) */
+        main table thead th,
+        main table thead {
+            background-color: var(--eco-table-head-bg) !important;
+            color: var(--eco-text-muted) !important;
+            border-bottom: 1px solid var(--eco-table-border) !important;
+        }
+
+        main table tbody td {
+            border-color: var(--eco-table-border) !important;
+            color: var(--eco-text-main);
+        }
+
+        main table tbody tr:hover {
+            background: var(--eco-row-hover) !important;
+        }
+
+        /* Form Inputs & Selects */
+        main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+        main select,
+        main textarea {
+            background-color: var(--eco-input-bg) !important;
+            color: var(--eco-text-strong) !important;
+            border-color: var(--eco-input-border) !important;
+            border-radius: 10px !important;
+        }
+
+        main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+        main select:focus,
+        main textarea:focus {
+            border-color: var(--eco-primary) !important;
+            box-shadow: 0 0 0 3px rgba(37, 132, 244, 0.16) !important;
+            outline: none !important;
+        }
+
+        /* Frosted Modals */
+        [id^="modal-"] > div {
+            background: rgba(255, 255, 255, 0.94) !important;
+            backdrop-filter: blur(22px) !important;
+            -webkit-backdrop-filter: blur(22px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.9) !important;
+            border-radius: 20px !important;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22) !important;
+        }
+
+        html.dark-mode [id^="modal-"] > div {
+            background: rgba(15, 23, 42, 0.94) !important;
+            border-color: rgba(148, 163, 184, 0.22) !important;
+            color: var(--eco-text-strong) !important;
+        }
+
+        /* Master Sub-Tabs Bar */
         #master-subtabs-bar {
             position: relative;
-            background: #f8f9fa !important;
-            backdrop-filter: none !important;
-            border-bottom: 1px solid #dee2e6 !important;
+            background: var(--eco-subcard-bg) !important;
+            border-bottom: 1px solid var(--eco-table-border) !important;
         }
 
         .sub-master-btn {
             position: relative;
             overflow: hidden;
             z-index: 1;
-            border-radius: 0.25rem 0.25rem 0 0 !important;
+            color: var(--eco-text-muted) !important;
+            border-color: var(--eco-table-border) !important;
             transition: color 0.15s ease, background-color 0.15s ease !important;
         }
 
-        .sub-master-btn i {
-            transition: color 0.15s ease;
-        }
-
         .sub-master-btn:hover {
-            background: #e9ecef !important;
-            color: #0056b3 !important;
+            background: var(--eco-row-hover) !important;
+            color: var(--eco-primary) !important;
         }
 
         .sub-master-btn.sub-active {
-            background: #ffffff !important;
-            color: #007bff !important;
+            background: var(--eco-card-bg) !important;
+            color: var(--eco-primary) !important;
             font-weight: 700;
         }
 
@@ -430,9 +861,8 @@
             left: 0;
             height: 3px;
             width: 0;
-            border-radius: 0;
-            background: #007bff;
-            box-shadow: none;
+            border-radius: 999px;
+            background: var(--eco-primary);
             pointer-events: none;
             z-index: 2;
             transition: transform 0.25s ease, width 0.25s ease;
@@ -442,13 +872,13 @@
             position: absolute;
             border-radius: 50%;
             transform: scale(0);
-            background: rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.28);
             pointer-events: none;
             animation: menuRippleAnim 0.45s ease-out forwards;
         }
 
         .sub-master-btn .menu-ripple {
-            background: rgba(0, 123, 255, 0.16);
+            background: rgba(37, 132, 244, 0.16);
         }
 
         @keyframes menuRippleAnim {
@@ -473,7 +903,7 @@
             animation: navStaggerIn 0.22s ease-out both;
         }
 
-        /* ==================== FLASH ABLE FLUSH WHITE SIDEBAR + MINI-RAIL ==================== */
+        /* ==================== DESKTOP SIDEBAR COLLAPSE (MINI-RAIL) ==================== */
         @media (min-width: 768px) {
             #sidebar {
                 width: 16rem;
@@ -481,16 +911,16 @@
                 margin: 0 !important;
                 border-radius: 0 !important;
                 border: none !important;
-                border-right: 1px solid #e2e8f0 !important;
-                box-shadow: 2px 0 12px rgba(24, 39, 75, 0.05) !important;
+                border-right: 1px solid var(--eco-sidebar-border) !important;
                 transition: width 0.28s ease, transform 0.28s ease !important;
             }
 
             #sidebar.sidebar-collapsed {
-                width: 4.6rem !important;
+                width: 4.75rem !important;
             }
 
             #sidebar.sidebar-collapsed .sidebar-brand-text,
+            #sidebar.sidebar-collapsed .sidebar-search-wrap,
             #sidebar.sidebar-collapsed .sidebar-user-info,
             #sidebar.sidebar-collapsed .sidebar-logout-btn,
             #sidebar.sidebar-collapsed .nav-section-title,
@@ -517,9 +947,10 @@
                 display: none !important;
             }
 
+            #sidebar.sidebar-collapsed .eco-darkmode-row,
             #sidebar.sidebar-collapsed .sidebar-profile-row {
                 justify-content: center !important;
-                padding: 12px 0 !important;
+                padding: 8px 0 !important;
             }
 
             #sidebar.sidebar-collapsed .nav-btn {
@@ -535,55 +966,38 @@
             #sidebar.sidebar-collapsed .nav-btn .nav-count-badge {
                 position: absolute;
                 top: 3px;
-                right: 7px;
+                right: 6px;
                 font-size: 8px !important;
                 padding: 0px 4px !important;
-                border-radius: 0.25rem !important;
-                background: #007bff !important;
+                border-radius: 999px !important;
+                background: var(--eco-primary) !important;
                 color: #ffffff !important;
             }
 
             #sidebar.sidebar-collapsed #sidebar-active-indicator {
-                left: 8px;
-                right: 8px;
-                border-radius: 0.25rem;
-            }
-
-            #sidebar.sidebar-collapsed #btn-collapse-sidebar i {
-                transform: rotate(180deg);
-            }
-
-            header {
-                margin: 0 !important;
-                border-radius: 0 !important;
-                border: none !important;
-                border-bottom: 1px solid #dee2e6 !important;
-            }
-
-            footer {
-                margin: 0 !important;
-                border-radius: 0 !important;
-                border: none !important;
-                border-top: 1px solid #dee2e6 !important;
+                left: 10px;
+                right: 10px;
+                border-radius: 12px;
             }
         }
 
-        /* Bootstrap 4 Dark Tooltip */
+        /* Mini Tooltip */
         #sidebar-mini-tooltip {
             position: fixed;
             z-index: 999;
             pointer-events: none;
             opacity: 0;
             transform: translateX(-4px);
-            background: #212529;
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(12px);
             color: #ffffff;
-            border: 1px solid #343a40;
-            border-radius: 0.25rem;
-            padding: 5px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+            padding: 6px 11px;
             font-size: 11px;
             font-weight: 600;
             white-space: nowrap;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
             transition: opacity 0.14s ease, transform 0.14s ease;
             display: flex;
             align-items: center;
@@ -615,7 +1029,7 @@
         .master-accordion-list {
             margin: 4px 4px 6px 14px;
             padding-left: 10px;
-            border-left: 1.5px solid #e2e8f0;
+            border-left: 1.5px solid var(--eco-table-border);
             display: flex;
             flex-direction: column;
             gap: 2px;
@@ -625,10 +1039,10 @@
             width: 100%;
             text-align: left;
             padding: 6px 10px;
-            border-radius: 4px;
+            border-radius: 9px;
             font-size: 11.5px;
             font-weight: 500;
-            color: #475569;
+            color: var(--eco-text-muted);
             display: flex;
             align-items: center;
             gap: 8px;
@@ -638,14 +1052,19 @@
         }
 
         .side-sub-btn:hover {
-            background: #f1f5f9;
-            color: #2c5bf2;
+            background: var(--eco-subcard-bg);
+            color: var(--eco-primary);
         }
 
         .side-sub-btn.side-sub-active {
-            background: #edf2ff;
-            color: #2c5bf2;
+            background: rgba(37, 132, 244, 0.12);
+            color: var(--eco-primary);
             font-weight: 700;
+        }
+
+        html.dark-mode .side-sub-btn.side-sub-active {
+            background: rgba(59, 130, 246, 0.22);
+            color: #93c5fd;
         }
 
         .side-sub-btn .side-sub-dot {
@@ -659,13 +1078,13 @@
 
         .side-sub-btn.side-sub-active .side-sub-dot,
         .side-sub-btn:hover .side-sub-dot {
-            background: #2c5bf2;
+            background: var(--eco-primary);
         }
 
         #master-accordion-chevron {
             transition: transform 0.22s ease;
             font-size: 10px;
-            color: #94a3b8;
+            color: var(--eco-text-soft);
         }
 
         #master-accordion-chevron.rotated {
@@ -675,28 +1094,25 @@
         #btn-collapse-sidebar {
             width: 28px;
             height: 28px;
-            border-radius: 4px;
+            border-radius: 8px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            background: rgba(255, 255, 255, 0.16);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            color: #ffffff;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--eco-text-muted);
             cursor: pointer;
             transition: background-color 0.15s ease, color 0.15s ease;
             flex-shrink: 0;
         }
 
         #btn-collapse-sidebar:hover {
-            background: rgba(255, 255, 255, 0.28);
-            color: #ffffff;
+            background: var(--eco-subcard-bg);
+            border-color: var(--eco-card-border);
+            color: var(--eco-primary);
         }
 
-        #btn-collapse-sidebar i {
-            transition: transform 0.25s ease;
-        }
-
-        /* ==================== BOOTSTRAP 4 MODAL & TOAST ==================== */
+        /* ==================== MODAL & TOAST ANIMATIONS ==================== */
         @keyframes modalBackdropIn {
             from { opacity: 0; }
             to { opacity: 1; }
@@ -740,7 +1156,6 @@
             transform: scale(0.98);
         }
 
-        /* Bootstrap 4 Toast Notification */
         @keyframes glassToastIn {
             0% { opacity: 0; transform: translateX(24px); }
             100% { opacity: 1; transform: translateX(0); }
@@ -765,13 +1180,20 @@
             min-width: 270px;
             max-width: 360px;
             padding: 12px 14px 14px 14px;
-            border-radius: 0.25rem;
-            background: #ffffff;
-            border: 1px solid rgba(0, 0, 0, 0.125);
-            box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.14);
-            color: #212529;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+            color: #0f172a;
             pointer-events: auto;
             animation: glassToastIn 0.25s ease-out forwards;
+        }
+
+        html.dark-mode .glass-toast {
+            background: rgba(15, 23, 42, 0.92);
+            border-color: rgba(148, 163, 184, 0.25);
+            color: #f8fafc;
         }
 
         .glass-toast.toast-leaving {
@@ -792,21 +1214,24 @@
             animation-play-state: paused;
         }
 
-        /* Print Safety untuk Bootstrap 4 */
+        /* Print Safety */
         @media print {
-
+            #glass-ambient-bg,
             #sidebar-active-indicator,
             #master-subtab-indicator {
                 display: none !important;
             }
 
+            body.ecomic-glass-theme,
             body.bs4-theme,
             body.glass-theme,
             main .bg-white,
             main .bg-slate-50,
             main .bg-slate-100 {
                 background: #ffffff !important;
+                backdrop-filter: none !important;
                 box-shadow: none !important;
+                color: #0f172a !important;
             }
         }
 

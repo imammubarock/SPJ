@@ -479,53 +479,37 @@
             const perms = getCurrentUserPermissions();
             const yearLocked = isActiveYearLocked();
 
-            // 1. Perbarui Banner Role Pengguna (+ Banner Peringatan Kunci Tahun jika tahun aktif dikunci)
+            // 1. Perbarui Sapaan di Top Header (Ala "Hi, Jubed" Ecomic) + Banner Kunci Tahun jika tahun aktif dikunci
+            const jamNow = new Date().getHours();
+            let sapaanWaktu = 'Selamat Malam';
+            if (jamNow >= 4 && jamNow < 11) {
+                sapaanWaktu = 'Selamat Pagi';
+            } else if (jamNow >= 11 && jamNow < 15) {
+                sapaanWaktu = 'Selamat Siang';
+            } else if (jamNow >= 15 && jamNow < 18) {
+                sapaanWaktu = 'Selamat Sore';
+            }
+            const headerSapaanEl = document.getElementById('header-sapaan-waktu');
+            if (headerSapaanEl) headerSapaanEl.textContent = sapaanWaktu;
+
             const banner = document.getElementById('user-role-banner');
             if (banner) {
-                banner.classList.remove('hidden');
-                const unlockBtnHtml = perms.canManageUsers
-                    ? '<button type="button" onclick="openMasterFromSidebar(\'tahun\')" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-lg text-[11px] font-extrabold shadow-sm flex items-center gap-1.5 shrink-0 transition-all"><i class="fa-solid fa-lock-open"></i> Kelola / Buka Kunci</button>'
-                    : '';
-                const lockBannerHtml = yearLocked
-                    ? '<div class="mt-2.5 p-3 bg-gradient-to-r from-amber-500/95 via-amber-600/95 to-rose-600/95 border border-amber-300/60 rounded-lg text-white text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-md">' +
-                    '<div class="flex items-center gap-2.5">' +
-                    '<div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-lock"></i></div>' +
-                    '<div><p class="font-extrabold text-xs tracking-wide uppercase">Tahun Anggaran ' + currentActiveYear + ' Sedang Dikunci (Mode Arsip / Read-Only)</p>' +
-                    '<p class="text-[11px] text-amber-50 mt-0.5">Seluruh tombol Tambah, Edit, Hapus, dan Buat PDF dinonaktifkan. Anda hanya dapat melihat (View) data dan pratinjau dokumen.</p></div>' +
-                    '</div>' + unlockBtnHtml + '</div>'
-                    : '';
-
-                const jamNow = new Date().getHours();
-                let sapaanWaktu = 'Selamat Malam';
-                let sapaanIcon = 'fa-moon text-indigo-500';
-                if (jamNow >= 4 && jamNow < 11) {
-                    sapaanWaktu = 'Selamat Pagi';
-                    sapaanIcon = 'fa-sun text-amber-500';
-                } else if (jamNow >= 11 && jamNow < 15) {
-                    sapaanWaktu = 'Selamat Siang';
-                    sapaanIcon = 'fa-sun text-orange-500';
-                } else if (jamNow >= 15 && jamNow < 18) {
-                    sapaanWaktu = 'Selamat Sore';
-                    sapaanIcon = 'fa-cloud-sun text-amber-500';
+                if (yearLocked) {
+                    const unlockBtnHtml = perms.canManageUsers
+                        ? '<button type="button" onclick="openMasterFromSidebar(\'tahun\')" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl text-[11px] font-extrabold shadow-sm flex items-center gap-1.5 shrink-0 transition-all"><i class="fa-solid fa-lock-open"></i> Kelola / Buka Kunci</button>'
+                        : '';
+                    banner.innerHTML =
+                        '<div class="p-3.5 bg-gradient-to-r from-amber-500/95 via-amber-600/95 to-rose-600/95 border border-amber-300/60 rounded-2xl text-white text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-md">' +
+                        '<div class="flex items-center gap-2.5">' +
+                        '<div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-lock"></i></div>' +
+                        '<div><p class="font-extrabold text-xs tracking-wide uppercase">Tahun Anggaran ' + currentActiveYear + ' Sedang Dikunci (Mode Arsip / Read-Only)</p>' +
+                        '<p class="text-[11px] text-amber-50 mt-0.5">Seluruh tombol Tambah, Edit, Hapus, dan Buat PDF dinonaktifkan. Anda hanya dapat melihat (View) data dan pratinjau dokumen.</p></div>' +
+                        '</div>' + unlockBtnHtml + '</div>';
+                    banner.classList.remove('hidden');
+                } else {
+                    banner.innerHTML = '';
+                    banner.classList.add('hidden');
                 }
-
-                banner.innerHTML = `
-                    <div class="px-4 py-3 bg-white border border-slate-200 border-l-4 border-l-[#2c5bf2] rounded text-xs flex items-center justify-between gap-3 shadow-sm">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-8 h-8 rounded-full bg-[#edf2ff] flex items-center justify-center text-sm shrink-0">
-                                <i class="fa-solid ${sapaanIcon}"></i>
-                            </span>
-                            <div class="min-w-0">
-                                <h2 class="text-sm font-bold text-slate-800 m-0 truncate">${sapaanWaktu}, <span class="text-[#2c5bf2]">${currentUser.nama || currentUser.username}</span></h2>
-                            </div>
-                        </div>
-                        <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 shrink-0">
-                            <i class="fa-regular fa-calendar text-[#2c5bf2]"></i>
-                            <span>${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
-                        </span>
-                    </div>
-                    ${lockBannerHtml}
-                `;
             }
 
             // Jika tahun terkunci, tutup form master yang mungkin sedang terbuka (kecuali Master Tahun)
@@ -537,7 +521,7 @@
             }
 
             // 2. Tampilkan/Sembunyikan Menu Tab di Sidebar
-            const allTabs = ['dashboard', 'lelang', 'spj-barang', 'spj-pekerja', 'bast', 'master', 'rekap'];
+            const allTabs = ['dashboard', 'lelang', 'spj-barang', 'spj-pekerja', 'bast', 'master', 'rekap', 'bundel'];
             allTabs.forEach(t => {
                 const btn = document.getElementById(`btn-${t}`);
                 if (btn) {

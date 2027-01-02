@@ -45,18 +45,29 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="./css/style.css?v=4.6.0">
+    <link rel="stylesheet" href="./css/style.css?v=5.0.0">
     <script>
-        // Cegah flash halaman login saat refresh jika sesi admin masih tersimpan
+        // Cegah flash halaman login & pulihkan preferensi Dark Mode sejak awal render
         try {
             if (sessionStorage.getItem('sipab_user') || localStorage.getItem('sipab_user')) {
                 document.documentElement.classList.add('has-saved-session');
+            }
+            if (localStorage.getItem('sipab_dark_mode') === '1') {
+                document.documentElement.classList.add('dark-mode');
             }
         } catch (e) {}
     </script>
 </head>
 
-<body class="bs4-theme bg-lte-bg text-[#212529] font-sans h-screen overflow-hidden flex flex-col">
+<body class="ecomic-glass-theme text-[#0f172a] font-sans h-screen overflow-hidden flex flex-col">
+
+    <!-- Ambient Pastel Mesh & Blurred Orbs Background (Ala Ecomic Glass UI) -->
+    <div id="glass-ambient-bg" aria-hidden="true">
+        <span class="eco-orb eco-orb-blue"></span>
+        <span class="eco-orb eco-orb-pink"></span>
+        <span class="eco-orb eco-orb-warm"></span>
+        <span class="eco-orb eco-orb-mint"></span>
+    </div>
 
     <!-- ==================== LOGIN SCREEN OVERLAY (MODERN SPLIT-SCREEN) ==================== -->
     <div id="login-screen" class="fixed inset-0 z-[500] flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto"
@@ -306,121 +317,97 @@
         <!-- Floating Mini-Rail Tooltip -->
         <div id="sidebar-mini-tooltip" aria-hidden="true"></div>
 
-        <!-- SIDEBAR CONTAINER (FLASH ABLE BOOTSTRAP 4: WHITE SIDEBAR + ROYAL BLUE BRAND BAR) -->
+        <!-- SIDEBAR CONTAINER (ECOMIC FROSTED GLASS SIDEBAR) -->
         <aside id="sidebar"
             class="w-64 h-screen transition-all duration-300 ease-in-out z-40 flex flex-col shrink-0 fixed md:sticky top-0 -translate-x-full md:translate-x-0 overflow-hidden">
-            <!-- Brand Logo Header (Solid Royal Blue #2c5bf2) -->
-            <div class="sidebar-header-row flex items-center justify-between gap-2 px-4 h-14 select-none shrink-0"
-                style="background:#2c5bf2;border-bottom:1px solid #244ed6;">
+            <!-- Brand Logo Header (Clean Airy Glass) -->
+            <div class="sidebar-header-row flex items-center justify-between gap-2 px-4 pt-4 pb-2.5 select-none shrink-0">
                 <div class="sidebar-brand-wrap flex items-center gap-2.5 min-w-0">
-                    <div
-                        style="width:32px;height:32px;background:#ffffff;border-radius:6px;padding:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.14);">
-                        <img src="./img/logo-desa.png" alt="Logo Desa Tegalsari" style="width:100%;height:100%;object-fit:contain;">
+                    <div class="eco-brand-logo-box">
+                        <img src="./img/logo-desa.png" alt="Logo Desa Tegalsari" class="w-full h-full object-contain">
                     </div>
                     <div class="sidebar-brand-text min-w-0 leading-tight">
-                        <span class="font-bold text-[12.5px] tracking-tight text-white block truncate">SILP Pembangunan</span>
-                        <span class="font-medium text-[10px] text-blue-100 block truncate">Desa Tegalsari</span>
+                        <span class="eco-brand-title font-extrabold text-[15px] tracking-tight block truncate">SI-LPJ Desa</span>
+                        <span class="eco-brand-sub font-medium text-[10px] block truncate">Desa Tegalsari</span>
                     </div>
                 </div>
                 <button type="button" id="btn-collapse-sidebar" onclick="toggleSidebarCollapse()"
                     class="hidden md:inline-flex" title="Perkecil / Perlebar Menu">
-                    <i class="fa-solid fa-bars text-xs"></i>
+                    <i class="fa-solid fa-ellipsis-vertical text-xs"></i>
                 </button>
             </div>
 
-            <!-- User Status / Profil -->
-            <div class="sidebar-profile-row flex items-center gap-2.5 px-3.5 py-3 shrink-0"
-                style="background:#f8fafc;border-bottom:1px solid #edf2f7;">
-                <div id="sidebar-user-avatar"
-                    style="width:36px;height:36px;border-radius:50%;background:#2c5bf2;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:0.75rem;flex-shrink:0;">
-                    AD
+            <!-- Quick Search Menu (Persis Search... ⌘1 🔍 di contoh) -->
+            <div class="sidebar-search-wrap px-3.5 pb-2.5 shrink-0">
+                <div class="eco-sidebar-search">
+                    <input type="text" id="sidebar-menu-search" placeholder="Cari menu..."
+                        oninput="if(typeof filterSidebarMenu==='function') filterSidebarMenu(this.value)"
+                        autocomplete="off">
+                    <span class="eco-search-kbd">⌘1</span>
+                    <span class="eco-search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
                 </div>
-                <div class="sidebar-user-info flex-grow min-w-0">
-                    <p id="sidebar-user-name" class="text-xs font-bold text-slate-800 truncate">Administrator</p>
-                    <p id="sidebar-user-role" class="text-[10.5px] text-slate-500 truncate">Admin / Kaur Desa</p>
-                    <div class="mt-1 flex items-center gap-1 text-[10px] px-2 py-0.5 rounded font-bold w-fit"
-                        style="background:#edf2ff;color:#2c5bf2;border:1px solid #c7d7fe;">
-                        <i class="fa-solid fa-calendar-check" style="color:#2c5bf2;"></i>
-                        <span>TA: <strong id="sidebar-active-tahun">2026</strong></span>
-                    </div>
-                </div>
-                <button onclick="confirmLogout()" title="Keluar dari Aplikasi"
-                    class="sidebar-logout-btn p-1.5 rounded transition-colors shrink-0 text-slate-400 hover:text-red-600 hover:bg-red-50">
-                    <i class="fa-solid fa-right-from-bracket text-sm"></i>
-                </button>
             </div>
 
             <!-- Navigation Links -->
-            <nav id="sidebar-nav" class="flex-grow py-3 px-2.5 space-y-0.5 overflow-y-auto custom-scrollbar">
+            <nav id="sidebar-nav" class="flex-grow py-2 px-3 space-y-1 overflow-y-auto custom-scrollbar">
                 <div id="sidebar-active-indicator" aria-hidden="true"></div>
-                <p class="nav-section-title text-[10.5px] font-bold px-3 pt-1 pb-1.5 tracking-wide relative z-10"
-                    style="color:#2c5bf2;">Navigasi</p>
 
                 <button onclick="switchTab('dashboard')" id="btn-dashboard" data-tooltip="Ringkasan Utama"
                     class="nav-btn nav-active w-full px-3 py-2.5 text-xs font-semibold flex items-center justify-between">
                     <span class="nav-icon-wrap flex items-center gap-2.5 min-w-0">
-                        <i class="fa-solid fa-house w-4 text-center shrink-0"></i>
+                        <i class="fa-solid fa-border-all w-4 text-center shrink-0"></i>
                         <span class="nav-label truncate">Dashboard</span>
                     </span>
-                    <span class="nav-pill-tag shrink-0"
-                        style="font-size:9px;background:#edf2ff;color:#2c5bf2;padding:1px 6px;border-radius:3px;font-weight:700;">LIVE</span>
+                    <span class="nav-pill-tag eco-nav-tag shrink-0">LIVE</span>
                 </button>
 
-                <p class="nav-section-title text-[10.5px] font-bold px-3 pt-3 pb-1 tracking-wide relative z-10"
-                    style="color:#2c5bf2;">Modul SPJ &amp; Pengadaan</p>
-
                 <button onclick="switchTab('lelang')" id="btn-lelang" data-tooltip="1. Lelang Barang (TPK)"
-                    class="nav-btn w-full px-3 py-2 text-xs font-semibold flex items-center justify-between">
+                    class="nav-btn w-full px-3 py-2.5 text-xs font-semibold flex items-center justify-between">
                     <span class="nav-icon-wrap flex items-center gap-2.5 min-w-0">
                         <i class="fa-solid fa-gavel w-4 text-center shrink-0"></i>
-                        <span class="nav-label truncate">1. Lelang Barang (TPK)</span>
+                        <span class="nav-label truncate">Lelang Barang (TPK)</span>
                     </span>
-                    <span id="badge-lelang" class="nav-count-badge shrink-0"
-                        style="font-size:10px;background:#f1f5f9;color:#475569;padding:1px 7px;border-radius:3px;font-weight:700;">0</span>
+                    <span id="badge-lelang" class="nav-count-badge eco-nav-badge shrink-0">0</span>
                 </button>
 
                 <button onclick="switchTab('spj-barang')" id="btn-spj-barang" data-tooltip="2. SPJ Pengadaan"
-                    class="nav-btn w-full px-3 py-2 text-xs font-semibold flex items-center justify-between">
+                    class="nav-btn w-full px-3 py-2.5 text-xs font-semibold flex items-center justify-between">
                     <span class="nav-icon-wrap flex items-center gap-2.5 min-w-0">
-                        <i class="fa-solid fa-boxes-packing w-4 text-center shrink-0"></i>
-                        <span class="nav-label truncate">2. SPJ Pengadaan</span>
+                        <i class="fa-solid fa-cube w-4 text-center shrink-0"></i>
+                        <span class="nav-label truncate">SPJ Pengadaan</span>
                     </span>
-                    <span id="badge-procurements" class="nav-count-badge shrink-0"
-                        style="font-size:10px;background:#f1f5f9;color:#475569;padding:1px 7px;border-radius:3px;font-weight:700;">0</span>
+                    <span id="badge-procurements" class="nav-count-badge eco-nav-badge shrink-0">0</span>
                 </button>
 
                 <button onclick="switchTab('spj-pekerja')" id="btn-spj-pekerja" data-tooltip="3. SPJ Pekerja (Upah)"
-                    class="nav-btn w-full px-3 py-2 text-xs font-semibold flex items-center justify-between">
+                    class="nav-btn w-full px-3 py-2.5 text-xs font-semibold flex items-center justify-between">
                     <span class="nav-icon-wrap flex items-center gap-2.5 min-w-0">
-                        <i class="fa-solid fa-person-digging w-4 text-center shrink-0"></i>
-                        <span class="nav-label truncate">3. SPJ Pekerja (Upah)</span>
+                        <i class="fa-solid fa-users w-4 text-center shrink-0"></i>
+                        <span class="nav-label truncate">SPJ Pekerja (Upah)</span>
                     </span>
-                    <span id="badge-workers" class="nav-count-badge shrink-0"
-                        style="font-size:10px;background:#f1f5f9;color:#475569;padding:1px 7px;border-radius:3px;font-weight:700;">0</span>
+                    <span id="badge-workers" class="nav-count-badge eco-nav-badge shrink-0">0</span>
                 </button>
 
                 <button onclick="switchTab('bast')" id="btn-bast" data-tooltip="4. BAST Resmi"
-                    class="nav-btn w-full px-3 py-2 text-xs font-semibold flex items-center justify-between">
+                    class="nav-btn w-full px-3 py-2.5 text-xs font-semibold flex items-center justify-between">
                     <span class="nav-icon-wrap flex items-center gap-2.5 min-w-0">
-                        <i class="fa-solid fa-file-signature w-4 text-center shrink-0"></i>
-                        <span class="nav-label truncate">4. BAST Resmi</span>
+                        <i class="fa-solid fa-file-invoice w-4 text-center shrink-0"></i>
+                        <span class="nav-label truncate">BAST Resmi</span>
                     </span>
-                    <span id="badge-bast" class="nav-count-badge shrink-0"
-                        style="font-size:10px;background:#f1f5f9;color:#475569;padding:1px 7px;border-radius:3px;font-weight:700;">0</span>
+                    <span id="badge-bast" class="nav-count-badge eco-nav-badge shrink-0">0</span>
                 </button>
 
-                <p class="nav-section-title text-[10.5px] font-bold px-3 pt-3 pb-1 tracking-wide relative z-10"
-                    style="color:#2c5bf2;">Pengaturan &amp; Laporan</p>
+                <p class="nav-section-title eco-nav-section text-[10px] font-bold uppercase px-3 pt-3.5 pb-1 tracking-wider relative z-10">
+                    PENGATURAN &amp; ARSIP</p>
 
                 <button onclick="handleMasterMenuClick()" id="btn-master" data-tooltip="Master Data Terpadu"
-                    class="nav-btn w-full px-3 py-2 text-xs font-semibold flex items-center justify-between">
+                    class="nav-btn w-full px-3 py-2.5 text-xs font-semibold flex items-center justify-between">
                     <span class="nav-icon-wrap flex items-center gap-2.5 min-w-0">
                         <i class="fa-solid fa-database w-4 text-center shrink-0"></i>
                         <span class="nav-label truncate">Master Data Terpadu</span>
                     </span>
                     <span class="flex items-center gap-1.5 shrink-0">
-                        <span class="nav-pill-tag"
-                            style="font-size:9px;background:#edf2ff;color:#2c5bf2;padding:1px 6px;border-radius:3px;font-weight:700;">SETUP</span>
+                        <span class="nav-pill-tag eco-nav-tag">SETUP</span>
                         <i id="master-accordion-chevron" class="fa-solid fa-chevron-down"></i>
                     </span>
                 </button>
@@ -480,7 +467,7 @@
                             <button type="button" id="side-sub-setting" onclick="openMasterFromSidebar('setting')"
                                 class="side-sub-btn">
                                 <span class="side-sub-dot"></span>
-                                <i class="fa-solid fa-sliders text-[10px] w-3.5 text-center text-[#2c5bf2]"></i>
+                                <i class="fa-solid fa-sliders text-[10px] w-3.5 text-center text-[#2584f4]"></i>
                                 <span class="truncate">Pengaturan &amp; Drive</span>
                             </button>
                         </div>
@@ -488,35 +475,56 @@
                 </div>
 
                 <button onclick="switchTab('rekap')" id="btn-rekap" data-tooltip="Ekspor Laporan Rekap"
-                    class="nav-btn w-full px-3 py-2 text-xs font-semibold flex items-center justify-between">
+                    class="nav-btn w-full px-3 py-2.5 text-xs font-semibold flex items-center justify-between">
                     <span class="nav-icon-wrap flex items-center gap-2.5 min-w-0">
-                        <i class="fa-solid fa-file-excel w-4 text-center shrink-0"></i>
+                        <i class="fa-solid fa-chart-line w-4 text-center shrink-0"></i>
                         <span class="nav-label truncate">Ekspor Laporan Rekap</span>
                     </span>
-                    <span class="nav-pill-tag shrink-0"
-                        style="font-size:9px;background:#ecfdf5;color:#15803d;padding:1px 6px;border-radius:3px;font-weight:700;">EXPORT</span>
+                    <span class="nav-pill-tag eco-nav-tag-green shrink-0">EXPORT</span>
                 </button>
 
                 <button onclick="switchTab('bundel')" id="btn-bundel" data-tooltip="Bundel Arsip SPJ"
-                    class="nav-btn w-full px-3 py-2 text-xs font-semibold flex items-center justify-between">
+                    class="nav-btn w-full px-3 py-2.5 text-xs font-semibold flex items-center justify-between">
                     <span class="nav-icon-wrap flex items-center gap-2.5 min-w-0">
-                        <i class="fa-solid fa-folder-tree w-4 text-center shrink-0"></i>
+                        <i class="fa-solid fa-qrcode w-4 text-center shrink-0"></i>
                         <span class="nav-label truncate">Bundel Arsip SPJ</span>
                     </span>
-                    <span class="nav-pill-tag shrink-0"
-                        style="font-size:9px;background:#eef2ff;color:#4338ca;padding:1px 6px;border-radius:3px;font-weight:700;">QR PDF</span>
+                    <span class="nav-pill-tag eco-nav-tag shrink-0">QR PDF</span>
                 </button>
             </nav>
 
-            <!-- Bottom Version Card (Clean Soft Gray Box ala Flash Able) -->
-            <div class="p-3 m-2.5 rounded text-[10px] text-center shrink-0"
-                style="background:#f1f5f9;border:1px solid #e2e8f0;color:#64748b;">
-                <div class="sidebar-footer-full">
-                    <p class="font-semibold text-slate-600">Desa Tegalsari</p>
-                    <p class="font-bold mt-0.5" style="color:#2c5bf2;">LPJ Pembangunan V.07</p>
+            <!-- Bottom Utility & User Profile (Persis Ecomic: Settings, Dark Mode Toggle, User Profile) -->
+            <div class="eco-sidebar-bottom px-3 pt-2 pb-3 shrink-0 space-y-1.5">
+                <!-- Dark Mode Switch Row -->
+                <div class="eco-darkmode-row flex items-center justify-between px-2.5 py-2 rounded-xl select-none cursor-pointer"
+                    onclick="if(typeof toggleSpjDarkMode==='function') toggleSpjDarkMode()">
+                    <span class="flex items-center gap-2.5 text-xs font-semibold">
+                        <i id="eco-darkmode-icon" class="fa-regular fa-moon w-4 text-center"></i>
+                        <span class="sidebar-footer-full">Dark Mode</span>
+                    </span>
+                    <button type="button" id="eco-darkmode-switch" role="switch" aria-label="Toggle Dark Mode"
+                        class="eco-switch sidebar-footer-full">
+                        <span class="eco-switch-thumb"></span>
+                    </button>
                 </div>
-                <p class="sidebar-footer-mini hidden font-black text-[9px] tracking-wider" style="color:#2c5bf2;">V.07
-                </p>
+
+                <!-- User Profile Card at Bottom Left -->
+                <div class="sidebar-profile-row eco-profile-card flex items-center gap-2.5 px-2.5 py-2 rounded-xl">
+                    <div id="sidebar-user-avatar" class="eco-avatar">
+                        AD
+                    </div>
+                    <div class="sidebar-user-info flex-grow min-w-0">
+                        <p id="sidebar-user-name" class="text-xs font-bold truncate">Administrator</p>
+                        <p class="text-[10.5px] opacity-75 truncate">
+                            <span id="sidebar-user-role">Admin / Kaur</span> &bull; TA <strong id="sidebar-active-tahun">2026</strong>
+                        </p>
+                    </div>
+                    <button onclick="confirmLogout()" title="Keluar dari Aplikasi"
+                        class="sidebar-logout-btn p-1.5 rounded-lg transition-colors shrink-0 opacity-70 hover:opacity-100 hover:text-rose-500">
+                        <i class="fa-solid fa-right-from-bracket text-xs"></i>
+                    </button>
+                </div>
+                <p class="sidebar-footer-mini hidden text-center font-black text-[9px] tracking-wider text-[#2584f4]">V.07</p>
             </div>
         </aside>
 
@@ -527,53 +535,58 @@
         <!-- MAIN CONTENT CONTAINER -->
         <div class="flex-grow flex flex-col min-w-0 h-screen overflow-hidden">
 
-            <!-- Navbar Header -->
-            <header class="h-14 flex items-center justify-between px-4 sticky top-0 z-20"
-                style="background:#ffffff;border-bottom:1px solid #e2e8f0;">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <button onclick="toggleSidebar()" class="p-1.5 rounded transition-colors shrink-0" style="color:#2c5bf2;"
-                        onmouseover="this.style.background='#edf2ff'" onmouseout="this.style.background='transparent'">
-                        <i class="fa-solid fa-bars text-base"></i>
+            <!-- Navbar Header (Airy Glass Header ala Ecomic: Hi, [Nama] + Action Pills) -->
+            <header class="eco-topbar h-16 flex items-center justify-between px-4 md:px-6 sticky top-0 z-20 shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button onclick="toggleSidebar()" class="eco-icon-circle md:hidden shrink-0" title="Menu">
+                        <i class="fa-solid fa-bars text-sm"></i>
                     </button>
-                    <img src="./img/logo-desa.png" alt="Logo Desa Tegalsari" class="w-6 h-6 object-contain shrink-0 sm:hidden">
-                    <span class="text-xs font-semibold hidden sm:inline-block truncate" style="color:#475569;">SI-LPJ Desa</span>
-                    <span class="text-xs hidden sm:inline-block" style="color:#cbd5e1;">/</span>
-                    <span id="breadcrumb-title" class="text-xs font-bold shrink-0" style="color:#2c5bf2;">Dashboard</span>
+                    <div class="min-w-0 leading-tight">
+                        <div class="flex items-center gap-2">
+                            <h1 class="eco-greeting-heading text-sm sm:text-[15.5px] font-bold tracking-tight truncate m-0">
+                                <span id="header-sapaan-waktu">Halo</span>, <span id="nav-user-name">Admin</span>
+                            </h1>
+                            <span id="breadcrumb-title" class="eco-breadcrumb-pill text-[10.5px] font-bold px-2.5 py-0.5 rounded-full shrink-0">Dashboard</span>
+                        </div>
+                        <p class="eco-greeting-sub text-[11px] truncate mt-0.5 hidden sm:block">
+                            Selamat datang di SI-LPJ Desa Tegalsari 👋
+                        </p>
+                    </div>
                 </div>
-                <div class="flex items-center gap-2 sm:gap-3">
-                    <!-- Selector Tahun Anggaran Aktif -->
-                    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-bold shadow-sm"
-                        style="background:#fffbeb;border:1px solid #fcd34d;color:#78350f;" title="Tahun Anggaran Aktif">
-                        <i class="fa-solid fa-calendar-days text-xs" style="color:#d97706;"></i>
-                        <span class="hidden sm:inline text-[10px] uppercase tracking-wide"
-                            style="color:#92400e;">TA:</span>
+
+                <div class="flex items-center gap-2 sm:gap-2.5">
+                    <!-- Refresh Cloud Icon Circle -->
+                    <button onclick="refreshCloudData()" class="eco-icon-circle" title="Sinkronisasi / Refresh Database">
+                        <i class="fa-solid fa-rotate text-xs"></i>
+                    </button>
+
+                    <!-- Waktu WIB Pill -->
+                    <span id="currentTime" class="eco-glass-pill hidden xl:inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5">
+                        WIB
+                    </span>
+
+                    <!-- Selector Tahun Anggaran Aktif (Ala tombol Customize) -->
+                    <div class="eco-glass-pill flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold" title="Tahun Anggaran Aktif">
+                        <i class="fa-solid fa-sliders text-[11px] text-[#2584f4]"></i>
+                        <span class="hidden sm:inline text-[11px] font-semibold opacity-75">TA</span>
                         <select id="header-active-tahun" onchange="changeActiveYear(this.value)"
-                            class="bg-transparent font-black text-xs border-none focus:outline-none cursor-pointer py-0 px-0.5"
-                            style="color:#78350f;">
+                            class="bg-transparent font-extrabold text-xs border-none focus:outline-none cursor-pointer py-0 px-0.5">
                             <option value="2026">2026</option>
                         </select>
                     </div>
 
-                    <span id="currentTime" class="hidden lg:inline-block text-[11px] font-bold px-3 py-1.5 rounded"
-                        style="background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;">
-                        WIB
-                    </span>
-                    <button onclick="refreshCloudData()"
-                        class="text-[11px] text-white px-3 py-1.5 rounded font-semibold flex items-center gap-1 shadow-sm transition-all"
-                        style="background:#1e3a8a;" onmouseover="this.style.background='#1e40af'"
-                        onmouseout="this.style.background='#1e3a8a'">
-                        <i class="fa-solid fa-rotate mr-0.5"></i> <span class="hidden sm:inline">Refresh DB</span>
+                    <!-- Primary Action Pill (+ Buat SPJ ala + Add New) -->
+                    <button type="button" onclick="switchTab('spj-barang')"
+                        class="eco-btn-primary hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold">
+                        <i class="fa-solid fa-plus text-[10px]"></i>
+                        <span>SPJ Baru</span>
                     </button>
-                    <!-- User Profile & Logout on Navbar -->
-                    <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
-                        <span id="nav-user-name"
-                            class="hidden md:inline-block text-xs font-bold text-slate-700 truncate max-w-[120px]">Admin</span>
-                        <button onclick="confirmLogout()" title="Keluar dari Aplikasi"
-                            class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 px-2.5 py-1.5 rounded font-bold flex items-center gap-1.5 shadow-sm transition-colors">
-                            <i class="fa-solid fa-right-from-bracket"></i>
-                            <span class="hidden sm:inline">Keluar</span>
-                        </button>
-                    </div>
+
+                    <!-- Logout Pill -->
+                    <button onclick="confirmLogout()" title="Keluar dari Aplikasi"
+                        class="eco-icon-circle eco-logout-circle text-rose-500 hover:text-rose-600">
+                        <i class="fa-solid fa-right-from-bracket text-xs"></i>
+                    </button>
                 </div>
             </header>
 
@@ -627,9 +640,9 @@
 
     <!-- ==================== MODULAR CLOUD JAVASCRIPT SYSTEM ==================== -->
     <script src="./js/api-bridge.js?v=3.2.18"></script>
-    <script src="./js/auth-rbac.js?v=3.2.5"></script>
-    <script src="./js/core-ui.js?v=3.2.20"></script>
-    <script src="./js/dashboard.js?v=3.2.14"></script>
+    <script src="./js/auth-rbac.js?v=3.3.0"></script>
+    <script src="./js/core-ui.js?v=3.3.0"></script>
+    <script src="./js/dashboard.js?v=3.3.0"></script>
     <script src="./js/master.js?v=3.2.15"></script>
     <script src="./js/lelang.js?v=3.2.22"></script>
     <script src="./js/spj-barang.js?v=3.2.22"></script>
@@ -638,7 +651,7 @@
     <script src="./js/rekap-fisik.js?v=3.2.5"></script>
     <script src="./js/bundel-arsip.js?v=3.2.14"></script>
     <script src="./js/impor-kegiatan.js?v=3.2.11"></script>
-    <script src="./js/app-bootstrap.js?v=3.2.17"></script>
+    <script src="./js/app-bootstrap.js?v=3.3.0"></script>
 </body>
 
 </html>
