@@ -113,15 +113,40 @@
             }
         }
 
+        function _toDateInputVal(raw) {
+            if (!raw) return '';
+            const s = String(raw).trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+            const m = s.match(/^(\d{4}-\d{2}-\d{2})/);
+            if (m) return m[1];
+            const d = new Date(s);
+            if (!isNaN(d.getTime())) {
+                const y = d.getFullYear();
+                const mo = String(d.getMonth() + 1).padStart(2, '0');
+                const da = String(d.getDate()).padStart(2, '0');
+                return `${y}-${mo}-${da}`;
+            }
+            return '';
+        }
+
         function addLelangSupplierRow(selectedVal = '') {
             const container = document.getElementById('supplier-container');
             const rowId = `supplier_row_${Date.now()}_${container.children.length}`;
+            const selNorm = String(selectedVal || '').trim().toLowerCase();
 
             let optionsHtml = '';
-            appState.supplier.forEach(s => {
-                const isSelected = s.nama === selectedVal ? 'selected' : '';
-                optionsHtml += `<option value="${s.nama}" ${isSelected}>${s.nama}</option>`;
+            let matchedAny = false;
+            (appState.supplier || []).forEach(s => {
+                const isMatch = selNorm && (
+                    String(s.nama || '').trim().toLowerCase() === selNorm ||
+                    String(s.id || '').trim().toLowerCase() === selNorm
+                );
+                if (isMatch) matchedAny = true;
+                optionsHtml += `<option value="${s.nama}" ${isMatch ? 'selected' : ''}>${s.nama}</option>`;
             });
+            if (selectedVal && !matchedAny) {
+                optionsHtml = `<option value="${selectedVal}" selected>${selectedVal}</option>` + optionsHtml;
+            }
 
             const div = document.createElement('div');
             div.id = rowId;
@@ -140,16 +165,26 @@
             if (row) row.remove();
         }
 
-        function addLelangItemRow(selectedBarangId = '') {
+        function addLelangItemRow(selectedBarangId = '', fallbackItem = null) {
             const tbody = document.getElementById('lelang-items-tbody');
             const rowId = `lelang_row_${Date.now()}_${tbody.children.length}`;
 
             let optionsHtml = `<option value="">-- Pilih Barang --</option>`;
-            appState.barang.forEach(b => {
-                const sup = appState.supplier.find(s => s.id === b.supplierId);
-                const isSelected = b.id === selectedBarangId ? 'selected' : '';
-                optionsHtml += `<option value="${b.id}" ${isSelected}>[${sup ? sup.alamatSingkat : 'Toko'}] ${b.nama}</option>`;
+            let matchedAny = false;
+            (appState.barang || []).forEach(b => {
+                const sup = (appState.supplier || []).find(s => s.id === b.supplierId);
+                const isSelected = selectedBarangId && String(b.id) === String(selectedBarangId);
+                if (isSelected) matchedAny = true;
+                optionsHtml += `<option value="${b.id}" ${isSelected ? 'selected' : ''}>[${sup ? sup.alamatSingkat : 'Toko'}] ${b.nama}</option>`;
             });
+
+            if (!matchedAny && fallbackItem && fallbackItem.nama) {
+                const customVal = '__custom__:' + fallbackItem.nama;
+                optionsHtml += `<option value="${customVal}" selected>${fallbackItem.nama}</option>`;
+            }
+
+            const initQty = (fallbackItem && Number(fallbackItem.qty) > 0) ? Number(fallbackItem.qty) : 1;
+            const initSatuan = (fallbackItem && fallbackItem.satuan) ? fallbackItem.satuan : '';
 
             const tr = document.createElement('tr');
             tr.id = rowId;
@@ -162,10 +197,10 @@
                     </select>
                 </td>
                 <td class="p-2">
-                    <input type="number" class="item-input-qty w-full border border-slate-300 rounded p-1 text-xs text-center font-bold text-slate-800 bg-white" min="1" required value="1" oninput="recalcLelangItemRow('${rowId}')">
+                    <input type="number" class="item-input-qty w-full border border-slate-300 rounded p-1 text-xs text-center font-bold text-slate-800 bg-white" min="1" required value="${initQty}" oninput="recalcLelangItemRow('${rowId}')">
                 </td>
                 <td class="p-2">
-                    <input type="text" class="item-input-satuan w-full bg-slate-50 border border-slate-300 rounded p-1 text-xs text-center font-semibold" readonly placeholder="Satuan">
+                    <input type="text" class="item-input-satuan w-full bg-slate-50 border border-slate-300 rounded p-1 text-xs text-center font-semibold" value="${initSatuan}" readonly placeholder="Satuan">
                 </td>
                 <td class="p-2 text-center">
                     <button type="button" onclick="removeLelangItemRow('${rowId}')" class="text-rose-500 hover:bg-rose-50 p-1 rounded"><i class="fa-solid fa-trash-can"></i></button>
@@ -173,7 +208,7 @@
             `;
             tbody.appendChild(tr);
 
-            if (selectedBarangId) {
+            if (matchedAny && selectedBarangId) {
                 onLelangItemSelectChange(rowId);
             } else {
                 recalcAllLelangTotals();
@@ -251,13 +286,15 @@
             itemRows.forEach((row, index) => {
                 const barangId = row.querySelector('.item-input-name').value;
                 const qty = Number(row.querySelector('.item-input-qty').value);
-                const match = appState.barang.find(b => b.id === barangId);
+                const isCustom = String(barangId || '').startsWith('__custom__:');
+                const match = !isCustom ? (appState.barang || []).find(b => String(b.id) === String(barangId)) : null;
 
                 if (!barangId) itemsValid = false;
 
                 currentLelangItems.push({
                     index: index,
-                    nama: match ? match.nama : 'Barang',
+                    barangId: match ? match.id : '',
+                    nama: isCustom ? String(barangId).slice('__custom__:'.length) : (match ? match.nama : 'Barang'),
                     qty: qty,
                     satuan: row.querySelector('.item-input-satuan').value
                 });
@@ -286,10 +323,18 @@
 
             const editId = document.getElementById('lelang-edit-id').value;
             let existingAuction = editId ? appState.auctions.find(a => a.id === editId) : null;
+            let existingSuppliersArr = [];
+            if (existingAuction && existingAuction.suppliers) {
+                if (typeof existingAuction.suppliers === 'string') {
+                    try { existingSuppliersArr = JSON.parse(existingAuction.suppliers); } catch (e) { existingSuppliersArr = []; }
+                } else if (Array.isArray(existingAuction.suppliers)) {
+                    existingSuppliersArr = existingAuction.suppliers;
+                }
+            }
 
             currentLelangSuppliers.forEach((sup, supIdx) => {
                 let itemsListHtml = '';
-                let existingSupplier = existingAuction && existingAuction.suppliers ? existingAuction.suppliers.find(s => s.nama === sup.nama) : null;
+                let existingSupplier = existingSuppliersArr.find(s => String(s.nama || '').trim().toLowerCase() === String(sup.nama || '').trim().toLowerCase()) || null;
 
                 currentLelangItems.forEach(item => {
                     const matchedBarang = appState.barang.find(b => b.nama === item.nama);
@@ -319,7 +364,7 @@
                 });
 
                 let deliveryVal = existingSupplier && existingSupplier.pengiriman ? existingSupplier.pengiriman : (3 + (supIdx * 2));
-                let bidDateVal = existingSupplier && existingSupplier.tanggalPenawaran ? existingSupplier.tanggalPenawaran : document.getElementById('lelang-tanggal').value;
+                let bidDateVal = _toDateInputVal(existingSupplier && existingSupplier.tanggalPenawaran ? existingSupplier.tanggalPenawaran : document.getElementById('lelang-tanggal').value);
 
                 grid.innerHTML += `
                     <div class="bg-slate-50 border border-slate-200 rounded p-4 flex flex-col space-y-3">
@@ -821,17 +866,32 @@
             goToStep1();
 
             document.getElementById('lelang-edit-id').value = item.id;
-            document.getElementById('lelang-tanggal').value = item.tanggal;
-            document.getElementById('lelang-deadline').value = item.tglDeadline || '';
-            document.getElementById('lelang-tgl-sah').value = item.tglSah || '';
+            document.getElementById('lelang-tanggal').value = _toDateInputVal(item.tanggal);
+            document.getElementById('lelang-deadline').value = _toDateInputVal(item.tglDeadline);
+            document.getElementById('lelang-tgl-sah').value = _toDateInputVal(item.tglSah);
 
-            populateSelectOptions('lelang-tpk', appState.tpk, 'nama', 'nama');
-            document.getElementById('lelang-tpk').value = item.tpk;
+            const tpkEl = document.getElementById('lelang-tpk');
+            populateSelectOptions('lelang-tpk', appState.tpk || [], 'nama', 'nama', '-- Pilih Struktur TPK --');
+            if (tpkEl && item.tpk) {
+                if (!Array.from(tpkEl.options).some(o => o.value === item.tpk)) {
+                    tpkEl.innerHTML += `<option value="${item.tpk}">${item.tpk}</option>`;
+                }
+                tpkEl.value = item.tpk;
+            }
 
-            populateSelectOptions('lelang-nama', appState.kegiatan, 'nama', 'nama');
-            document.getElementById('lelang-nama').value = item.nama;
+            const namaEl = document.getElementById('lelang-nama');
+            populateSelectOptions('lelang-nama', appState.kegiatan || [], 'nama', 'nama', '-- Pilih Nama Kegiatan --');
+            if (namaEl && item.nama) {
+                if (!Array.from(namaEl.options).some(o => o.value === item.nama)) {
+                    namaEl.innerHTML += `<option value="${item.nama}">${item.nama}</option>`;
+                }
+                namaEl.value = item.nama;
+            }
 
             autoFillLelangKegiatan();
+            if (item.infoPagu && !document.getElementById('lelang-info-pagu').value) {
+                document.getElementById('lelang-info-pagu').value = item.infoPagu;
+            }
             document.getElementById('lelang-no').value = item.no || '';
 
             const supContainer = document.getElementById('supplier-container');
@@ -843,24 +903,32 @@
 
             if (item.suppliers.length > 0) {
                 item.suppliers.forEach(s => {
-                    const matchedSup = (appState.supplier || []).find(ms => ms.nama === s.nama || ms.id === s.id);
-                    addLelangSupplierRow(matchedSup ? matchedSup.id : (s.id || ''));
+                    const matchedSup = (appState.supplier || []).find(ms =>
+                        (s.nama && ms.nama && ms.nama.trim().toLowerCase() === String(s.nama).trim().toLowerCase()) ||
+                        (s.id && String(ms.id) === String(s.id))
+                    );
+                    addLelangSupplierRow(matchedSup ? matchedSup.nama : (s.nama || ''));
                 });
             } else {
-                addLelangSupplierRow(appState.supplier[0]?.id || '');
-                addLelangSupplierRow(appState.supplier[1]?.id || '');
+                addLelangSupplierRow(appState.supplier[0]?.nama || '');
+                addLelangSupplierRow(appState.supplier[1]?.nama || '');
             }
 
             const itemTbody = document.getElementById('lelang-items-tbody');
             itemTbody.innerHTML = '';
             if (item.items.length > 0) {
                 item.items.forEach(it => {
-                    const matchedBarang = (appState.barang || []).find(b => b.id === it.barangId || (it.nama && b.nama && b.nama.toLowerCase() === it.nama.toLowerCase()));
-                    addLelangItemRow(matchedBarang ? matchedBarang.id : '');
+                    const matchedBarang = (appState.barang || []).find(b =>
+                        (it.barangId && String(b.id) === String(it.barangId)) ||
+                        (it.nama && b.nama && b.nama.trim().toLowerCase() === String(it.nama).trim().toLowerCase())
+                    );
+                    addLelangItemRow(matchedBarang ? matchedBarang.id : '', it);
                     const lastRow = itemTbody.lastElementChild;
                     if (lastRow) {
                         const qtyEl = lastRow.querySelector('.item-input-qty');
-                        if (qtyEl) qtyEl.value = it.qty;
+                        if (qtyEl && it.qty !== undefined) qtyEl.value = it.qty;
+                        const satEl = lastRow.querySelector('.item-input-satuan');
+                        if (satEl && !satEl.value && it.satuan) satEl.value = it.satuan;
                         if (typeof recalcLelangItemRow === 'function') recalcLelangItemRow(lastRow.id);
                     }
                 });
