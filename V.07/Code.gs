@@ -1724,7 +1724,16 @@ function createDraftDoc(type, id, userRole) {
 
     const ss = getDatabase();
     const rootPdfFolder = DriveApp.getFolderById(FOLDER_PDF_ID);
-    const pdfFolder = getOrCreateModulePdfFolder(rootPdfFolder, type);
+    // Simpan draf di subfolder khusus '00_Draf_Sementara' agar mudah diatur izinnya (Anyone with link -> Editor)
+    // tanpa mengubah izin folder PDF final (01_Lelang..04_BAST) yang tetap View-Only
+    let draftFolder = rootPdfFolder;
+    try {
+      const itDraft = rootPdfFolder.getFoldersByName('00_Draf_Sementara');
+      draftFolder = itDraft.hasNext() ? itDraft.next() : rootPdfFolder.createFolder('00_Draf_Sementara');
+      try { draftFolder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.EDIT); } catch (eFShare) {}
+    } catch (eDf) {
+      draftFolder = getOrCreateModulePdfFolder(rootPdfFolder, type);
+    }
     const allData = getAllData();
 
     let dataObj = null;
@@ -1766,7 +1775,7 @@ function createDraftDoc(type, id, userRole) {
 
     if (!templateId) throw new Error('Format template cetak tidak dikenal.');
 
-    const draftFile = DriveApp.getFileById(templateId).makeCopy(docName, pdfFolder);
+    const draftFile = DriveApp.getFileById(templateId).makeCopy(docName, draftFolder);
     const doc = DocumentApp.openById(draftFile.getId());
     const body = doc.getBody();
 

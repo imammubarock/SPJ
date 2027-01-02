@@ -639,7 +639,8 @@
 
                 const btnEdit = canEditSpjBarang ? `<button onclick="editSpjBarang('${item.id}')" class="p-1 text-blue-500 hover:text-blue-800 hover:bg-blue-50 rounded" title="Edit"><i class="fa-solid fa-pen"></i></button>` : '';
                 const btnDel = canDelete ? `<button onclick="deleteItem('procurements', '${item.id}', 'spj-barang')" class="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded" title="Hapus"><i class="fa-solid fa-trash-can"></i></button>` : '';
-                const btnPdf = perms.canCreatePdf ? `<button onclick="printCloudPDF('spj_barang', '${item.id}')" class="p-1 text-rose-600 hover:text-rose-900 hover:bg-slate-100 rounded" title="Cetak PDF"><i class="fa-solid fa-file-pdf text-sm"></i></button>` : '';
+                const btnDraft = perms.canCreatePdf ? `<button onclick="openDraftDocWorkflow('spj_barang', '${item.id}')" class="p-1 text-blue-600 hover:text-blue-900 hover:bg-blue-50 rounded" title="Atur Draf di Google Docs dulu sebelum jadi PDF"><i class="fa-solid fa-file-pen text-sm"></i></button>` : '';
+                const btnPdf = perms.canCreatePdf ? `<button onclick="printCloudPDF('spj_barang', '${item.id}')" class="p-1 text-rose-600 hover:text-rose-900 hover:bg-slate-100 rounded" title="Cetak PDF Langsung"><i class="fa-solid fa-file-pdf text-sm"></i></button>` : '';
 
                 body.innerHTML += `
                     <tr class="hover:bg-slate-50 transition-colors">
@@ -658,6 +659,7 @@
                         <td class="p-3 text-center">
                             <div class="flex items-center justify-center gap-1">
                                 <button onclick="viewPDF('spj_barang', '${item.id}')" class="p-1 text-indigo-600 hover:text-indigo-950 hover:bg-slate-100 rounded" title="Lihat Pratinjau"><i class="fa-solid fa-eye text-sm"></i></button>
+                                ${btnDraft}
                                 ${btnPdf}
                                 ${btnEdit}
                                 ${btnDel}
