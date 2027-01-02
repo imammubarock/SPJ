@@ -874,20 +874,8 @@
                 return;
             }
 
-            let label = id;
-            if (type === 'spj_pekerja') {
-                const it = (appState.workers || []).find(w => w.id === id);
-                if (it) label = `SPJ Pekerja: ${it.no || '-'} — ${it.proyek || it.kegiatan || ''}`;
-            } else if (type === 'lelang') {
-                const it = (appState.auctions || []).find(a => a.id === id);
-                if (it) label = `Lelang TPK: ${it.no || '-'} — ${it.nama || ''}`;
-            } else if (type === 'spj_barang') {
-                const it = (appState.procurements || []).find(p => p.id === id);
-                if (it) label = `SPJ Pengadaan: ${it.no || '-'} — ${it.kegiatan || ''}`;
-            } else if (type === 'bast') {
-                const it = (appState.basts || []).find(b => b.id === id);
-                if (it) label = `BAST Resmi: ${it.no || '-'} — ${it.kegiatan || ''}`;
-            }
+            const item = (type === 'spj_pekerja') ? (appState.workers || []).find(w => w.id === id) : null;
+            const label = item ? `${item.no || '-'} — ${item.proyek || item.kegiatan || ''}` : id;
             const userRole = currentUser ? (currentUser.role || '') : '';
 
             showLoading(true, 'Menyiapkan Draf Google Docs...');

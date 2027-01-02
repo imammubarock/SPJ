@@ -1654,16 +1654,17 @@ function generatePDF(type, id, userRole) {
       injectSupplierKops(body, dataObj, allData);
     } else if (type === 'spj_barang') {
       populateSpjBarangDynamicTables(body, dataObj.items, dataObj, allData);
-      injectCustomKop(body, dataObj.penyediaId, allData);
+      injectCustomKop(body, dataObj.penyediaId);
     } else if (type === 'spj_pekerja') {
       populateSpjPekerjaDynamicTables(body, dataObj.details, dataObj.tglMulai);
     } else if (type === 'bast') {
       populateBastDynamicTables(body, dataObj, allData);
     }
 
-    // Rapikan blok tanda tangan & bersihkan halaman kosong berlebih sebelum jadi PDF
-    try { compactSignatureBlocksInDoc(body); } catch (eCompact) {}
-    try { cleanEmptyPagesInDoc(body); } catch (eClean) {}
+    // Rapikan blok tanda tangan agar tidak meluap/terpotong antar halaman
+    try {
+      compactSignatureBlocksInDoc(body);
+    } catch (eCompact) {}
 
     doc.saveAndClose();
 
@@ -1723,16 +1724,7 @@ function createDraftDoc(type, id, userRole) {
 
     const ss = getDatabase();
     const rootPdfFolder = DriveApp.getFolderById(FOLDER_PDF_ID);
-    // Simpan draf di subfolder khusus '00_Draf_Sementara' agar mudah diatur izinnya (Anyone with link -> Editor)
-    // tanpa mengubah izin folder PDF final (01_Lelang..04_BAST) yang tetap View-Only
-    let draftFolder = rootPdfFolder;
-    try {
-      const itDraft = rootPdfFolder.getFoldersByName('00_Draf_Sementara');
-      draftFolder = itDraft.hasNext() ? itDraft.next() : rootPdfFolder.createFolder('00_Draf_Sementara');
-      try { draftFolder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.EDIT); } catch (eFShare) {}
-    } catch (eDf) {
-      draftFolder = getOrCreateModulePdfFolder(rootPdfFolder, type);
-    }
+    const pdfFolder = getOrCreateModulePdfFolder(rootPdfFolder, type);
     const allData = getAllData();
 
     let dataObj = null;
@@ -1774,7 +1766,7 @@ function createDraftDoc(type, id, userRole) {
 
     if (!templateId) throw new Error('Format template cetak tidak dikenal.');
 
-    const draftFile = DriveApp.getFileById(templateId).makeCopy(docName, draftFolder);
+    const draftFile = DriveApp.getFileById(templateId).makeCopy(docName, pdfFolder);
     const doc = DocumentApp.openById(draftFile.getId());
     const body = doc.getBody();
 
@@ -1788,7 +1780,7 @@ function createDraftDoc(type, id, userRole) {
       injectSupplierKops(body, dataObj, allData);
     } else if (type === 'spj_barang') {
       populateSpjBarangDynamicTables(body, dataObj.items, dataObj, allData);
-      injectCustomKop(body, dataObj.penyediaId, allData);
+      injectCustomKop(body, dataObj.penyediaId);
     } else if (type === 'spj_pekerja') {
       populateSpjPekerjaDynamicTables(body, dataObj.details, dataObj.tglMulai);
     } else if (type === 'bast') {
@@ -1796,7 +1788,6 @@ function createDraftDoc(type, id, userRole) {
     }
 
     try { compactSignatureBlocksInDoc(body); } catch (eCompact) {}
-    try { cleanEmptyPagesInDoc(body); } catch (eClean) {}
     doc.saveAndClose();
     try { protectSignatureViaDocsApi(draftFile.getId()); } catch (eDocsApi) {}
 
@@ -1858,12 +1849,6 @@ function finalizeDraftToPdf(type, id, draftId, userRole) {
 
     const oldPdfUrl = dataObj.pdfUrl || '';
     const draftFile = DriveApp.getFileById(draftId);
-    // Bersihkan halaman kosong / trailing enter berlebih pada draf tepat sebelum dikonversi ke PDF Final
-    try {
-      const draftDoc = DocumentApp.openById(draftId);
-      cleanEmptyPagesInDoc(draftDoc.getBody());
-      draftDoc.saveAndClose();
-    } catch (eCleanDraft) {}
     const pdfBlob = draftFile.getAs(MimeType.PDF).setName(finalName + '.pdf');
     const pdfFile = pdfFolder.createFile(pdfBlob);
     pdfFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
@@ -1908,145 +1893,6 @@ function discardDraftDoc(draftId) {
     return { success: true };
   } catch (e) {
     return { success: false, message: e.toString() };
-  }
-}
-
-/**
- * Membersihkan halaman kosong otomatis sebelum Google Docs dikonversi ke PDF:
- * 1. Menghapus Page Break ganda / berurutan yang menghasilkan halaman kosong di tengah dokumen.
- * 2. Menghapus paragraf kosong & Page Break berlebih di akhir dokumen (aman, tidak menyentuh gambar/kop/tabel).
- * 3. Mengecilkan paragraf kosong wajib terakhir (di bawah tabel) menjadi 1pt agar tidak meluber ke halaman kosong baru.
- */
-function cleanEmptyPagesInDoc(body) {
-  if (!body) return;
-
-  const hasMediaOrRule = function (para) {
-    try {
-      const cnt = para.getNumChildren();
-      for (let i = 0; i < cnt; i++) {
-        const t = para.getChild(i).getType();
-        if (
-          t === DocumentApp.ElementType.INLINE_IMAGE ||
-          t === DocumentApp.ElementType.INLINE_DRAWING ||
-          t === DocumentApp.ElementType.HORIZONTAL_RULE ||
-          t === DocumentApp.ElementType.FOOTNOTE
-        ) {
-          return true;
-        }
-      }
-    } catch (e) {}
-    return false;
-  };
-
-  const hasPageBreakChild = function (para) {
-    try {
-      const cnt = para.getNumChildren();
-      for (let i = 0; i < cnt; i++) {
-        if (para.getChild(i).getType() === DocumentApp.ElementType.PAGE_BREAK) {
-          return true;
-        }
-      }
-    } catch (e) {}
-    return false;
-  };
-
-  // Pass 1: Hapus Page Break ganda & paragraf kosong tepat setelah Page Break (cegah halaman tengah kosong)
-  let prevWasPageBreak = false;
-  let i = 0;
-  while (i < body.getNumChildren()) {
-    const el = body.getChild(i);
-    if (el.getType() === DocumentApp.ElementType.PARAGRAPH) {
-      const p = el.asParagraph();
-      const txt = (p.getText() || '').trim();
-      const media = hasMediaOrRule(p);
-      const pb = hasPageBreakChild(p);
-
-      if (txt === '' && !media) {
-        if (pb) {
-          if (prevWasPageBreak && body.getNumChildren() > 1) {
-            try { body.removeChild(el); continue; } catch (eRm1) {}
-          }
-          prevWasPageBreak = true;
-        } else if (prevWasPageBreak && i < body.getNumChildren() - 1) {
-          // Hapus baris kosong tepat di bawah Page Break agar tidak mendorong konten atau bikin halaman kosong
-          try { body.removeChild(el); continue; } catch (eRm2) {}
-        }
-      } else {
-        prevWasPageBreak = pb;
-      }
-    } else if (el.getType() === DocumentApp.ElementType.PAGE_BREAK) {
-      if (prevWasPageBreak && body.getNumChildren() > 1) {
-        try { body.removeChild(el); continue; } catch (eRm3) {}
-      }
-      prevWasPageBreak = true;
-    } else {
-      prevWasPageBreak = false;
-    }
-    i++;
-  }
-
-  // Pass 2: Hapus paragraf kosong & Page Break berlebih di bagian paling akhir dokumen
-  while (body.getNumChildren() > 1) {
-    const lastIdx = body.getNumChildren() - 1;
-    const lastEl = body.getChild(lastIdx);
-
-    if (lastEl.getType() === DocumentApp.ElementType.PAGE_BREAK) {
-      try { body.removeChild(lastEl); continue; } catch (eRmPb) { break; }
-    }
-
-    if (lastEl.getType() === DocumentApp.ElementType.PARAGRAPH) {
-      const p = lastEl.asParagraph();
-      const txt = (p.getText() || '').trim();
-      const media = hasMediaOrRule(p);
-      const pb = hasPageBreakChild(p);
-
-      if (txt === '' && !media) {
-        // Jika paragraf kosong terakhir memiliki Page Break, hapus Page Break-nya
-        if (pb) {
-          for (let c = p.getNumChildren() - 1; c >= 0; c--) {
-            if (p.getChild(c).getType() === DocumentApp.ElementType.PAGE_BREAK) {
-              try { p.removeChild(p.getChild(c)); } catch (eRmPbc) {}
-            }
-          }
-        }
-        // Cek elemen sebelumnya: jika juga paragraf kosong/page break, hapus elemen sebelumnya (karena paragraf terakhir tidak bisa dihapus jika tepat di bawah tabel)
-        const prevEl = body.getChild(lastIdx - 1);
-        if (prevEl.getType() === DocumentApp.ElementType.PAGE_BREAK) {
-          try { body.removeChild(prevEl); continue; } catch (eRmPrevPb) { break; }
-        }
-        if (prevEl.getType() === DocumentApp.ElementType.PARAGRAPH) {
-          const prevP = prevEl.asParagraph();
-          const prevTxt = (prevP.getText() || '').trim();
-          if (prevTxt === '' && !hasMediaOrRule(prevP)) {
-            try { body.removeChild(prevEl); continue; } catch (eRmPrevP) { break; }
-          }
-        }
-        // Coba hapus paragraf terakhir jika elemen sebelumnya bukan tabel (jika gagal karena aturan Docs, berhenti)
-        if (prevEl.getType() !== DocumentApp.ElementType.TABLE) {
-          try { body.removeChild(lastEl); continue; } catch (eRmLast) { break; }
-        }
-      }
-    }
-    break;
-  }
-
-  // Pass 3: Kecilkan paragraf kosong wajib di akhir dokumen (tepat di bawah tabel terakhir) menjadi 1pt agar tidak bikin halaman kosong baru
-  const finalIdx = body.getNumChildren() - 1;
-  if (finalIdx >= 0) {
-    const finalEl = body.getChild(finalIdx);
-    if (finalEl.getType() === DocumentApp.ElementType.PARAGRAPH) {
-      const fp = finalEl.asParagraph();
-      if ((fp.getText() || '').trim() === '' && !hasMediaOrRule(fp)) {
-        try {
-          fp.setSpacingBefore(0);
-          fp.setSpacingAfter(0);
-          fp.setLineSpacing(0.06);
-          const attrs = {};
-          attrs[DocumentApp.Attribute.FONT_SIZE] = 1;
-          fp.setAttributes(attrs);
-        } catch (eShrink) {}
-      }
-    }
   }
 }
 
@@ -2845,138 +2691,86 @@ function populateSpjPekerjaDynamicTables(body, pekerjaList, tglMulai) {
   }
 }
 
-function _getKopBlobForSupplier(folder, supplierObj) {
-  if (!supplierObj) return null;
-
-  // 1. Jika kopSurat berupa data:image/...;base64,... langsung decode jadi Blob
-  if (supplierObj.kopSurat && String(supplierObj.kopSurat).indexOf('data:image/') === 0) {
-    try {
-      const parts = String(supplierObj.kopSurat).split(',');
-      const mimeMatch = parts[0].match(/data:(image\/[^;]+);/);
-      const mime = mimeMatch ? mimeMatch[1] : 'image/png';
-      const bytes = Utilities.base64Decode(parts[1]);
-      return Utilities.newBlob(bytes, mime, `KOP_SUPPLIER_${supplierObj.id || 'img'}.png`);
-    } catch (eB64) {}
-  }
-
-  // 2. Ambil langsung dari link Drive kopSurat yang tersimpan di data supplier
-  if (supplierObj.kopSurat) {
-    try {
-      const fId = getFileIdFromUrl(String(supplierObj.kopSurat));
-      if (fId) {
-        const f = DriveApp.getFileById(fId);
-        if (!f.isTrashed()) return f.getBlob();
-      }
-    } catch (eUrl) {}
-  }
-
-  const targetName = supplierObj.id ? `KOP_SUPPLIER_${supplierObj.id}.png` : '';
-  if (!targetName) return null;
-
-  // 3. Cari di FOLDER_KOP_ID
-  if (folder) {
-    try {
-      const files = folder.getFilesByName(targetName);
-      if (files.hasNext()) return files.next().getBlob();
-    } catch (eName) {}
-  }
-
-  // 4. Cari di folder cadangan 'SIPAB_KOP_SUPPLIER' (yang dibuat uploadKopSurat jika FOLDER_KOP_ID gagal)
-  try {
-    const fbFolders = DriveApp.getFoldersByName('SIPAB_KOP_SUPPLIER');
-    while (fbFolders.hasNext()) {
-      const ff = fbFolders.next().getFilesByName(targetName);
-      if (ff.hasNext()) return ff.next().getBlob();
-    }
-  } catch (eFb) {}
-
-  // 5. Pencarian global Drive berdasarkan nama file persis (mengabaikan file di Sampah)
-  try {
-    const gFiles = DriveApp.getFilesByName(targetName);
-    while (gFiles.hasNext()) {
-      const gf = gFiles.next();
-      if (!gf.isTrashed()) return gf.getBlob();
-    }
-  } catch (eGlob) {}
-
-  return null;
-}
-
-function _injectBlobAtAllTags(body, tag, blob, fallbackSupplier) {
-  if (!blob) {
-    const fallbackText = (fallbackSupplier && fallbackSupplier.nama)
-      ? (fallbackSupplier.nama + (fallbackSupplier.alamatLengkap ? '\n' + fallbackSupplier.alamatLengkap : ''))
-      : '';
-    body.replaceText(tag, fallbackText);
-    return;
-  }
-  let guard = 0;
-  let pos = body.findText(tag);
-  while (pos && guard < 10) {
-    guard++;
-    const elem = pos.getElement();
-    const para = elem.getParent().asParagraph();
-    elem.setText('');
-    const img = para.appendInlineImage(blob);
-    img.setWidth(500);
-    img.setHeight(80);
-    para.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
-    pos = body.findText(tag);
-  }
-}
-
 function injectSupplierKops(body, dataObj, allData) {
   try {
-    let folder = null;
-    try { folder = DriveApp.getFolderById(FOLDER_KOP_ID); } catch (eF) {}
-
-    // Pastikan dataObj.suppliers berupa array (bisa tersimpan sebagai string JSON di Sheets)
-    let sups = dataObj ? dataObj.suppliers : [];
-    if (typeof sups === 'string') {
-      try { sups = JSON.parse(sups); } catch (eP) { sups = []; }
+    const folder = DriveApp.getFolderById(FOLDER_KOP_ID);
+    
+    const s1Name = dataObj.suppliers[0]?.nama;
+    const s1 = allData.supplier.find(s => s.nama === s1Name);
+    if (s1) {
+      const files1 = folder.getFilesByName(`KOP_SUPPLIER_${s1.id}.png`);
+      if (files1.hasNext()) {
+        const blob1 = files1.next().getBlob();
+        const pos1 = body.findText('{{KOP_1}}');
+        if (pos1) {
+          const elem = pos1.getElement();
+          const para = elem.getParent().asParagraph();
+          elem.setText('');
+          const img = para.appendInlineImage(blob1);
+          img.setWidth(500);
+          img.setHeight(80);
+          para.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+        }
+      } else {
+        body.replaceText('{{KOP_1}}', '');
+      }
     }
-    if (!Array.isArray(sups)) sups = [];
 
-    const allSuppliers = (allData && Array.isArray(allData.supplier)) ? allData.supplier : [];
-    const findSup = (entry) => {
-      if (!entry) return null;
-      const eId = String(entry.id || '').trim();
-      const eNama = String(entry.nama || '').trim().toLowerCase();
-      return allSuppliers.find(s =>
-        (eId && String(s.id || '').trim() === eId) ||
-        (eNama && String(s.nama || '').trim().toLowerCase() === eNama)
-      ) || null;
-    };
-
-    const s1 = findSup(sups[0]);
-    const blob1 = _getKopBlobForSupplier(folder, s1);
-    _injectBlobAtAllTags(body, '{{KOP_1}}', blob1, s1);
-
-    const s2 = findSup(sups[1]);
-    const blob2 = _getKopBlobForSupplier(folder, s2);
-    _injectBlobAtAllTags(body, '{{KOP_2}}', blob2, s2);
-  } catch (e) {
+    const s2Name = dataObj.suppliers[1]?.nama;
+    const s2 = allData.supplier.find(s => s.nama === s2Name);
+    if (s2) {
+      const files2 = folder.getFilesByName(`KOP_SUPPLIER_${s2.id}.png`);
+      if (files2.hasNext()) {
+        const blob2 = files2.next().getBlob();
+        const pos2 = body.findText('{{KOP_2}}');
+        if (pos2) {
+          const elem = pos2.getElement();
+          const para = elem.getParent().asParagraph();
+          elem.setText('');
+          const img = para.appendInlineImage(blob2);
+          img.setWidth(500);
+          img.setHeight(80);
+          para.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+        }
+      } else {
+        body.replaceText('{{KOP_2}}', '');
+      }
+    }
+  } catch(e) {
     Logger.log('Gagal injeksi kop supplier lelang: ' + e.toString());
   }
 }
 
-function injectCustomKop(body, supplierId, allData) {
+function injectCustomKop(body, supplierId) {
   try {
-    let folder = null;
-    try { folder = DriveApp.getFolderById(FOLDER_KOP_ID); } catch (eF) {}
-
-    let supObj = null;
-    if (allData && Array.isArray(allData.supplier)) {
-      supObj = allData.supplier.find(s => String(s.id || '').trim() === String(supplierId || '').trim()) || null;
+    const folder = DriveApp.getFolderById(FOLDER_KOP_ID);
+    const files = folder.getFilesByName(`KOP_SUPPLIER_${supplierId}.png`);
+    
+    if (files.hasNext()) {
+      const kopFile = files.next();
+      const imageBlob = kopFile.getBlob();
+      
+      const positions = ['{{KOP_SURAT}}', '{{KOP_SURAT_IMAGE}}'];
+      
+      positions.forEach(tag => {
+        const position = body.findText(tag);
+        if (position) {
+          const textElement = position.getElement();
+          const parentParagraph = textElement.getParent().asParagraph();
+          
+          textElement.setText('');
+          const inlineImg = parentParagraph.appendInlineImage(imageBlob);
+          
+          inlineImg.setWidth(500);
+          inlineImg.setHeight(80);
+          parentParagraph.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+        }
+      });
+    } else {
+      body.replaceText('{{KOP_SURAT}}', '');
+      body.replaceText('{{KOP_SURAT_IMAGE}}', '');
     }
-    if (!supObj && supplierId) {
-      supObj = { id: supplierId, kopSurat: '' };
-    }
-
-    const imageBlob = _getKopBlobForSupplier(folder, supObj);
-    _injectBlobAtAllTags(body, '{{KOP_SURAT}}', imageBlob, supObj);
-    _injectBlobAtAllTags(body, '{{KOP_SURAT_IMAGE}}', imageBlob, supObj);
-  } catch (e) {
+  } catch(e) {
     Logger.log('Gagal injeksi kop surat: ' + e.toString());
   }
 }
