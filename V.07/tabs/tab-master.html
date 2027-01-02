@@ -1,13 +1,14 @@
                 <!-- ==================== TAB: MASTER DATA TERPADU ==================== -->
                 <section id="tab-master" class="tab-content hidden space-y-6">
-                    <div class="bg-white rounded shadow-sm border border-lte-border border-t-4 border-teal-500">
+                    <div class="bg-white rounded-2xl shadow-sm border border-lte-border overflow-hidden">
                         <div
-                            class="px-4 py-3 border-b border-lte-border flex items-center justify-between flex-wrap gap-2 bg-slate-50">
+                            class="px-5 py-4 border-b border-lte-border flex items-center justify-between flex-wrap gap-2">
                             <div>
-                                <h3 class="font-extrabold text-slate-800 text-xs uppercase tracking-wider"><i
-                                        class="fa-solid fa-database mr-1 text-teal-600"></i> Panel Kontrol Master Data
-                                    Terpadu</h3>
-                                <p class="text-[10px] text-slate-400 mt-0.5">Kelola data dasar sistem untuk dihubungkan
+                                <h3 class="font-extrabold text-slate-800 text-sm tracking-tight flex items-center gap-2">
+                                    <i class="fa-solid fa-database spj-text-theme text-xs"></i>
+                                    <span>Panel Kontrol Master Data Terpadu</span>
+                                </h3>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Kelola data dasar sistem untuk dihubungkan
                                     pada modul operasional desa</p>
                             </div>
                         </div>
@@ -68,7 +69,7 @@
                                             <i class="fa-solid fa-database"></i> Import dari Siskeudes
                                         </button>
                                         <button onclick="toggleMasterForm('kegiatan')"
-                                            class="btn-master-add bg-teal-600 hover:bg-teal-700 text-white text-[10px] font-bold px-3 py-1.5 rounded flex items-center gap-1 shadow-sm transition-all">
+                                            class="btn-master-add spj-btn-theme text-white text-[11px] font-bold px-3.5 py-1.5 flex items-center gap-1">
                                             <i class="fa-solid fa-plus"></i> Tambah Kegiatan
                                         </button>
                                     </div>
@@ -274,7 +275,7 @@
                                     <h4 class="font-bold text-xs uppercase tracking-wide text-slate-700">Daftar Pejabat
                                         Resmi Pemerintahan Desa</h4>
                                     <button onclick="toggleMasterForm('pejabat')"
-                                        class="btn-master-add bg-teal-600 hover:bg-teal-700 text-white text-[10px] font-bold px-3 py-1.5 rounded flex items-center gap-1">
+                                        class="btn-master-add spj-btn-theme text-white text-[11px] font-bold px-3.5 py-1.5 flex items-center gap-1">
                                         <i class="fa-solid fa-plus"></i> Tambah Pejabat
                                     </button>
                                 </div>
@@ -340,7 +341,7 @@
                                     <h4 class="font-bold text-xs uppercase tracking-wide text-slate-700">Daftar
                                         Pelaksana Kegiatan Anggaran (PKA - Perangkat Desa)</h4>
                                     <button onclick="toggleMasterForm('pelaksana')"
-                                        class="btn-master-add bg-teal-600 hover:bg-teal-700 text-white text-[10px] font-bold px-3 py-1.5 rounded flex items-center gap-1">
+                                        class="btn-master-add spj-btn-theme text-white text-[11px] font-bold px-3.5 py-1.5 flex items-center gap-1">
                                         <i class="fa-solid fa-plus"></i> Tambah Pelaksana (Kasi/Kaur)
                                     </button>
                                 </div>
@@ -423,7 +424,7 @@
                                     <h4 class="font-bold text-xs uppercase tracking-wide text-slate-700">Daftar Tim
                                         Pengelola Kegiatan (TPK - Struktur Resmi 3 Orang)</h4>
                                     <button onclick="toggleMasterForm('tpk')"
-                                        class="btn-master-add bg-teal-600 hover:bg-teal-700 text-white text-[10px] font-bold px-3 py-1.5 rounded flex items-center gap-1">
+                                        class="btn-master-add spj-btn-theme text-white text-[11px] font-bold px-3.5 py-1.5 flex items-center gap-1">
                                         <i class="fa-solid fa-plus"></i> Tambah Struktur TPK
                                     </button>
                                 </div>
@@ -517,7 +518,7 @@
                                     <h4 class="font-bold text-xs uppercase tracking-wide text-slate-700">Daftar Supplier
                                         / Rekanan Toko</h4>
                                     <button onclick="toggleMasterForm('supplier')"
-                                        class="btn-master-add bg-teal-600 hover:bg-teal-700 text-white text-[10px] font-bold px-3 py-1.5 rounded flex items-center gap-1">
+                                        class="btn-master-add spj-btn-theme text-white text-[11px] font-bold px-3.5 py-1.5 flex items-center gap-1">
                                         <i class="fa-solid fa-plus"></i> Tambah Supplier
                                     </button>
                                 </div>
@@ -635,7 +636,7 @@
                                     <h4 class="font-bold text-xs uppercase tracking-wide text-slate-700">Daftar Standar
                                         Nama Barang</h4>
                                     <button onclick="toggleMasterForm('barang')"
-                                        class="btn-master-add bg-teal-600 hover:bg-teal-700 text-white text-[10px] font-bold px-3 py-1.5 rounded flex items-center gap-1">
+                                        class="btn-master-add spj-btn-theme text-white text-[11px] font-bold px-3.5 py-1.5 flex items-center gap-1">
                                         <i class="fa-solid fa-plus"></i> Tambah Barang
                                     </button>
                                 </div>
@@ -717,7 +718,7 @@
                                             kata sandi yang disinkronkan langsung ke sheet <strong>users</strong></p>
                                     </div>
                                     <button onclick="toggleMasterForm('users')"
-                                        class="btn-master-add bg-teal-600 hover:bg-teal-700 text-white text-[10px] font-bold px-3 py-1.5 rounded flex items-center gap-1 shadow-sm transition-colors">
+                                        class="btn-master-add spj-btn-theme text-white text-[11px] font-bold px-3.5 py-1.5 flex items-center gap-1">
                                         <i class="fa-solid fa-plus"></i> Tambah Pengguna
                                     </button>
                                 </div>
@@ -818,7 +819,7 @@
                                         </p>
                                     </div>
                                     <button onclick="toggleMasterForm('tahun')"
-                                        class="btn-master-add bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-bold px-3 py-1.5 rounded flex items-center gap-1 shadow-sm transition-colors">
+                                        class="btn-master-add spj-btn-theme text-white text-[11px] font-bold px-3.5 py-1.5 flex items-center gap-1">
                                         <i class="fa-solid fa-calendar-plus"></i> Tambah Tahun Anggaran
                                     </button>
                                 </div>
@@ -915,7 +916,7 @@
 
                                         <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                                             <button type="button" onclick="rapikanDrivePdfAdmin()"
-                                                class="px-4 py-2 bg-[#2c5bf2] hover:bg-[#1d4ed8] text-white rounded text-xs font-bold shadow-sm inline-flex items-center gap-2 transition-colors">
+                                                class="spj-btn-theme px-4 py-2 text-white text-xs font-bold inline-flex items-center gap-2">
                                                 <i class="fa-solid fa-broom"></i>
                                                 <span>Rapikan &amp; Bersihkan Drive PDF Sekarang</span>
                                             </button>
@@ -924,17 +925,38 @@
                                         <div id="drive-cleanup-result-box" class="hidden p-3 rounded bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-800 font-medium"></div>
                                     </div>
 
-                                    <!-- Kartu Panduan Otomatis -->
-                                    <div class="bg-slate-50 border border-slate-200 rounded p-4 space-y-2.5 text-xs text-slate-600">
-                                        <h5 class="text-xs font-bold text-slate-800 m-0 flex items-center gap-1.5">
-                                            <i class="fa-solid fa-circle-info text-[#2c5bf2]"></i>
-                                            <span>Cara Kerja Penyimpanan Otomatis</span>
-                                        </h5>
-                                        <ul class="list-disc pl-4 space-y-1.5 text-[11px] leading-relaxed">
-                                            <li>Setiap PDF baru yang dibuat dari modul <strong>Lelang</strong>, <strong>SPJ Pengadaan</strong>, <strong>SPJ Pekerja</strong>, <strong>BAST</strong>, maupun <strong>Ekspor Laporan</strong> otomatis masuk ke subfoldernya masing-masing.</li>
-                                            <li>File PDF lama yang tidak lagi terhubung ke baris data manapun (misal sudah dihapus atau diganti cetak ulang) akan dipindahkan ke <strong>Sampah Drive</strong> sehingga aman jika sewaktu-waktu perlu dipulihkan dalam 30 hari.</li>
-                                            <li><strong>Tips Otomatis:</strong> Anda juga dapat memasang pemicu mingguan (<em>Triggers → Add Trigger → rapikanDanBersihkanDrivePdf → Time-driven → Week timer</em>) di Google Apps Script agar Drive bersih otomatis setiap minggu tanpa perlu diklik manual.</li>
-                                        </ul>
+                                    <!-- Kartu Panduan & Pintasan Kustomisasi Tema -->
+                                    <div class="space-y-4">
+                                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5 text-xs text-slate-600">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <h5 class="text-xs font-bold text-slate-800 m-0 flex items-center gap-1.5">
+                                                    <i class="fa-solid fa-palette spj-text-theme"></i>
+                                                    <span>Kustomisasi Tema, Transparansi Glass &amp; Background</span>
+                                                </h5>
+                                                <span class="hz-live-accent-dot"></span>
+                                            </div>
+                                            <p class="text-[11px] leading-relaxed m-0">
+                                                Atur warna aksen aplikasi, tingkat kebeningan/transparansi efek kaca (<em>Frosted Glass</em>), warna latar belakang, maupun mengganti background dengan gambar/foto pilihan Anda.
+                                            </p>
+                                            <div class="pt-1">
+                                                <button type="button" onclick="openSpjThemeDrawer()"
+                                                    class="spj-theme-safe-btn spj-btn-theme px-3.5 py-2 text-xs font-bold inline-flex items-center gap-2">
+                                                    <i class="fa-solid fa-sliders"></i>
+                                                    <span>Buka Pengaturan Tema &amp; Background</span>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5 text-xs text-slate-600">
+                                            <h5 class="text-xs font-bold text-slate-800 m-0 flex items-center gap-1.5">
+                                                <i class="fa-solid fa-circle-info spj-text-theme"></i>
+                                                <span>Cara Kerja Penyimpanan Otomatis</span>
+                                            </h5>
+                                            <ul class="list-disc pl-4 space-y-1.5 text-[11px] leading-relaxed">
+                                                <li>Setiap PDF baru yang dibuat dari modul <strong>Lelang</strong>, <strong>SPJ Pengadaan</strong>, <strong>SPJ Pekerja</strong>, <strong>BAST</strong>, maupun <strong>Ekspor Laporan</strong> otomatis masuk ke subfoldernya masing-masing.</li>
+                                                <li>File PDF lama yang tidak lagi terhubung ke baris data manapun akan dipindahkan ke <strong>Sampah Drive</strong> sehingga aman jika perlu dipulihkan dalam 30 hari.</li>
+                                            </ul>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

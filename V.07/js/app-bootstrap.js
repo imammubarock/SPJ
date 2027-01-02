@@ -3,7 +3,7 @@
  * Memuat seluruh partial HTML tab & modal secara paralel sebelum inisialisasi aplikasi.
  */
 (function () {
-    const ASSET_VERSION = '3.3.0';
+    const ASSET_VERSION = '3.4.0';
 
     const TAB_PARTIALS = [
         './tabs/tab-dashboard.html',
@@ -47,6 +47,7 @@
     }
 
     function bootApplication() {
+        if (typeof initSpjThemeCustomizer === 'function') initSpjThemeCustomizer();
         if (typeof initConfirmModalBindings === 'function') initConfirmModalBindings();
         if (typeof initGlobalCountUpHooks === 'function') initGlobalCountUpHooks();
 
@@ -71,7 +72,7 @@
             const now = new Date();
             const clock = document.getElementById('currentTime');
             if (clock) {
-                clock.innerHTML = `<i class="fa-solid fa-clock mr-1 text-blue-600"></i> ${now.toLocaleDateString('id-ID')} - ${now.toLocaleTimeString('id-ID')} WIB`;
+                clock.innerHTML = `<i class="fa-regular fa-clock mr-1 spj-text-theme"></i> ${now.toLocaleDateString('id-ID')} - ${now.toLocaleTimeString('id-ID')} WIB`;
             }
         }, 1000);
     }

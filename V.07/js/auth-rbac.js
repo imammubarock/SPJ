@@ -604,21 +604,28 @@
             const nameEl = document.getElementById('sidebar-user-name');
             const roleEl = document.getElementById('sidebar-user-role');
             const avatarEl = document.getElementById('sidebar-user-avatar');
+            const topAvatarEl = document.getElementById('topbar-user-avatar');
             const navNameEl = document.getElementById('nav-user-name');
+            const dropNameEl = document.getElementById('top-dropdown-user-name');
+            const dropRoleEl = document.getElementById('top-dropdown-user-role');
 
             const displayName = user.nama || user.username || 'Administrator';
             const displayRole = user.role || 'Admin / Kaur Desa';
+            const words = displayName.trim().split(/\s+/);
+            const capsuleName = words.slice(0, 2).join(' ') || displayName;
 
             if (nameEl) nameEl.textContent = displayName;
             if (roleEl) roleEl.textContent = displayRole;
-            if (navNameEl) navNameEl.textContent = displayName.split(' ')[0] || displayName;
+            if (navNameEl) navNameEl.textContent = capsuleName;
+            if (dropNameEl) dropNameEl.textContent = displayName;
+            if (dropRoleEl) dropRoleEl.textContent = displayRole;
 
-            if (avatarEl) {
-                const words = displayName.trim().split(/\s+/);
-                let initials = words[0] ? words[0].charAt(0).toUpperCase() : 'A';
-                if (words.length > 1) initials += words[1].charAt(0).toUpperCase();
-                avatarEl.textContent = initials.substring(0, 2);
-            }
+            let initials = words[0] ? words[0].charAt(0).toUpperCase() : 'A';
+            if (words.length > 1) initials += words[1].charAt(0).toUpperCase();
+            initials = initials.substring(0, 2);
+
+            if (avatarEl) avatarEl.textContent = initials;
+            if (topAvatarEl) topAvatarEl.textContent = initials;
 
             // Terapkan izin RBAC
             applyRolePermissions();

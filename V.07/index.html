@@ -6,9 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistem Informasi Laporan Pertanggungjawaban Kegiatan Pembangunan Desa</title>
     <link rel="icon" type="image/png" href="./img/logo-desa.png">
-    <!-- Google Fonts: Inter (sesuai Proyek Keuangan) & Caveat untuk Tanda Tangan Digital -->
+    <!-- Google Fonts: Plus Jakarta Sans & Inter + Caveat untuk Tanda Tangan Digital -->
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Caveat:wght@700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Caveat:wght@700&display=swap"
         rel="stylesheet">
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -25,7 +25,7 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
                         signature: ['Caveat', 'cursive']
                     },
                     colors: {
@@ -45,29 +45,78 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="./css/style.css?v=5.0.0">
+    <link rel="stylesheet" href="./css/style.css?v=6.0.0">
     <script>
-        // Cegah flash halaman login & pulihkan preferensi Dark Mode sejak awal render
-        try {
-            if (sessionStorage.getItem('sipab_user') || localStorage.getItem('sipab_user')) {
-                document.documentElement.classList.add('has-saved-session');
-            }
-            if (localStorage.getItem('sipab_dark_mode') === '1') {
-                document.documentElement.classList.add('dark-mode');
-            }
-        } catch (e) {}
+        // Cegah flash halaman login & pulihkan preferensi Kustomisasi Tema sebelum render pertama
+        (function () {
+            try {
+                if (sessionStorage.getItem('sipab_user') || localStorage.getItem('sipab_user')) {
+                    document.documentElement.classList.add('has-saved-session');
+                }
+                var rawCfg = localStorage.getItem('spj_custom_theme_v2');
+                var cfg = rawCfg ? JSON.parse(rawCfg) : null;
+                var isDark = cfg && typeof cfg.darkMode === 'boolean'
+                    ? cfg.darkMode
+                    : (localStorage.getItem('sipab_dark_mode') === '1');
+                if (isDark) {
+                    document.documentElement.classList.add('dark-mode');
+                }
+                if (cfg) {
+                    var root = document.documentElement;
+                    if (cfg.surfaceMode === 'solid') {
+                        root.classList.add('spj-surface-solid');
+                    }
+                    if (cfg.accent && /^#[0-9a-fA-F]{6}$/.test(cfg.accent)) {
+                        var h = cfg.accent.slice(1);
+                        var r = parseInt(h.slice(0, 2), 16);
+                        var g = parseInt(h.slice(2, 4), 16);
+                        var b = parseInt(h.slice(4, 6), 16);
+                        root.style.setProperty('--spj-accent', cfg.accent);
+                        root.style.setProperty('--spj-accent-rgb', r + ', ' + g + ', ' + b);
+                    }
+                    if (typeof cfg.cardAlpha === 'number') {
+                        var a = Math.min(98, Math.max(15, cfg.cardAlpha)) / 100;
+                        root.style.setProperty('--spj-card-alpha', a.toFixed(2));
+                        root.style.setProperty('--spj-subcard-alpha', Math.max(0.12, a - 0.16).toFixed(2));
+                        root.style.setProperty('--spj-sidebar-alpha', Math.max(0.14, a - 0.20).toFixed(2));
+                        root.style.setProperty('--spj-topbar-alpha', Math.max(0.10, a - 0.28).toFixed(2));
+                    }
+                    if (typeof cfg.glassBlur === 'number') {
+                        root.style.setProperty('--spj-glass-blur', Math.min(32, Math.max(0, cfg.glassBlur)) + 'px');
+                    }
+                    if (typeof cfg.bgDim === 'number') {
+                        root.style.setProperty('--spj-bg-dim', (Math.min(75, Math.max(0, cfg.bgDim)) / 100).toFixed(2));
+                    }
+                }
+            } catch (e) {}
+        })();
     </script>
 </head>
 
-<body class="ecomic-glass-theme text-[#0f172a] font-sans h-screen overflow-hidden flex flex-col">
+<body class="hireazec-glass-theme text-[#141416] font-sans h-screen overflow-hidden flex flex-col">
 
-    <!-- Ambient Pastel Mesh & Blurred Orbs Background (Ala Ecomic Glass UI) -->
-    <div id="glass-ambient-bg" aria-hidden="true">
-        <span class="eco-orb eco-orb-blue"></span>
-        <span class="eco-orb eco-orb-pink"></span>
-        <span class="eco-orb eco-orb-warm"></span>
-        <span class="eco-orb eco-orb-mint"></span>
+    <!-- ==================== HIREAZEC DYNAMIC WALLPAPER & GLASS AMBIENT BACKDROP ==================== -->
+    <div id="spj-wallpaper-bg" aria-hidden="true"></div>
+    <div id="spj-wallpaper-ribbons" aria-hidden="true">
+        <svg class="hz-ribbon-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+            <defs>
+                <linearGradient id="hzRibbonGrad1" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.42" />
+                    <stop offset="50%" stop-color="#f6cbb1" stop-opacity="0.22" />
+                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0" />
+                </linearGradient>
+                <linearGradient id="hzRibbonGrad2" x1="0" y1="1" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#d97d48" stop-opacity="0.26" />
+                    <stop offset="60%" stop-color="#ffffff" stop-opacity="0.18" />
+                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0" />
+                </linearGradient>
+            </defs>
+            <path d="M-120,110 C180,260 220,620 -60,890 L140,920 C410,610 340,210 50,-40 Z" fill="url(#hzRibbonGrad1)" />
+            <path d="M-80,900 C160,640 420,560 660,920 Z" fill="url(#hzRibbonGrad2)" />
+            <path d="M85,0 C245,240 250,590 35,900" stroke="rgba(255,255,255,0.34)" stroke-width="1.4" />
+        </svg>
     </div>
+    <div id="spj-wallpaper-dim" aria-hidden="true"></div>
 
     <!-- ==================== LOGIN SCREEN OVERLAY (MODERN SPLIT-SCREEN) ==================== -->
     <div id="login-screen" class="fixed inset-0 z-[500] flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto"
@@ -278,19 +327,13 @@
                     <span id="loading-timer"
                         class="text-[11px] font-mono font-bold text-slate-400 tabular-nums">0,0 dtk</span>
                 </div>
-
-                <!-- Animasi Ilustrasi Kontekstual / Centang Selesai -->
                 <div id="loading-visual" class="w-20 h-20 flex items-center justify-center my-1"></div>
-
-                <!-- Judul Utama & Tahapan Aktif -->
                 <p id="loading-text" class="mt-2 text-[13px] font-extrabold text-slate-800 leading-snug">
                     Sinkronisasi Basis Data Cloud...
                 </p>
                 <p id="loading-step-text" class="mt-1 text-[11px] font-medium text-slate-500 min-h-[16px]">
                     Menghubungkan ke server Google Sheets...
                 </p>
-
-                <!-- Progress Bar Halus -->
                 <div class="w-full mt-4">
                     <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
                         <div id="loading-progress-fill"
@@ -310,6 +353,329 @@
     <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2 max-w-sm pointer-events-none">
     </div>
 
+    <!-- ==================== SLIDE-OVER DRAWER: PENGATURAN TEMA, TRANSPARANSI GLASS & BACKGROUND ==================== -->
+    <div id="spj-theme-backdrop" onclick="closeSpjThemeDrawer()"
+        class="fixed inset-0 z-[440] bg-black/35 backdrop-blur-[2px] hidden opacity-0 transition-opacity duration-200">
+    </div>
+
+    <aside id="spj-theme-drawer" aria-label="Pengaturan Tema & Background"
+        class="fixed top-0 right-0 bottom-0 z-[450] w-full max-w-[385px] translate-x-full transition-transform duration-300 ease-out flex flex-col overflow-hidden">
+        <!-- Drawer Header -->
+        <div class="hz-drawer-header px-5 py-4 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl hz-accent-badge flex items-center justify-center text-white shadow-sm">
+                    <i class="fa-solid fa-palette text-sm"></i>
+                </span>
+                <div>
+                    <h2 class="text-sm font-extrabold leading-tight">Kustomisasi Tampilan</h2>
+                    <p class="text-[11px] opacity-70">Tema warna, transparansi glass &amp; latar</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeSpjThemeDrawer()"
+                class="spj-theme-safe-btn w-8 h-8 rounded-full flex items-center justify-center hover:bg-black/10 transition-colors"
+                title="Tutup">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+        </div>
+
+        <!-- Drawer Scrollable Body -->
+        <div class="flex-1 overflow-y-auto custom-scrollbar p-5 space-y-5 text-xs">
+
+            <!-- 1. Mode Tampilan & Gaya Permukaan -->
+            <div class="hz-drawer-section space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-[11px] uppercase tracking-wider opacity-75">
+                        <i class="fa-solid fa-circle-half-stroke mr-1"></i> Mode &amp; Gaya Panel
+                    </span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="spj-mode-light-btn" onclick="setSpjColorMode(false)"
+                        class="spj-theme-safe-btn hz-seg-btn is-active">
+                        <i class="fa-regular fa-sun"></i>
+                        <span>Mode Terang</span>
+                    </button>
+                    <button type="button" id="spj-mode-dark-btn" onclick="setSpjColorMode(true)"
+                        class="spj-theme-safe-btn hz-seg-btn">
+                        <i class="fa-regular fa-moon"></i>
+                        <span>Mode Gelap</span>
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="spj-surf-glass-btn" onclick="setSpjSurfaceMode('glass')"
+                        class="spj-theme-safe-btn hz-seg-btn is-active">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Frosted Glass</span>
+                    </button>
+                    <button type="button" id="spj-surf-solid-btn" onclick="setSpjSurfaceMode('solid')"
+                        class="spj-theme-safe-btn hz-seg-btn">
+                        <i class="fa-solid fa-square"></i>
+                        <span>Solid Bersih</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Pengaturan Tema Warna (Aksen Utama) -->
+            <div class="hz-drawer-section space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-[11px] uppercase tracking-wider opacity-75">
+                        <i class="fa-solid fa-droplet mr-1"></i> Tema Warna Utama
+                    </span>
+                    <span id="spj-accent-hex-label" class="font-mono text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-black/5">#C86D3B</span>
+                </div>
+
+                <!-- 8 Preset Swatches -->
+                <div id="spj-accent-presets" class="grid grid-cols-4 gap-2">
+                    <button type="button" onclick="setSpjAccentColor('#c86d3b')" data-accent="#c86d3b"
+                        class="spj-theme-safe-btn hz-color-chip is-selected" title="HiReazec Terracotta">
+                        <span class="hz-chip-dot" style="background:#c86d3b;"></span>
+                        <span>Terracotta</span>
+                    </button>
+                    <button type="button" onclick="setSpjAccentColor('#d97706')" data-accent="#d97706"
+                        class="spj-theme-safe-btn hz-color-chip" title="Amber Gold">
+                        <span class="hz-chip-dot" style="background:#d97706;"></span>
+                        <span>Amber</span>
+                    </button>
+                    <button type="button" onclick="setSpjAccentColor('#2563eb')" data-accent="#2563eb"
+                        class="spj-theme-safe-btn hz-color-chip" title="Royal Blue">
+                        <span class="hz-chip-dot" style="background:#2563eb;"></span>
+                        <span>Biru</span>
+                    </button>
+                    <button type="button" onclick="setSpjAccentColor('#059669')" data-accent="#059669"
+                        class="spj-theme-safe-btn hz-color-chip" title="Emerald Green">
+                        <span class="hz-chip-dot" style="background:#059669;"></span>
+                        <span>Emerald</span>
+                    </button>
+                    <button type="button" onclick="setSpjAccentColor('#0d9488')" data-accent="#0d9488"
+                        class="spj-theme-safe-btn hz-color-chip" title="Teal Ocean">
+                        <span class="hz-chip-dot" style="background:#0d9488;"></span>
+                        <span>Teal</span>
+                    </button>
+                    <button type="button" onclick="setSpjAccentColor('#7c3aed')" data-accent="#7c3aed"
+                        class="spj-theme-safe-btn hz-color-chip" title="Violet Plum">
+                        <span class="hz-chip-dot" style="background:#7c3aed;"></span>
+                        <span>Violet</span>
+                    </button>
+                    <button type="button" onclick="setSpjAccentColor('#e11d48')" data-accent="#e11d48"
+                        class="spj-theme-safe-btn hz-color-chip" title="Rose Crimson">
+                        <span class="hz-chip-dot" style="background:#e11d48;"></span>
+                        <span>Rose</span>
+                    </button>
+                    <button type="button" onclick="setSpjAccentColor('#334155')" data-accent="#334155"
+                        class="spj-theme-safe-btn hz-color-chip" title="Obsidian Slate">
+                        <span class="hz-chip-dot" style="background:#334155;"></span>
+                        <span>Obsidian</span>
+                    </button>
+                </div>
+
+                <!-- Custom Color Picker -->
+                <label class="hz-custom-picker-row flex items-center justify-between px-3 py-2 rounded-xl cursor-pointer">
+                    <span class="font-semibold text-[11.5px] flex items-center gap-2">
+                        <i class="fa-solid fa-eye-dropper opacity-70"></i>
+                        <span>Pilih Warna Tema Bebas</span>
+                    </span>
+                    <input type="color" id="spj-accent-color-input" value="#c86d3b"
+                        oninput="setSpjAccentColor(this.value)"
+                        class="w-8 h-7 rounded cursor-pointer border-0 bg-transparent p-0">
+                </label>
+            </div>
+
+            <!-- 3. Pengaturan Transparansi Glass & Blur -->
+            <div class="hz-drawer-section space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-[11px] uppercase tracking-wider opacity-75">
+                        <i class="fa-solid fa-layer-group mr-1"></i> Transparansi &amp; Efek Glass
+                    </span>
+                </div>
+
+                <!-- Slider Kepekatan / Transparansi Glass -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-[11.5px]">
+                        <span class="font-semibold">Kepekatan Kaca (Opacity)</span>
+                        <span id="spj-alpha-value-label" class="font-mono font-bold text-[11px]">72%</span>
+                    </div>
+                    <input type="range" id="spj-alpha-slider" min="18" max="96" step="1" value="72"
+                        oninput="setSpjGlassAlpha(this.value)"
+                        class="hz-range-slider w-full">
+                    <div class="flex justify-between text-[10px] opacity-60">
+                        <span>Lebih Bening (18%)</span>
+                        <span>Lebih Solid (96%)</span>
+                    </div>
+                </div>
+
+                <!-- Slider Blur Kaca -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-[11.5px]">
+                        <span class="font-semibold">Intensitas Blur Kaca</span>
+                        <span id="spj-blur-value-label" class="font-mono font-bold text-[11px]">22px</span>
+                    </div>
+                    <input type="range" id="spj-blur-slider" min="0" max="32" step="1" value="22"
+                        oninput="setSpjGlassBlur(this.value)"
+                        class="hz-range-slider w-full">
+                    <div class="flex justify-between text-[10px] opacity-60">
+                        <span>Tanpa Blur (0px)</span>
+                        <span>Frosted Tebal (32px)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Pengaturan Warna Background & Gambar Wallpaper -->
+            <div class="hz-drawer-section space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-[11px] uppercase tracking-wider opacity-75">
+                        <i class="fa-regular fa-image mr-1"></i> Background Aplikasi
+                    </span>
+                </div>
+
+                <!-- Tab Pemilih Jenis Background -->
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="spj-bg-tab-color" onclick="switchSpjBgPanel('color')"
+                        class="spj-theme-safe-btn hz-seg-btn is-active">
+                        <i class="fa-solid fa-fill-drip"></i>
+                        <span>Warna / Gradien</span>
+                    </button>
+                    <button type="button" id="spj-bg-tab-image" onclick="switchSpjBgPanel('image')"
+                        class="spj-theme-safe-btn hz-seg-btn">
+                        <i class="fa-regular fa-image"></i>
+                        <span>Gambar / Foto</span>
+                    </button>
+                </div>
+
+                <!-- Sub-Panel A: Warna & Gradien Background -->
+                <div id="spj-bg-panel-color" class="space-y-3">
+                    <div id="spj-bg-gradient-presets" class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="setSpjBgPreset('hireazec')" data-bg-preset="hireazec"
+                            class="spj-theme-safe-btn hz-bg-swatch is-selected">
+                            <span class="hz-bg-preview" style="background:linear-gradient(125deg,#e4b497 0%,#dfc9bc 42%,#b9bcc3 100%);"></span>
+                            <span>Apricot Sand</span>
+                        </button>
+                        <button type="button" onclick="setSpjBgPreset('champagne')" data-bg-preset="champagne"
+                            class="spj-theme-safe-btn hz-bg-swatch">
+                            <span class="hz-bg-preview" style="background:linear-gradient(125deg,#f3e5d8 0%,#f8f5f1 50%,#ded9d2 100%);"></span>
+                            <span>Champagne</span>
+                        </button>
+                        <button type="button" onclick="setSpjBgPreset('sky')" data-bg-preset="sky"
+                            class="spj-theme-safe-btn hz-bg-swatch">
+                            <span class="hz-bg-preview" style="background:linear-gradient(125deg,#cbdcf7 0%,#e9effa 50%,#d7eee9 100%);"></span>
+                            <span>Pastel Sky</span>
+                        </button>
+                        <button type="button" onclick="setSpjBgPreset('sage')" data-bg-preset="sage"
+                            class="spj-theme-safe-btn hz-bg-swatch">
+                            <span class="hz-bg-preview" style="background:linear-gradient(125deg,#cadfd5 0%,#e8efe9 52%,#dad7cf 100%);"></span>
+                            <span>Sage Mist</span>
+                        </button>
+                        <button type="button" onclick="setSpjBgPreset('lavender')" data-bg-preset="lavender"
+                            class="spj-theme-safe-btn hz-bg-swatch">
+                            <span class="hz-bg-preview" style="background:linear-gradient(125deg,#dcd3f2 0%,#efeaf7 52%,#f4dfe4 100%);"></span>
+                            <span>Lavender</span>
+                        </button>
+                        <button type="button" onclick="setSpjBgPreset('obsidian')" data-bg-preset="obsidian"
+                            class="spj-theme-safe-btn hz-bg-swatch">
+                            <span class="hz-bg-preview" style="background:linear-gradient(125deg,#2b211c 0%,#1d1e22 52%,#121316 100%);"></span>
+                            <span>Warm Dusk</span>
+                        </button>
+                    </div>
+
+                    <label class="hz-custom-picker-row flex items-center justify-between px-3 py-2 rounded-xl cursor-pointer">
+                        <span class="font-semibold text-[11.5px] flex items-center gap-2">
+                            <i class="fa-solid fa-swatchbook opacity-70"></i>
+                            <span>Warna Background Solid Kustom</span>
+                        </span>
+                        <input type="color" id="spj-bg-color-input" value="#dfb89f"
+                            oninput="setSpjSolidBgColor(this.value)"
+                            class="w-8 h-7 rounded cursor-pointer border-0 bg-transparent p-0">
+                    </label>
+                </div>
+
+                <!-- Sub-Panel B: Gambar / Foto Background -->
+                <div id="spj-bg-panel-image" class="hidden space-y-3">
+                    <p class="text-[11px] opacity-75 leading-relaxed">
+                        Pilih wallpaper siap pakai di bawah, unggah foto/gambar dari perangkat Anda, atau tempel tautan gambar:
+                    </p>
+
+                    <!-- 6 Preset Wallpaper Gambar -->
+                    <div id="spj-bg-image-presets" class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="setSpjPresetWallpaper('silk_apricot')" data-wall-id="silk_apricot"
+                            class="spj-theme-safe-btn hz-bg-swatch">
+                            <span class="hz-bg-preview" style="background:radial-gradient(circle at 20% 25%,#f2b895,transparent 55%),linear-gradient(135deg,#d89b77,#c7c4c9);"></span>
+                            <span>Silk Waves</span>
+                        </button>
+                        <button type="button" onclick="setSpjPresetWallpaper('warm_dunes')" data-wall-id="warm_dunes"
+                            class="spj-theme-safe-btn hz-bg-swatch">
+                            <span class="hz-bg-preview" style="background:linear-gradient(160deg,#e9c7ad 0%,#c79572 52%,#7a6a63 100%);"></span>
+                            <span>Sand Dunes</span>
+                        </button>
+                        <button type="button" onclick="setSpjPresetWallpaper('emerald_hills')" data-wall-id="emerald_hills"
+                            class="spj-theme-safe-btn hz-bg-swatch">
+                            <span class="hz-bg-preview" style="background:linear-gradient(160deg,#cce3de 0%,#6b9080 55%,#354f52 100%);"></span>
+                            <span>Desa Asri</span>
+                        </button>
+                        <button type="button" onclick="setSpjPresetWallpaper('mountain_mist')" data-wall-id="mountain_mist"
+                            class="spj-theme-safe-btn hz-bg-swatch">
+                            <span class="hz-bg-preview" style="background:url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=300&q=60') center/cover;"></span>
+                            <span>Pegunungan</span>
+                        </button>
+                        <button type="button" onclick="setSpjPresetWallpaper('modern_arch')" data-wall-id="modern_arch"
+                            class="spj-theme-safe-btn hz-bg-swatch">
+                            <span class="hz-bg-preview" style="background:url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=300&q=60') center/cover;"></span>
+                            <span>Abstrak Glass</span>
+                        </button>
+                        <button type="button" onclick="setSpjPresetWallpaper('rice_terrace')" data-wall-id="rice_terrace"
+                            class="spj-theme-safe-btn hz-bg-swatch">
+                            <span class="hz-bg-preview" style="background:url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=300&q=60') center/cover;"></span>
+                            <span>Sawah Senja</span>
+                        </button>
+                    </div>
+
+                    <!-- Upload Gambar Sendiri -->
+                    <div class="space-y-2">
+                        <label for="spj-bg-file-input"
+                            class="hz-upload-box flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl cursor-pointer font-bold text-[11.5px] transition-all">
+                            <i class="fa-solid fa-cloud-arrow-up text-sm"></i>
+                            <span>Upload Gambar Background Sendiri</span>
+                        </label>
+                        <input type="file" id="spj-bg-file-input" accept="image/*" class="hidden"
+                            onchange="handleSpjWallpaperUpload(event)">
+                    </div>
+
+                    <!-- URL Gambar Eksternal -->
+                    <div class="flex items-center gap-1.5">
+                        <input type="url" id="spj-bg-url-input" placeholder="Atau tempel URL gambar (https://...)"
+                            class="flex-1 px-2.5 py-1.5 rounded-lg border text-[11px] focus:outline-none">
+                        <button type="button" onclick="applySpjWallpaperUrl()"
+                            class="spj-theme-safe-btn spj-btn-theme px-3 py-1.5 rounded-lg text-[11px] font-bold shrink-0">
+                            Pakai
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Slider Redup Lapisan Pelindung Teks -->
+                <div class="space-y-1.5 pt-1">
+                    <div class="flex items-center justify-between text-[11.5px]">
+                        <span class="font-semibold">Pelindung Kontras Teks (Overlay)</span>
+                        <span id="spj-dim-value-label" class="font-mono font-bold text-[11px]">16%</span>
+                    </div>
+                    <input type="range" id="spj-dim-slider" min="0" max="75" step="1" value="16"
+                        oninput="setSpjBgDim(this.value)"
+                        class="hz-range-slider w-full">
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Drawer Footer -->
+        <div class="hz-drawer-footer px-5 py-3.5 flex items-center justify-between gap-2 shrink-0">
+            <button type="button" onclick="resetSpjThemeDefaults()"
+                class="spj-theme-safe-btn px-3.5 py-2 rounded-xl text-[11.5px] font-bold border border-black/10 hover:bg-black/5 transition-colors flex items-center gap-1.5">
+                <i class="fa-solid fa-rotate-left text-[10px]"></i>
+                <span>Reset Default</span>
+            </button>
+            <button type="button" onclick="closeSpjThemeDrawer()"
+                class="spj-theme-safe-btn spj-btn-theme px-4 py-2 rounded-xl text-[11.5px] font-bold shadow-sm">
+                Selesai
+            </button>
+        </div>
+    </aside>
+
 
     <!-- MAIN CONTAINER (Flex layout for Sidebar + Content) -->
     <div class="flex flex-1 relative z-10 overflow-hidden">
@@ -317,53 +683,55 @@
         <!-- Floating Mini-Rail Tooltip -->
         <div id="sidebar-mini-tooltip" aria-hidden="true"></div>
 
-        <!-- SIDEBAR CONTAINER (ECOMIC FROSTED GLASS SIDEBAR) -->
+        <!-- SIDEBAR CONTAINER (HIREAZEC WARM FROSTED GLASS SIDEBAR) -->
         <aside id="sidebar"
             class="w-64 h-screen transition-all duration-300 ease-in-out z-40 flex flex-col shrink-0 fixed md:sticky top-0 -translate-x-full md:translate-x-0 overflow-hidden">
-            <!-- Brand Logo Header (Clean Airy Glass) -->
-            <div class="sidebar-header-row flex items-center justify-between gap-2 px-4 pt-4 pb-2.5 select-none shrink-0">
+            <!-- Brand Logo Header (HiReazec Hexagon Bronze Badge + Bold Brand) -->
+            <div class="sidebar-header-row flex items-center justify-between gap-2 px-5 pt-5 pb-3 select-none shrink-0">
                 <div class="sidebar-brand-wrap flex items-center gap-2.5 min-w-0">
-                    <div class="eco-brand-logo-box">
+                    <div class="eco-brand-logo-box hz-brand-hex">
                         <img src="./img/logo-desa.png" alt="Logo Desa Tegalsari" class="w-full h-full object-contain">
                     </div>
                     <div class="sidebar-brand-text min-w-0 leading-tight">
-                        <span class="eco-brand-title font-extrabold text-[15px] tracking-tight block truncate">SI-LPJ Desa</span>
-                        <span class="eco-brand-sub font-medium text-[10px] block truncate">Desa Tegalsari</span>
+                        <span class="eco-brand-title font-extrabold text-[15.5px] tracking-tight block truncate">SI-LPJ Desa</span>
+                        <span class="eco-brand-sub font-medium text-[10px] block truncate">Pemdes Tegalsari</span>
                     </div>
                 </div>
                 <button type="button" id="btn-collapse-sidebar" onclick="toggleSidebarCollapse()"
                     class="hidden md:inline-flex" title="Perkecil / Perlebar Menu">
-                    <i class="fa-solid fa-ellipsis-vertical text-xs"></i>
+                    <i class="fa-solid fa-bars-staggered text-xs"></i>
                 </button>
             </div>
 
-            <!-- Quick Search Menu (Persis Search... ⌘1 🔍 di contoh) -->
-            <div class="sidebar-search-wrap px-3.5 pb-2.5 shrink-0">
+            <!-- Quick Search Menu -->
+            <div class="sidebar-search-wrap px-4 pb-2 shrink-0">
                 <div class="eco-sidebar-search">
+                    <i class="fa-solid fa-magnifying-glass text-[10.5px] opacity-50"></i>
                     <input type="text" id="sidebar-menu-search" placeholder="Cari menu..."
                         oninput="if(typeof filterSidebarMenu==='function') filterSidebarMenu(this.value)"
                         autocomplete="off">
                     <span class="eco-search-kbd">⌘1</span>
-                    <span class="eco-search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
                 </div>
             </div>
 
             <!-- Navigation Links -->
-            <nav id="sidebar-nav" class="flex-grow py-2 px-3 space-y-1 overflow-y-auto custom-scrollbar">
+            <nav id="sidebar-nav" class="flex-grow py-1.5 px-3.5 space-y-1 overflow-y-auto custom-scrollbar">
                 <div id="sidebar-active-indicator" aria-hidden="true"></div>
 
+                <p class="nav-section-title eco-nav-section text-[10.5px] font-semibold px-3 pt-1.5 pb-1 tracking-wide relative z-10">
+                    Menu Utama</p>
+
                 <button onclick="switchTab('dashboard')" id="btn-dashboard" data-tooltip="Ringkasan Utama"
-                    class="nav-btn nav-active w-full px-3 py-2.5 text-xs font-semibold flex items-center justify-between">
-                    <span class="nav-icon-wrap flex items-center gap-2.5 min-w-0">
-                        <i class="fa-solid fa-border-all w-4 text-center shrink-0"></i>
+                    class="nav-btn nav-active w-full px-3.5 py-2.5 text-[12.5px] font-semibold flex items-center justify-between">
+                    <span class="nav-icon-wrap flex items-center gap-3 min-w-0">
+                        <i class="fa-solid fa-chart-pie w-4 text-center shrink-0"></i>
                         <span class="nav-label truncate">Dashboard</span>
                     </span>
-                    <span class="nav-pill-tag eco-nav-tag shrink-0">LIVE</span>
                 </button>
 
                 <button onclick="switchTab('lelang')" id="btn-lelang" data-tooltip="1. Lelang Barang (TPK)"
-                    class="nav-btn w-full px-3 py-2.5 text-xs font-semibold flex items-center justify-between">
-                    <span class="nav-icon-wrap flex items-center gap-2.5 min-w-0">
+                    class="nav-btn w-full px-3.5 py-2.5 text-[12.5px] font-semibold flex items-center justify-between">
+                    <span class="nav-icon-wrap flex items-center gap-3 min-w-0">
                         <i class="fa-solid fa-gavel w-4 text-center shrink-0"></i>
                         <span class="nav-label truncate">Lelang Barang (TPK)</span>
                     </span>
@@ -371,43 +739,42 @@
                 </button>
 
                 <button onclick="switchTab('spj-barang')" id="btn-spj-barang" data-tooltip="2. SPJ Pengadaan"
-                    class="nav-btn w-full px-3 py-2.5 text-xs font-semibold flex items-center justify-between">
-                    <span class="nav-icon-wrap flex items-center gap-2.5 min-w-0">
-                        <i class="fa-solid fa-cube w-4 text-center shrink-0"></i>
+                    class="nav-btn w-full px-3.5 py-2.5 text-[12.5px] font-semibold flex items-center justify-between">
+                    <span class="nav-icon-wrap flex items-center gap-3 min-w-0">
+                        <i class="fa-solid fa-box-open w-4 text-center shrink-0"></i>
                         <span class="nav-label truncate">SPJ Pengadaan</span>
                     </span>
                     <span id="badge-procurements" class="nav-count-badge eco-nav-badge shrink-0">0</span>
                 </button>
 
                 <button onclick="switchTab('spj-pekerja')" id="btn-spj-pekerja" data-tooltip="3. SPJ Pekerja (Upah)"
-                    class="nav-btn w-full px-3 py-2.5 text-xs font-semibold flex items-center justify-between">
-                    <span class="nav-icon-wrap flex items-center gap-2.5 min-w-0">
-                        <i class="fa-solid fa-users w-4 text-center shrink-0"></i>
+                    class="nav-btn w-full px-3.5 py-2.5 text-[12.5px] font-semibold flex items-center justify-between">
+                    <span class="nav-icon-wrap flex items-center gap-3 min-w-0">
+                        <i class="fa-solid fa-user-group w-4 text-center shrink-0"></i>
                         <span class="nav-label truncate">SPJ Pekerja (Upah)</span>
                     </span>
                     <span id="badge-workers" class="nav-count-badge eco-nav-badge shrink-0">0</span>
                 </button>
 
                 <button onclick="switchTab('bast')" id="btn-bast" data-tooltip="4. BAST Resmi"
-                    class="nav-btn w-full px-3 py-2.5 text-xs font-semibold flex items-center justify-between">
-                    <span class="nav-icon-wrap flex items-center gap-2.5 min-w-0">
-                        <i class="fa-solid fa-file-invoice w-4 text-center shrink-0"></i>
+                    class="nav-btn w-full px-3.5 py-2.5 text-[12.5px] font-semibold flex items-center justify-between">
+                    <span class="nav-icon-wrap flex items-center gap-3 min-w-0">
+                        <i class="fa-solid fa-file-signature w-4 text-center shrink-0"></i>
                         <span class="nav-label truncate">BAST Resmi</span>
                     </span>
                     <span id="badge-bast" class="nav-count-badge eco-nav-badge shrink-0">0</span>
                 </button>
 
-                <p class="nav-section-title eco-nav-section text-[10px] font-bold uppercase px-3 pt-3.5 pb-1 tracking-wider relative z-10">
-                    PENGATURAN &amp; ARSIP</p>
+                <p class="nav-section-title eco-nav-section text-[10.5px] font-semibold px-3 pt-4 pb-1 tracking-wide relative z-10">
+                    Pengaturan &amp; Arsip</p>
 
                 <button onclick="handleMasterMenuClick()" id="btn-master" data-tooltip="Master Data Terpadu"
-                    class="nav-btn w-full px-3 py-2.5 text-xs font-semibold flex items-center justify-between">
-                    <span class="nav-icon-wrap flex items-center gap-2.5 min-w-0">
+                    class="nav-btn w-full px-3.5 py-2.5 text-[12.5px] font-semibold flex items-center justify-between">
+                    <span class="nav-icon-wrap flex items-center gap-3 min-w-0">
                         <i class="fa-solid fa-database w-4 text-center shrink-0"></i>
                         <span class="nav-label truncate">Master Data Terpadu</span>
                     </span>
                     <span class="flex items-center gap-1.5 shrink-0">
-                        <span class="nav-pill-tag eco-nav-tag">SETUP</span>
                         <i id="master-accordion-chevron" class="fa-solid fa-chevron-down"></i>
                     </span>
                 </button>
@@ -419,55 +786,55 @@
                             <button type="button" id="side-sub-kegiatan" onclick="openMasterFromSidebar('kegiatan')"
                                 class="side-sub-btn side-sub-active">
                                 <span class="side-sub-dot"></span>
-                                <i class="fa-solid fa-folder-open text-[10px] w-3.5 text-center text-blue-600"></i>
+                                <i class="fa-solid fa-folder-open text-[10px] w-3.5 text-center"></i>
                                 <span class="truncate">Data Kegiatan</span>
                             </button>
                             <button type="button" id="side-sub-pejabat" onclick="openMasterFromSidebar('pejabat')"
                                 class="side-sub-btn">
                                 <span class="side-sub-dot"></span>
-                                <i class="fa-solid fa-user-tie text-[10px] w-3.5 text-center text-blue-600"></i>
+                                <i class="fa-solid fa-user-tie text-[10px] w-3.5 text-center"></i>
                                 <span class="truncate">Data Pejabat</span>
                             </button>
                             <button type="button" id="side-sub-pelaksana" onclick="openMasterFromSidebar('pelaksana')"
                                 class="side-sub-btn">
                                 <span class="side-sub-dot"></span>
-                                <i class="fa-solid fa-user-check text-[10px] w-3.5 text-center text-blue-600"></i>
+                                <i class="fa-solid fa-user-check text-[10px] w-3.5 text-center"></i>
                                 <span class="truncate">Data Pelaksana</span>
                             </button>
                             <button type="button" id="side-sub-tpk" onclick="openMasterFromSidebar('tpk')"
                                 class="side-sub-btn">
                                 <span class="side-sub-dot"></span>
-                                <i class="fa-solid fa-people-group text-[10px] w-3.5 text-center text-blue-600"></i>
+                                <i class="fa-solid fa-people-group text-[10px] w-3.5 text-center"></i>
                                 <span class="truncate">Data TPK</span>
                             </button>
                             <button type="button" id="side-sub-supplier" onclick="openMasterFromSidebar('supplier')"
                                 class="side-sub-btn">
                                 <span class="side-sub-dot"></span>
-                                <i class="fa-solid fa-store text-[10px] w-3.5 text-center text-blue-600"></i>
+                                <i class="fa-solid fa-store text-[10px] w-3.5 text-center"></i>
                                 <span class="truncate">Data Supplier</span>
                             </button>
                             <button type="button" id="side-sub-barang" onclick="openMasterFromSidebar('barang')"
                                 class="side-sub-btn">
                                 <span class="side-sub-dot"></span>
-                                <i class="fa-solid fa-cubes text-[10px] w-3.5 text-center text-blue-600"></i>
+                                <i class="fa-solid fa-cubes text-[10px] w-3.5 text-center"></i>
                                 <span class="truncate">Data Barang</span>
                             </button>
                             <button type="button" id="side-sub-users" onclick="openMasterFromSidebar('users')"
                                 class="side-sub-btn">
                                 <span class="side-sub-dot"></span>
-                                <i class="fa-solid fa-user-shield text-[10px] w-3.5 text-center text-emerald-600"></i>
+                                <i class="fa-solid fa-user-shield text-[10px] w-3.5 text-center"></i>
                                 <span class="truncate">Pengguna &amp; Akses</span>
                             </button>
                             <button type="button" id="side-sub-tahun" onclick="openMasterFromSidebar('tahun')"
                                 class="side-sub-btn">
                                 <span class="side-sub-dot"></span>
-                                <i class="fa-solid fa-calendar-plus text-[10px] w-3.5 text-center text-amber-600"></i>
+                                <i class="fa-solid fa-calendar-plus text-[10px] w-3.5 text-center"></i>
                                 <span class="truncate">Tahun Anggaran</span>
                             </button>
                             <button type="button" id="side-sub-setting" onclick="openMasterFromSidebar('setting')"
                                 class="side-sub-btn">
                                 <span class="side-sub-dot"></span>
-                                <i class="fa-solid fa-sliders text-[10px] w-3.5 text-center text-[#2584f4]"></i>
+                                <i class="fa-solid fa-sliders text-[10px] w-3.5 text-center"></i>
                                 <span class="truncate">Pengaturan &amp; Drive</span>
                             </button>
                         </div>
@@ -475,40 +842,48 @@
                 </div>
 
                 <button onclick="switchTab('rekap')" id="btn-rekap" data-tooltip="Ekspor Laporan Rekap"
-                    class="nav-btn w-full px-3 py-2.5 text-xs font-semibold flex items-center justify-between">
-                    <span class="nav-icon-wrap flex items-center gap-2.5 min-w-0">
-                        <i class="fa-solid fa-chart-line w-4 text-center shrink-0"></i>
+                    class="nav-btn w-full px-3.5 py-2.5 text-[12.5px] font-semibold flex items-center justify-between">
+                    <span class="nav-icon-wrap flex items-center gap-3 min-w-0">
+                        <i class="fa-solid fa-file-invoice-dollar w-4 text-center shrink-0"></i>
                         <span class="nav-label truncate">Ekspor Laporan Rekap</span>
                     </span>
-                    <span class="nav-pill-tag eco-nav-tag-green shrink-0">EXPORT</span>
                 </button>
 
                 <button onclick="switchTab('bundel')" id="btn-bundel" data-tooltip="Bundel Arsip SPJ"
-                    class="nav-btn w-full px-3 py-2.5 text-xs font-semibold flex items-center justify-between">
-                    <span class="nav-icon-wrap flex items-center gap-2.5 min-w-0">
+                    class="nav-btn w-full px-3.5 py-2.5 text-[12.5px] font-semibold flex items-center justify-between">
+                    <span class="nav-icon-wrap flex items-center gap-3 min-w-0">
                         <i class="fa-solid fa-qrcode w-4 text-center shrink-0"></i>
                         <span class="nav-label truncate">Bundel Arsip SPJ</span>
                     </span>
-                    <span class="nav-pill-tag eco-nav-tag shrink-0">QR PDF</span>
                 </button>
             </nav>
 
-            <!-- Bottom Utility & User Profile (Persis Ecomic: Settings, Dark Mode Toggle, User Profile) -->
-            <div class="eco-sidebar-bottom px-3 pt-2 pb-3 shrink-0 space-y-1.5">
+            <!-- Bottom Utility: Kustomisasi Tema + Dark Mode + Info User -->
+            <div class="eco-sidebar-bottom px-3.5 pt-2.5 pb-3.5 shrink-0 space-y-1.5">
+                <!-- Pintasan Kustomisasi Tema & Background -->
+                <button type="button" onclick="openSpjThemeDrawer()"
+                    class="spj-theme-safe-btn eco-darkmode-row w-full flex items-center justify-between px-3 py-2 rounded-xl select-none cursor-pointer text-left">
+                    <span class="flex items-center gap-2.5 text-xs font-semibold">
+                        <i class="fa-solid fa-palette w-4 text-center spj-text-theme"></i>
+                        <span class="sidebar-footer-full">Tema &amp; Background</span>
+                    </span>
+                    <span class="hz-live-accent-dot sidebar-footer-full"></span>
+                </button>
+
                 <!-- Dark Mode Switch Row -->
-                <div class="eco-darkmode-row flex items-center justify-between px-2.5 py-2 rounded-xl select-none cursor-pointer"
+                <div class="eco-darkmode-row flex items-center justify-between px-3 py-2 rounded-xl select-none cursor-pointer"
                     onclick="if(typeof toggleSpjDarkMode==='function') toggleSpjDarkMode()">
                     <span class="flex items-center gap-2.5 text-xs font-semibold">
                         <i id="eco-darkmode-icon" class="fa-regular fa-moon w-4 text-center"></i>
-                        <span class="sidebar-footer-full">Dark Mode</span>
+                        <span class="sidebar-footer-full">Mode Gelap</span>
                     </span>
                     <button type="button" id="eco-darkmode-switch" role="switch" aria-label="Toggle Dark Mode"
-                        class="eco-switch sidebar-footer-full">
+                        class="spj-theme-safe-btn eco-switch sidebar-footer-full">
                         <span class="eco-switch-thumb"></span>
                     </button>
                 </div>
 
-                <!-- User Profile Card at Bottom Left -->
+                <!-- Compact Sidebar User Info (Sinkron dengan kapsul atas) -->
                 <div class="sidebar-profile-row eco-profile-card flex items-center gap-2.5 px-2.5 py-2 rounded-xl">
                     <div id="sidebar-user-avatar" class="eco-avatar">
                         AD
@@ -524,7 +899,7 @@
                         <i class="fa-solid fa-right-from-bracket text-xs"></i>
                     </button>
                 </div>
-                <p class="sidebar-footer-mini hidden text-center font-black text-[9px] tracking-wider text-[#2584f4]">V.07</p>
+                <p class="sidebar-footer-mini hidden text-center font-black text-[9px] tracking-wider spj-text-theme">V.07</p>
             </div>
         </aside>
 
@@ -535,39 +910,34 @@
         <!-- MAIN CONTENT CONTAINER -->
         <div class="flex-grow flex flex-col min-w-0 h-screen overflow-hidden">
 
-            <!-- Navbar Header (Airy Glass Header ala Ecomic: Hi, [Nama] + Action Pills) -->
-            <header class="eco-topbar h-16 flex items-center justify-between px-4 md:px-6 sticky top-0 z-20 shrink-0">
+            <!-- Navbar Header (Persis HiReazec: Judul Besar Editorial Kiri + Kapsul Profil Putih Kanan) -->
+            <header class="eco-topbar h-[68px] flex items-center justify-between px-4 md:px-7 sticky top-0 z-20 shrink-0">
                 <div class="flex items-center gap-3 min-w-0">
                     <button onclick="toggleSidebar()" class="eco-icon-circle md:hidden shrink-0" title="Menu">
                         <i class="fa-solid fa-bars text-sm"></i>
                     </button>
-                    <div class="min-w-0 leading-tight">
-                        <div class="flex items-center gap-2">
-                            <h1 class="eco-greeting-heading text-sm sm:text-[15.5px] font-bold tracking-tight truncate m-0">
-                                <span id="header-sapaan-waktu">Halo</span>, <span id="nav-user-name">Admin</span>
-                            </h1>
-                            <span id="breadcrumb-title" class="eco-breadcrumb-pill text-[10.5px] font-bold px-2.5 py-0.5 rounded-full shrink-0">Dashboard</span>
-                        </div>
-                        <p class="eco-greeting-sub text-[11px] truncate mt-0.5 hidden sm:block">
-                            Selamat datang di SI-LPJ Desa Tegalsari 👋
+                    <div class="min-w-0">
+                        <h1 id="breadcrumb-title" class="hz-page-title truncate m-0">Dashboard</h1>
+                        <p class="hz-greeting-sub text-[11px] truncate hidden sm:block m-0">
+                            <span id="header-sapaan-waktu">Selamat Pagi</span> &bull; SI-LPJ Desa Tegalsari
                         </p>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-2 sm:gap-2.5">
-                    <!-- Refresh Cloud Icon Circle -->
-                    <button onclick="refreshCloudData()" class="eco-icon-circle" title="Sinkronisasi / Refresh Database">
-                        <i class="fa-solid fa-rotate text-xs"></i>
-                    </button>
-
                     <!-- Waktu WIB Pill -->
-                    <span id="currentTime" class="eco-glass-pill hidden xl:inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5">
+                    <span id="currentTime" class="eco-glass-pill hidden 2xl:inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5">
                         WIB
                     </span>
 
-                    <!-- Selector Tahun Anggaran Aktif (Ala tombol Customize) -->
+                    <!-- Refresh Cloud Icon Circle -->
+                    <button onclick="refreshCloudData()" class="eco-icon-circle" title="Sinkronisasi / Refresh Database">
+                        <i class="fa-solid fa-arrows-rotate text-xs"></i>
+                    </button>
+
+                    <!-- Selector Tahun Anggaran Aktif -->
                     <div class="eco-glass-pill flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold" title="Tahun Anggaran Aktif">
-                        <i class="fa-solid fa-sliders text-[11px] text-[#2584f4]"></i>
+                        <i class="fa-regular fa-calendar text-[11px] spj-text-theme"></i>
                         <span class="hidden sm:inline text-[11px] font-semibold opacity-75">TA</span>
                         <select id="header-active-tahun" onchange="changeActiveYear(this.value)"
                             class="bg-transparent font-extrabold text-xs border-none focus:outline-none cursor-pointer py-0 px-0.5">
@@ -575,28 +945,58 @@
                         </select>
                     </div>
 
-                    <!-- Primary Action Pill (+ Buat SPJ ala + Add New) -->
-                    <button type="button" onclick="switchTab('spj-barang')"
-                        class="eco-btn-primary hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold">
-                        <i class="fa-solid fa-plus text-[10px]"></i>
-                        <span>SPJ Baru</span>
+                    <!-- Tombol Kustomisasi Tema & Glass -->
+                    <button type="button" onclick="openSpjThemeDrawer()"
+                        class="spj-theme-safe-btn hz-customize-pill inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-bold"
+                        title="Pengaturan Tema Warna, Transparansi Glass & Background">
+                        <span class="hz-live-accent-dot"></span>
+                        <i class="fa-solid fa-sliders text-[11px]"></i>
+                        <span class="hidden md:inline">Tema</span>
                     </button>
 
-                    <!-- Logout Pill -->
-                    <button onclick="confirmLogout()" title="Keluar dari Aplikasi"
-                        class="eco-icon-circle eco-logout-circle text-rose-500 hover:text-rose-600">
-                        <i class="fa-solid fa-right-from-bracket text-xs"></i>
-                    </button>
+                    <!-- Kapsul Profil Putih (Persis "[Avatar] Carla Sanford v" pada contoh HiReazec) -->
+                    <div class="relative">
+                        <button type="button" id="hz-user-capsule-btn" onclick="toggleHzUserDropdown(event)"
+                            class="spj-theme-safe-btn hz-user-capsule flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-full">
+                            <span id="topbar-user-avatar" class="hz-capsule-avatar">AD</span>
+                            <span id="nav-user-name" class="text-xs font-bold max-w-[120px] truncate hidden sm:inline">Admin</span>
+                            <i class="fa-solid fa-chevron-down text-[10px] opacity-60"></i>
+                        </button>
+
+                        <!-- Popover Menu Akun -->
+                        <div id="hz-user-dropdown"
+                            class="hz-user-popover hidden absolute right-0 mt-2 w-56 rounded-2xl p-2 z-50">
+                            <div class="px-3 py-2 border-b border-black/5 mb-1">
+                                <p id="top-dropdown-user-name" class="text-xs font-extrabold truncate">Administrator</p>
+                                <p id="top-dropdown-user-role" class="text-[10.5px] opacity-70 truncate">Admin / Kaur Keuangan</p>
+                            </div>
+                            <button type="button" onclick="closeHzUserDropdown(); openSpjThemeDrawer();"
+                                class="spj-theme-safe-btn hz-popover-item w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2.5">
+                                <i class="fa-solid fa-palette w-4 text-center spj-text-theme"></i>
+                                <span>Kustomisasi Tema &amp; Latar</span>
+                            </button>
+                            <button type="button" onclick="closeHzUserDropdown(); toggleSpjDarkMode();"
+                                class="spj-theme-safe-btn hz-popover-item w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2.5">
+                                <i class="fa-solid fa-circle-half-stroke w-4 text-center opacity-70"></i>
+                                <span>Ganti Mode Terang / Gelap</span>
+                            </button>
+                            <button type="button" onclick="closeHzUserDropdown(); confirmLogout();"
+                                class="spj-theme-safe-btn hz-popover-item w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-rose-600 flex items-center gap-2.5 mt-0.5">
+                                <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
+                                <span>Keluar Aplikasi</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </header>
 
             <!-- Content Wrapper -->
-            <main class="flex-1 p-4 md:p-6 space-y-4 overflow-y-auto custom-scrollbar">
-                <!-- Running Ticker Alert: Kegiatan Belum Dilaksanakan (Di Atas Ucapan Selamat) -->
+            <main class="flex-1 px-4 md:px-7 pb-6 pt-3 space-y-4 overflow-y-auto custom-scrollbar">
+                <!-- Running Ticker Alert: Kegiatan Belum Dilaksanakan -->
                 <div id="dash-ticker-wrapper"
-                    class="bg-white border border-slate-200 rounded p-2.5 shadow-sm flex items-center gap-3 overflow-hidden">
+                    class="bg-white rounded-2xl p-2.5 flex items-center gap-3 overflow-hidden">
                     <div
-                        class="flex-shrink-0 flex items-center gap-1.5 bg-[#e53935] text-white text-[10px] md:text-[11px] font-bold px-3 py-1.5 rounded select-none">
+                        class="hz-ticker-badge flex-shrink-0 flex items-center gap-1.5 text-white text-[10px] md:text-[11px] font-bold px-3 py-1.5 rounded-xl select-none">
                         <span class="relative flex h-2 w-2">
                             <span
                                 class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
@@ -623,13 +1023,12 @@
                 <!-- Slot Partial HTML Tab (Dimuat paralel dari folder ./tabs/) -->
                 <div id="tabs-mount-point" class="space-y-5"></div>
 
-
             </main>
 
             <footer
-                class="bg-white border-t border-lte-border py-3 px-6 mt-auto text-center md:text-left text-xs text-slate-500 flex flex-col md:flex-row md:justify-between gap-1">
+                class="py-2.5 px-7 mt-auto text-center md:text-left text-[11px] flex flex-col md:flex-row md:justify-between gap-1">
                 <p><strong>Copyright &copy; 2027 Sistem Informasi Laporan Pertanggungjawaban Kegiatan Pembangunan Desa.</strong> Pemerintah Desa Tegalsari.</p>
-                <p class="text-slate-400">Versi V.07</p>
+                <p class="opacity-70">Versi V.07</p>
             </footer>
 
         </div>
@@ -640,9 +1039,9 @@
 
     <!-- ==================== MODULAR CLOUD JAVASCRIPT SYSTEM ==================== -->
     <script src="./js/api-bridge.js?v=3.2.18"></script>
-    <script src="./js/auth-rbac.js?v=3.3.0"></script>
-    <script src="./js/core-ui.js?v=3.3.0"></script>
-    <script src="./js/dashboard.js?v=3.3.0"></script>
+    <script src="./js/auth-rbac.js?v=3.4.0"></script>
+    <script src="./js/core-ui.js?v=3.4.0"></script>
+    <script src="./js/dashboard.js?v=3.4.0"></script>
     <script src="./js/master.js?v=3.2.15"></script>
     <script src="./js/lelang.js?v=3.2.22"></script>
     <script src="./js/spj-barang.js?v=3.2.22"></script>
@@ -651,7 +1050,7 @@
     <script src="./js/rekap-fisik.js?v=3.2.5"></script>
     <script src="./js/bundel-arsip.js?v=3.2.14"></script>
     <script src="./js/impor-kegiatan.js?v=3.2.11"></script>
-    <script src="./js/app-bootstrap.js?v=3.3.0"></script>
+    <script src="./js/app-bootstrap.js?v=3.4.0"></script>
 </body>
 
 </html>

@@ -1,27 +1,29 @@
                 <!-- ==================== TAB 1: LELANG BARANG ==================== -->
                 <section id="tab-lelang" class="tab-content hidden space-y-4">
-                    <div class="bg-white rounded shadow-sm border border-lte-border border-t-4 border-lte-blue">
+                    <div class="bg-white rounded-2xl shadow-sm border border-lte-border overflow-hidden">
                         <div
-                            class="px-4 py-3 border-b border-lte-border flex items-center justify-between flex-wrap gap-2">
+                            class="px-5 py-4 border-b border-lte-border flex items-center justify-between flex-wrap gap-2">
                             <div>
-                                <h3 class="font-extrabold text-slate-800 text-xs uppercase tracking-wider">Modul
-                                    Administrasi Lelang Barang & Jasa (TPK)</h3>
-                                <p class="text-[10px] text-slate-400 mt-0.5">Sistem komparasi penawaran multi-supplier &
+                                <h3 class="font-extrabold text-slate-800 text-sm tracking-tight flex items-center gap-2">
+                                    <i class="fa-solid fa-gavel spj-text-theme text-xs"></i>
+                                    <span>Administrasi Lelang Barang &amp; Jasa (TPK)</span>
+                                </h3>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Sistem komparasi penawaran multi-supplier &amp;
                                     penetapan pemenang otomatis oleh TPK</p>
                             </div>
                             <button id="btn-tambah-lelang" onclick="initiateNewLelang()"
-                                class="bg-lte-blue hover:bg-blue-600 text-white text-[11px] font-bold px-3 py-1.5 rounded flex items-center gap-1 transition-all">
-                                <i class="fa-solid fa-plus"></i> Mulai Lelang Barang Baru
+                                class="spj-btn-theme text-white text-xs font-bold px-4 py-2 flex items-center gap-1.5">
+                                <i class="fa-solid fa-plus text-[10px]"></i> Mulai Lelang Barang Baru
                             </button>
                         </div>
                         <!-- Filter & Pencarian Lelang -->
                         <div
-                            class="px-4 py-2.5 bg-slate-50/80 border-b border-lte-border flex items-center justify-between flex-wrap gap-3">
+                            class="px-5 py-3 bg-slate-50/80 border-b border-lte-border flex items-center justify-between flex-wrap gap-3">
                             <div class="flex items-center gap-2 flex-wrap flex-1 min-w-[280px]">
                                 <div class="relative min-w-[200px] max-w-xs flex-1">
                                     <div
                                         class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-slate-400">
-                                        <i class="fa-solid fa-filter text-[11px] text-lte-blue"></i>
+                                        <i class="fa-solid fa-filter text-[11px] spj-text-theme"></i>
                                     </div>
                                     <select id="filter-lelang-kegiatan" onchange="renderLelang()"
                                         class="w-full pl-7 pr-3 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-lte-blue focus:border-lte-blue text-slate-700 font-medium">
@@ -45,7 +47,7 @@
                             </div>
                             <div class="flex items-center gap-2">
                                 <span id="badge-count-lelang"
-                                    class="bg-blue-50 text-lte-blue border border-blue-200 px-2.5 py-0.5 rounded text-[10px] font-bold">
+                                    class="spj-badge-theme px-3 py-0.5 text-[10.5px] font-bold">
                                     0 data
                                 </span>
                                 <button type="button" onclick="clearFilterLelang()"

@@ -702,11 +702,14 @@
                 return;
             }
 
-            // 2. Izinkan tombol navigasi sidebar, subtab, dan tombol buka ulang/tutup modal
+            // 2. Izinkan tombol navigasi sidebar, subtab, panel kustomisasi tema, dan tombol buka ulang/tutup modal
             const isNavOrSafe =
                 btn.classList.contains('nav-btn') ||
                 btn.classList.contains('side-sub-btn') ||
                 btn.classList.contains('sub-master-btn') ||
+                btn.classList.contains('spj-theme-safe-btn') ||
+                !!btn.closest('#spj-theme-drawer') ||
+                !!btn.closest('#hz-user-dropdown') ||
                 btn.id === 'btn-reopen-draft-doc' ||
                 (btn.getAttribute('onclick') || '').includes('closeModal') ||
                 (btn.getAttribute('onclick') || '').includes('toggleSidebar');
@@ -850,7 +853,189 @@
             }, 340);
         }
 
-        // ==================== DARK MODE & SIDEBAR QUICK SEARCH (ECOMIC GLASS UI) ====================
+        // ==================== HIREAZEC THEME, GLASS TRANSPARENCY & WALLPAPER CUSTOMIZER ENGINE ====================
+        const SPJ_THEME_STORAGE_KEY = 'spj_custom_theme_v2';
+
+        const SPJ_DEFAULT_THEME = {
+            accent: '#c86d3b',
+            darkMode: false,
+            surfaceMode: 'glass', // 'glass' | 'solid'
+            cardAlpha: 72,        // 18..96 (%)
+            glassBlur: 22,        // 0..32 (px)
+            bgType: 'gradient',   // 'gradient' | 'solid' | 'image'
+            bgPreset: 'hireazec',
+            bgColor: '#dfb89f',
+            bgWallId: '',
+            bgImage: '',
+            bgDim: 16             // 0..75 (%)
+        };
+
+        const SPJ_BG_GRADIENTS = {
+            hireazec: 'radial-gradient(circle at 10% 18%, rgba(230, 165, 125, 0.88) 0%, transparent 48%), radial-gradient(circle at 16% 88%, rgba(214, 146, 106, 0.76) 0%, transparent 48%), radial-gradient(circle at 88% 14%, rgba(196, 199, 206, 0.78) 0%, transparent 54%), linear-gradient(125deg, #e5b79c 0%, #dfc7b9 36%, #d5d3d6 70%, #b7bac1 100%)',
+            champagne: 'radial-gradient(circle at 15% 20%, rgba(242, 214, 189, 0.82) 0%, transparent 52%), linear-gradient(125deg, #f3e5d8 0%, #f8f5f1 48%, #ded9d2 100%)',
+            sky: 'radial-gradient(circle at 14% 18%, rgba(164, 198, 250, 0.72) 0%, transparent 50%), radial-gradient(circle at 86% 82%, rgba(167, 243, 208, 0.55) 0%, transparent 50%), linear-gradient(125deg, #d3e2fa 0%, #ecf1fa 50%, #dcefe9 100%)',
+            sage: 'radial-gradient(circle at 15% 20%, rgba(169, 204, 185, 0.78) 0%, transparent 52%), linear-gradient(125deg, #cadfd5 0%, #eaf0eb 50%, #dad7cf 100%)',
+            lavender: 'radial-gradient(circle at 16% 22%, rgba(196, 181, 253, 0.65) 0%, transparent 50%), radial-gradient(circle at 84% 80%, rgba(251, 207, 232, 0.58) 0%, transparent 50%), linear-gradient(125deg, #e0d7f5 0%, #f1edf9 52%, #f5e1e6 100%)',
+            obsidian: 'radial-gradient(circle at 14% 20%, rgba(200, 109, 59, 0.40) 0%, transparent 50%), linear-gradient(130deg, #2b211c 0%, #1d1e22 52%, #121316 100%)'
+        };
+
+        function _buildSvgWallpaperDataUri(svgMarkup) {
+            return 'data:image/svg+xml;utf8,' + encodeURIComponent(svgMarkup);
+        }
+
+        const SPJ_WALLPAPER_PRESETS = {
+            silk_apricot: _buildSvgWallpaperDataUri(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">' +
+                '<defs>' +
+                '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e3ad8d"/><stop offset="48%" stop-color="#dcc8bc"/><stop offset="100%" stop-color="#aeb3bc"/></linearGradient>' +
+                '<linearGradient id="w1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.52"/><stop offset="100%" stop-color="#f2bfa0" stop-opacity="0.05"/></linearGradient>' +
+                '<linearGradient id="w2" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c86d3b" stop-opacity="0.38"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0.08"/></linearGradient>' +
+                '</defs>' +
+                '<rect width="1600" height="1000" fill="url(#bg)"/>' +
+                '<path d="M-120,140 C340,-40 620,460 1120,260 C1360,165 1520,220 1720,340 L1720,1050 L-120,1050 Z" fill="url(#w1)"/>' +
+                '<path d="M-100,520 C320,340 760,790 1240,540 C1450,430 1580,490 1700,600 L1700,1050 L-100,1050 Z" fill="url(#w2)"/>' +
+                '</svg>'
+            ),
+            warm_dunes: _buildSvgWallpaperDataUri(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">' +
+                '<defs>' +
+                '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f2decb"/><stop offset="55%" stop-color="#dfb594"/><stop offset="100%" stop-color="#9e765c"/></linearGradient>' +
+                '<linearGradient id="d1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d79b73"/><stop offset="100%" stop-color="#8b5e43"/></linearGradient>' +
+                '<linearGradient id="d2" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#b87b56"/><stop offset="100%" stop-color="#5d453a"/></linearGradient>' +
+                '</defs>' +
+                '<rect width="1600" height="1000" fill="url(#sky)"/>' +
+                '<circle cx="1220" cy="240" r="110" fill="#fff6eb" fill-opacity="0.55"/>' +
+                '<path d="M0,560 Q420,410 880,570 T1600,510 L1600,1000 L0,1000 Z" fill="url(#d1)"/>' +
+                '<path d="M0,700 Q520,540 1060,720 T1600,670 L1600,1000 L0,1000 Z" fill="url(#d2)"/>' +
+                '</svg>'
+            ),
+            emerald_hills: _buildSvgWallpaperDataUri(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">' +
+                '<defs>' +
+                '<linearGradient id="g0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e3efe9"/><stop offset="55%" stop-color="#bfd8cd"/><stop offset="100%" stop-color="#7fa696"/></linearGradient>' +
+                '</defs>' +
+                '<rect width="1600" height="1000" fill="url(#g0)"/>' +
+                '<circle cx="310" cy="220" r="95" fill="#ffffff" fill-opacity="0.6"/>' +
+                '<path d="M0,520 C340,390 660,610 1040,480 C1280,400 1460,450 1600,520 L1600,1000 L0,1000 Z" fill="#84a98c" fill-opacity="0.65"/>' +
+                '<path d="M0,660 C420,540 820,760 1260,620 C1420,570 1520,590 1600,630 L1600,1000 L0,1000 Z" fill="#52796f" fill-opacity="0.78"/>' +
+                '<path d="M0,800 C480,700 980,860 1600,740 L1600,1000 L0,1000 Z" fill="#354f52" fill-opacity="0.88"/>' +
+                '</svg>'
+            ),
+            mountain_mist: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1800&q=80',
+            modern_arch: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1800&q=80',
+            rice_terrace: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1800&q=80'
+        };
+
+        let spjThemeConfig = Object.assign({}, SPJ_DEFAULT_THEME);
+
+        function _hexToRgbTuple(hex) {
+            const clean = String(hex || '').trim();
+            if (!/^#[0-9a-fA-F]{6}$/.test(clean)) return '200, 109, 59';
+            const r = parseInt(clean.slice(1, 3), 16);
+            const g = parseInt(clean.slice(3, 5), 16);
+            const b = parseInt(clean.slice(5, 7), 16);
+            return `${r}, ${g}, ${b}`;
+        }
+
+        function loadSpjThemeConfig() {
+            try {
+                const raw = localStorage.getItem(SPJ_THEME_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    spjThemeConfig = Object.assign({}, SPJ_DEFAULT_THEME, parsed || {});
+                } else {
+                    spjThemeConfig = Object.assign({}, SPJ_DEFAULT_THEME, {
+                        darkMode: localStorage.getItem('sipab_dark_mode') === '1'
+                    });
+                }
+            } catch (e) {
+                spjThemeConfig = Object.assign({}, SPJ_DEFAULT_THEME);
+            }
+            return spjThemeConfig;
+        }
+
+        function saveSpjThemeConfig() {
+            try {
+                localStorage.setItem(SPJ_THEME_STORAGE_KEY, JSON.stringify(spjThemeConfig));
+                localStorage.setItem('sipab_dark_mode', spjThemeConfig.darkMode ? '1' : '0');
+            } catch (err) {
+                // Jika kuota penuh karena gambar terlalu besar, kompres atau simpan tanpa merusak tema
+                console.warn('[SPJ Theme] Gagal menyimpan ke localStorage:', err);
+            }
+        }
+
+        function applySpjThemeConfig(skipChartRefresh) {
+            const cfg = spjThemeConfig;
+            const root = document.documentElement;
+
+            // 1. Dark Mode & Surface Mode
+            root.classList.toggle('dark-mode', !!cfg.darkMode);
+            root.classList.toggle('spj-surface-solid', cfg.surfaceMode === 'solid');
+
+            // 2. Warna Aksen Utama
+            const accent = /^#[0-9a-fA-F]{6}$/.test(cfg.accent || '') ? cfg.accent : SPJ_DEFAULT_THEME.accent;
+            cfg.accent = accent;
+            root.style.setProperty('--spj-accent', accent);
+            root.style.setProperty('--spj-accent-rgb', _hexToRgbTuple(accent));
+
+            // 3. Transparansi Glass & Blur
+            const alphaPct = Math.min(96, Math.max(18, Number(cfg.cardAlpha) || 72));
+            cfg.cardAlpha = alphaPct;
+            const alphaDec = alphaPct / 100;
+            root.style.setProperty('--spj-card-alpha', alphaDec.toFixed(2));
+            root.style.setProperty('--spj-subcard-alpha', Math.max(0.12, alphaDec - 0.16).toFixed(2));
+            root.style.setProperty('--spj-sidebar-alpha', Math.max(0.14, alphaDec - 0.20).toFixed(2));
+            root.style.setProperty('--spj-topbar-alpha', Math.max(0.10, alphaDec - 0.28).toFixed(2));
+
+            const blurPx = Math.min(32, Math.max(0, Number(cfg.glassBlur) >= 0 ? Number(cfg.glassBlur) : 22));
+            cfg.glassBlur = blurPx;
+            root.style.setProperty('--spj-glass-blur', blurPx + 'px');
+
+            // 4. Pelindung Kontras Teks (Overlay Dim)
+            const dimPct = Math.min(75, Math.max(0, Number(cfg.bgDim) >= 0 ? Number(cfg.bgDim) : 16));
+            cfg.bgDim = dimPct;
+            root.style.setProperty('--spj-bg-dim', (dimPct / 100).toFixed(2));
+
+            // 5. Wallpaper / Background Layer
+            const wallEl = document.getElementById('spj-wallpaper-bg');
+            const ribbonsEl = document.getElementById('spj-wallpaper-ribbons');
+            if (wallEl) {
+                if (cfg.bgType === 'image' && cfg.bgImage) {
+                    wallEl.classList.add('has-custom-bg');
+                    wallEl.style.background = 'none';
+                    wallEl.style.backgroundImage = `url("${cfg.bgImage}")`;
+                    wallEl.style.backgroundSize = 'cover';
+                    wallEl.style.backgroundPosition = 'center';
+                    wallEl.style.backgroundRepeat = 'no-repeat';
+                    if (ribbonsEl) ribbonsEl.style.display = 'none';
+                } else if (cfg.bgType === 'solid' && cfg.bgColor) {
+                    wallEl.classList.add('has-custom-bg');
+                    wallEl.style.backgroundImage = 'none';
+                    wallEl.style.background = cfg.bgColor;
+                    if (ribbonsEl) ribbonsEl.style.display = 'block';
+                } else {
+                    const presetKey = SPJ_BG_GRADIENTS[cfg.bgPreset] ? cfg.bgPreset : 'hireazec';
+                    cfg.bgPreset = presetKey;
+                    if (presetKey === 'hireazec' && cfg.darkMode) {
+                        wallEl.classList.remove('has-custom-bg');
+                        wallEl.style.background = '';
+                        wallEl.style.backgroundImage = '';
+                    } else {
+                        wallEl.classList.add('has-custom-bg');
+                        wallEl.style.background = SPJ_BG_GRADIENTS[presetKey];
+                        wallEl.style.backgroundSize = 'cover';
+                        wallEl.style.backgroundPosition = 'center';
+                    }
+                    if (ribbonsEl) ribbonsEl.style.display = 'block';
+                }
+            }
+
+            syncSpjThemeDrawerUI();
+            if (!skipChartRefresh && typeof updateDashboardStats === 'function' && window.dashCompositionChart) {
+                try { updateDashboardStats(); } catch (eChart) {}
+            }
+        }
+
         function syncSpjDarkModeUI() {
             const isDark = document.documentElement.classList.contains('dark-mode');
             const sw = document.getElementById('eco-darkmode-switch');
@@ -859,18 +1044,288 @@
             if (ic) ic.className = isDark ? 'fa-solid fa-sun w-4 text-center text-amber-400' : 'fa-regular fa-moon w-4 text-center';
         }
 
+        function syncSpjThemeDrawerUI() {
+            syncSpjDarkModeUI();
+            const cfg = spjThemeConfig;
+
+            const lightBtn = document.getElementById('spj-mode-light-btn');
+            const darkBtn = document.getElementById('spj-mode-dark-btn');
+            if (lightBtn) lightBtn.classList.toggle('is-active', !cfg.darkMode);
+            if (darkBtn) darkBtn.classList.toggle('is-active', !!cfg.darkMode);
+
+            const glassBtn = document.getElementById('spj-surf-glass-btn');
+            const solidBtn = document.getElementById('spj-surf-solid-btn');
+            if (glassBtn) glassBtn.classList.toggle('is-active', cfg.surfaceMode !== 'solid');
+            if (solidBtn) solidBtn.classList.toggle('is-active', cfg.surfaceMode === 'solid');
+
+            const hexLabel = document.getElementById('spj-accent-hex-label');
+            if (hexLabel) hexLabel.textContent = String(cfg.accent || '#c86d3b').toUpperCase();
+            const colorInput = document.getElementById('spj-accent-color-input');
+            if (colorInput && /^#[0-9a-fA-F]{6}$/.test(cfg.accent || '')) {
+                colorInput.value = cfg.accent;
+            }
+            document.querySelectorAll('#spj-accent-presets [data-accent]').forEach(btn => {
+                const match = (btn.getAttribute('data-accent') || '').toLowerCase() === String(cfg.accent || '').toLowerCase();
+                btn.classList.toggle('is-selected', match);
+            });
+
+            const alphaSlider = document.getElementById('spj-alpha-slider');
+            const alphaLabel = document.getElementById('spj-alpha-value-label');
+            if (alphaSlider) alphaSlider.value = cfg.cardAlpha;
+            if (alphaLabel) alphaLabel.textContent = `${cfg.cardAlpha}% (Transparan ${100 - cfg.cardAlpha}%)`;
+
+            const blurSlider = document.getElementById('spj-blur-slider');
+            const blurLabel = document.getElementById('spj-blur-value-label');
+            if (blurSlider) blurSlider.value = cfg.glassBlur;
+            if (blurLabel) blurLabel.textContent = `${cfg.glassBlur}px`;
+
+            const dimSlider = document.getElementById('spj-dim-slider');
+            const dimLabel = document.getElementById('spj-dim-value-label');
+            if (dimSlider) dimSlider.value = cfg.bgDim;
+            if (dimLabel) dimLabel.textContent = `${cfg.bgDim}%`;
+
+            const bgColorInput = document.getElementById('spj-bg-color-input');
+            if (bgColorInput && /^#[0-9a-fA-F]{6}$/.test(cfg.bgColor || '')) {
+                bgColorInput.value = cfg.bgColor;
+            }
+
+            document.querySelectorAll('#spj-bg-gradient-presets [data-bg-preset]').forEach(btn => {
+                const match = cfg.bgType === 'gradient' && btn.getAttribute('data-bg-preset') === cfg.bgPreset;
+                btn.classList.toggle('is-selected', match);
+            });
+
+            document.querySelectorAll('#spj-bg-image-presets [data-wall-id]').forEach(btn => {
+                const match = cfg.bgType === 'image' && btn.getAttribute('data-wall-id') === cfg.bgWallId;
+                btn.classList.toggle('is-selected', match);
+            });
+        }
+
+        function openSpjThemeDrawer() {
+            const drawer = document.getElementById('spj-theme-drawer');
+            const backdrop = document.getElementById('spj-theme-backdrop');
+            if (!drawer || !backdrop) return;
+            syncSpjThemeDrawerUI();
+            if (spjThemeConfig.bgType === 'image') {
+                switchSpjBgPanel('image');
+            } else {
+                switchSpjBgPanel('color');
+            }
+            backdrop.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                backdrop.classList.add('is-open');
+                drawer.classList.add('is-open');
+            });
+        }
+
+        function closeSpjThemeDrawer() {
+            const drawer = document.getElementById('spj-theme-drawer');
+            const backdrop = document.getElementById('spj-theme-backdrop');
+            if (!drawer || !backdrop) return;
+            drawer.classList.remove('is-open');
+            backdrop.classList.remove('is-open');
+            setTimeout(() => {
+                if (!drawer.classList.contains('is-open')) {
+                    backdrop.classList.add('hidden');
+                }
+            }, 240);
+        }
+
+        function switchSpjBgPanel(panel) {
+            const isImg = panel === 'image';
+            const tabColor = document.getElementById('spj-bg-tab-color');
+            const tabImg = document.getElementById('spj-bg-tab-image');
+            const pColor = document.getElementById('spj-bg-panel-color');
+            const pImg = document.getElementById('spj-bg-panel-image');
+            if (tabColor) tabColor.classList.toggle('is-active', !isImg);
+            if (tabImg) tabImg.classList.toggle('is-active', isImg);
+            if (pColor) pColor.classList.toggle('hidden', isImg);
+            if (pImg) pImg.classList.toggle('hidden', !isImg);
+        }
+
         function toggleSpjDarkMode(forceState) {
             const nextDark = typeof forceState === 'boolean'
                 ? forceState
                 : !document.documentElement.classList.contains('dark-mode');
-            document.documentElement.classList.toggle('dark-mode', nextDark);
-            try {
-                localStorage.setItem('sipab_dark_mode', nextDark ? '1' : '0');
-            } catch (e) {}
-            syncSpjDarkModeUI();
-            if (typeof updateDashboardStats === 'function' && window.dashCompositionChart) {
-                try { updateDashboardStats(); } catch (eChart) {}
+            spjThemeConfig.darkMode = nextDark;
+            saveSpjThemeConfig();
+            applySpjThemeConfig(false);
+        }
+
+        function setSpjColorMode(isDark) {
+            toggleSpjDarkMode(!!isDark);
+        }
+
+        function setSpjSurfaceMode(mode) {
+            spjThemeConfig.surfaceMode = (mode === 'solid') ? 'solid' : 'glass';
+            saveSpjThemeConfig();
+            applySpjThemeConfig(true);
+        }
+
+        function setSpjAccentColor(hex) {
+            if (!hex || !/^#[0-9a-fA-F]{6}$/.test(hex)) return;
+            spjThemeConfig.accent = hex.toLowerCase();
+            saveSpjThemeConfig();
+            applySpjThemeConfig(false);
+        }
+
+        function setSpjGlassAlpha(val) {
+            spjThemeConfig.surfaceMode = 'glass';
+            spjThemeConfig.cardAlpha = Math.min(96, Math.max(18, Number(val) || 72));
+            saveSpjThemeConfig();
+            applySpjThemeConfig(true);
+        }
+
+        function setSpjGlassBlur(val) {
+            spjThemeConfig.surfaceMode = 'glass';
+            spjThemeConfig.glassBlur = Math.min(32, Math.max(0, Number(val) >= 0 ? Number(val) : 22));
+            saveSpjThemeConfig();
+            applySpjThemeConfig(true);
+        }
+
+        function setSpjBgPreset(presetKey) {
+            if (!SPJ_BG_GRADIENTS[presetKey]) return;
+            spjThemeConfig.bgType = 'gradient';
+            spjThemeConfig.bgPreset = presetKey;
+            spjThemeConfig.bgWallId = '';
+            saveSpjThemeConfig();
+            applySpjThemeConfig(true);
+        }
+
+        function setSpjSolidBgColor(hex) {
+            if (!hex || !/^#[0-9a-fA-F]{6}$/.test(hex)) return;
+            spjThemeConfig.bgType = 'solid';
+            spjThemeConfig.bgColor = hex;
+            spjThemeConfig.bgWallId = '';
+            saveSpjThemeConfig();
+            applySpjThemeConfig(true);
+        }
+
+        function setSpjPresetWallpaper(wallId) {
+            const src = SPJ_WALLPAPER_PRESETS[wallId];
+            if (!src) return;
+            spjThemeConfig.bgType = 'image';
+            spjThemeConfig.bgWallId = wallId;
+            spjThemeConfig.bgImage = src;
+            saveSpjThemeConfig();
+            applySpjThemeConfig(true);
+        }
+
+        function setSpjBgDim(val) {
+            spjThemeConfig.bgDim = Math.min(75, Math.max(0, Number(val) >= 0 ? Number(val) : 16));
+            saveSpjThemeConfig();
+            applySpjThemeConfig(true);
+        }
+
+        function applySpjWallpaperUrl() {
+            const input = document.getElementById('spj-bg-url-input');
+            const url = (input ? input.value : '').trim();
+            if (!url) {
+                showToast('Masukkan URL gambar terlebih dahulu.', 'warning');
+                return;
             }
+            if (!/^https?:\/\/|^data:image\//i.test(url)) {
+                showToast('URL gambar harus diawali https:// atau http://', 'warning');
+                return;
+            }
+            spjThemeConfig.bgType = 'image';
+            spjThemeConfig.bgWallId = 'custom_url';
+            spjThemeConfig.bgImage = url;
+            saveSpjThemeConfig();
+            applySpjThemeConfig(true);
+            showToast('Background gambar dari URL berhasil diterapkan!', 'success');
+        }
+
+        function handleSpjWallpaperUpload(ev) {
+            const file = ev && ev.target && ev.target.files ? ev.target.files[0] : null;
+            if (!file) return;
+            if (!file.type || !file.type.startsWith('image/')) {
+                showToast('Harap pilih file gambar (JPG, PNG, WEBP).', 'warning');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (loadEv) {
+                const img = new Image();
+                img.onload = function () {
+                    const compressWithMax = function (maxDim, quality) {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w >= h) {
+                                h = Math.round((h * maxDim) / w);
+                                w = maxDim;
+                            } else {
+                                w = Math.round((w * maxDim) / h);
+                                h = maxDim;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        return canvas.toDataURL('image/jpeg', quality);
+                    };
+
+                    let dataUrl = compressWithMax(1600, 0.82);
+                    spjThemeConfig.bgType = 'image';
+                    spjThemeConfig.bgWallId = 'uploaded';
+                    spjThemeConfig.bgImage = dataUrl;
+
+                    try {
+                        localStorage.setItem(SPJ_THEME_STORAGE_KEY, JSON.stringify(spjThemeConfig));
+                    } catch (quotaErr) {
+                        dataUrl = compressWithMax(1150, 0.68);
+                        spjThemeConfig.bgImage = dataUrl;
+                        saveSpjThemeConfig();
+                    }
+
+                    applySpjThemeConfig(true);
+                    showToast('Gambar background berhasil diterapkan!', 'success');
+                };
+                img.onerror = function () {
+                    showToast('File gambar tidak dapat dibaca.', 'error');
+                };
+                img.src = loadEv.target.result;
+            };
+            reader.readAsDataURL(file);
+            ev.target.value = '';
+        }
+
+        function resetSpjThemeDefaults() {
+            spjThemeConfig = Object.assign({}, SPJ_DEFAULT_THEME);
+            saveSpjThemeConfig();
+            switchSpjBgPanel('color');
+            applySpjThemeConfig(false);
+            showToast('Tema dikembalikan ke pengaturan default HiReazec.', 'info');
+        }
+
+        // ==================== TOPBAR USER CAPSULE POPOVER ====================
+        function toggleHzUserDropdown(ev) {
+            if (ev) ev.stopPropagation();
+            const menu = document.getElementById('hz-user-dropdown');
+            if (!menu) return;
+            menu.classList.toggle('hidden');
+        }
+
+        function closeHzUserDropdown() {
+            const menu = document.getElementById('hz-user-dropdown');
+            if (menu) menu.classList.add('hidden');
+        }
+
+        document.addEventListener('click', function (ev) {
+            const menu = document.getElementById('hz-user-dropdown');
+            const btn = document.getElementById('hz-user-capsule-btn');
+            if (menu && !menu.classList.contains('hidden')) {
+                if ((!btn || !btn.contains(ev.target)) && !menu.contains(ev.target)) {
+                    menu.classList.add('hidden');
+                }
+            }
+        });
+
+        function initSpjThemeCustomizer() {
+            loadSpjThemeConfig();
+            applySpjThemeConfig(true);
         }
 
         function filterSidebarMenu(rawQuery) {
@@ -914,9 +1369,15 @@
                     searchEl.focus();
                     searchEl.select();
                 }
+            } else if (ev.key === 'Escape') {
+                closeHzUserDropdown();
+                const drawer = document.getElementById('spj-theme-drawer');
+                if (drawer && drawer.classList.contains('is-open')) {
+                    closeSpjThemeDrawer();
+                }
             }
         });
-        setTimeout(syncSpjDarkModeUI, 50);
+        setTimeout(initSpjThemeCustomizer, 20);
 
         function setMasterAccordionOpen(open) {
             const panel = document.getElementById('master-accordion-panel');
