@@ -1654,7 +1654,7 @@ function generatePDF(type, id, userRole) {
       injectSupplierKops(body, dataObj, allData);
     } else if (type === 'spj_barang') {
       populateSpjBarangDynamicTables(body, dataObj.items, dataObj, allData);
-      injectCustomKop(body, dataObj.penyediaId);
+      injectCustomKop(body, dataObj.penyediaId, allData);
     } else if (type === 'spj_pekerja') {
       populateSpjPekerjaDynamicTables(body, dataObj.details, dataObj.tglMulai);
     } else if (type === 'bast') {
@@ -1788,7 +1788,7 @@ function createDraftDoc(type, id, userRole) {
       injectSupplierKops(body, dataObj, allData);
     } else if (type === 'spj_barang') {
       populateSpjBarangDynamicTables(body, dataObj.items, dataObj, allData);
-      injectCustomKop(body, dataObj.penyediaId);
+      injectCustomKop(body, dataObj.penyediaId, allData);
     } else if (type === 'spj_pekerja') {
       populateSpjPekerjaDynamicTables(body, dataObj.details, dataObj.tglMulai);
     } else if (type === 'bast') {
@@ -2845,86 +2845,100 @@ function populateSpjPekerjaDynamicTables(body, pekerjaList, tglMulai) {
   }
 }
 
+function _getKopBlobForSupplier(folder, supplierObj) {
+  if (!supplierObj) return null;
+  // 1. Coba ambil langsung dari link Drive kopSurat yang tersimpan di data supplier
+  if (supplierObj.kopSurat) {
+    try {
+      const fId = getFileIdFromUrl(supplierObj.kopSurat);
+      if (fId) {
+        const f = DriveApp.getFileById(fId);
+        if (!f.isTrashed()) return f.getBlob();
+      }
+    } catch (eUrl) {}
+  }
+  // 2. Cadangan: cari berdasarkan nama file KOP_SUPPLIER_<id>.png di FOLDER_KOP_ID
+  if (folder && supplierObj.id) {
+    try {
+      const files = folder.getFilesByName(`KOP_SUPPLIER_${supplierObj.id}.png`);
+      if (files.hasNext()) return files.next().getBlob();
+    } catch (eName) {}
+  }
+  return null;
+}
+
+function _injectBlobAtAllTags(body, tag, blob) {
+  if (!blob) {
+    body.replaceText(tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), '');
+    return;
+  }
+  let guard = 0;
+  let pos = body.findText(tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  while (pos && guard < 10) {
+    guard++;
+    const elem = pos.getElement();
+    const para = elem.getParent().asParagraph();
+    elem.setText('');
+    const img = para.appendInlineImage(blob);
+    img.setWidth(500);
+    img.setHeight(80);
+    para.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+    pos = body.findText(tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  }
+}
+
 function injectSupplierKops(body, dataObj, allData) {
   try {
-    const folder = DriveApp.getFolderById(FOLDER_KOP_ID);
-    
-    const s1Name = dataObj.suppliers[0]?.nama;
-    const s1 = allData.supplier.find(s => s.nama === s1Name);
-    if (s1) {
-      const files1 = folder.getFilesByName(`KOP_SUPPLIER_${s1.id}.png`);
-      if (files1.hasNext()) {
-        const blob1 = files1.next().getBlob();
-        const pos1 = body.findText('{{KOP_1}}');
-        if (pos1) {
-          const elem = pos1.getElement();
-          const para = elem.getParent().asParagraph();
-          elem.setText('');
-          const img = para.appendInlineImage(blob1);
-          img.setWidth(500);
-          img.setHeight(80);
-          para.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
-        }
-      } else {
-        body.replaceText('{{KOP_1}}', '');
-      }
-    }
+    let folder = null;
+    try { folder = DriveApp.getFolderById(FOLDER_KOP_ID); } catch (eF) {}
 
-    const s2Name = dataObj.suppliers[1]?.nama;
-    const s2 = allData.supplier.find(s => s.nama === s2Name);
-    if (s2) {
-      const files2 = folder.getFilesByName(`KOP_SUPPLIER_${s2.id}.png`);
-      if (files2.hasNext()) {
-        const blob2 = files2.next().getBlob();
-        const pos2 = body.findText('{{KOP_2}}');
-        if (pos2) {
-          const elem = pos2.getElement();
-          const para = elem.getParent().asParagraph();
-          elem.setText('');
-          const img = para.appendInlineImage(blob2);
-          img.setWidth(500);
-          img.setHeight(80);
-          para.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
-        }
-      } else {
-        body.replaceText('{{KOP_2}}', '');
-      }
+    // Pastikan dataObj.suppliers berupa array (bisa tersimpan sebagai string JSON di Sheets)
+    let sups = dataObj ? dataObj.suppliers : [];
+    if (typeof sups === 'string') {
+      try { sups = JSON.parse(sups); } catch (eP) { sups = []; }
     }
-  } catch(e) {
+    if (!Array.isArray(sups)) sups = [];
+
+    const allSuppliers = (allData && Array.isArray(allData.supplier)) ? allData.supplier : [];
+    const findSup = (entry) => {
+      if (!entry) return null;
+      const eId = String(entry.id || '').trim();
+      const eNama = String(entry.nama || '').trim().toLowerCase();
+      return allSuppliers.find(s =>
+        (eId && String(s.id || '').trim() === eId) ||
+        (eNama && String(s.nama || '').trim().toLowerCase() === eNama)
+      ) || null;
+    };
+
+    const s1 = findSup(sups[0]);
+    const blob1 = _getKopBlobForSupplier(folder, s1);
+    _injectBlobAtAllTags(body, '{{KOP_1}}', blob1);
+
+    const s2 = findSup(sups[1]);
+    const blob2 = _getKopBlobForSupplier(folder, s2);
+    _injectBlobAtAllTags(body, '{{KOP_2}}', blob2);
+  } catch (e) {
     Logger.log('Gagal injeksi kop supplier lelang: ' + e.toString());
   }
 }
 
-function injectCustomKop(body, supplierId) {
+function injectCustomKop(body, supplierId, allData) {
   try {
-    const folder = DriveApp.getFolderById(FOLDER_KOP_ID);
-    const files = folder.getFilesByName(`KOP_SUPPLIER_${supplierId}.png`);
-    
-    if (files.hasNext()) {
-      const kopFile = files.next();
-      const imageBlob = kopFile.getBlob();
-      
-      const positions = ['{{KOP_SURAT}}', '{{KOP_SURAT_IMAGE}}'];
-      
-      positions.forEach(tag => {
-        const position = body.findText(tag);
-        if (position) {
-          const textElement = position.getElement();
-          const parentParagraph = textElement.getParent().asParagraph();
-          
-          textElement.setText('');
-          const inlineImg = parentParagraph.appendInlineImage(imageBlob);
-          
-          inlineImg.setWidth(500);
-          inlineImg.setHeight(80);
-          parentParagraph.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
-        }
-      });
-    } else {
-      body.replaceText('{{KOP_SURAT}}', '');
-      body.replaceText('{{KOP_SURAT_IMAGE}}', '');
+    let folder = null;
+    try { folder = DriveApp.getFolderById(FOLDER_KOP_ID); } catch (eF) {}
+
+    let supObj = null;
+    if (allData && Array.isArray(allData.supplier)) {
+      supObj = allData.supplier.find(s => String(s.id || '').trim() === String(supplierId || '').trim()) || null;
     }
-  } catch(e) {
+    if (!supObj && supplierId) {
+      supObj = { id: supplierId, kopSurat: '' };
+    }
+
+    const imageBlob = _getKopBlobForSupplier(folder, supObj);
+    _injectBlobAtAllTags(body, '{{KOP_SURAT}}', imageBlob);
+    _injectBlobAtAllTags(body, '{{KOP_SURAT_IMAGE}}', imageBlob);
+  } catch (e) {
     Logger.log('Gagal injeksi kop surat: ' + e.toString());
   }
 }
