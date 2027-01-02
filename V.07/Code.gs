@@ -1910,7 +1910,7 @@ function getFileIdFromUrl(url) {
  */
 function compactSignatureBlocksInDoc(body) {
   const sigRegex = /mengetahui|kepala desa|pelaksana kegiatan|ketua tpk|pihak pertama|pihak kedua|yang menerima|yang menyerahkan|disetujui|diperiksa/i;
-  const dataTableRegex = /no\.\s*nama|jumlah hari kerja|upah\/hari|harga satuan|volume/i;
+  const skipTableRegex = /no\.\s*nama|jumlah hari kerja|upah\/hari|harga satuan|volume|tanda bukti|kwitansi|kuitansi|telah terima dari|terbilang|catatan keuangan|nota\s*pembelian|faktur/i;
   const tables = body.getTables();
 
   for (let t = 0; t < tables.length; t++) {
@@ -1920,21 +1920,35 @@ function compactSignatureBlocksInDoc(body) {
 
     const tblText = tbl.getText() || '';
     if (!sigRegex.test(tblText)) continue;
-    // Jangan sentuh tabel data utama (daftar pekerja / daftar barang)
-    if (dataTableRegex.test(tblText)) continue;
+    // Jangan sentuh tabel data utama, kwitansi, nota, atau bingkai kotak dokumen
+    if (skipTableRegex.test(tblText)) continue;
 
     const numCols = tbl.getRow(0).getNumCells();
-    if (numCols === 0) continue;
+    // Tabel tanda tangan sejajar selalu minimal 2 kolom (bukan bingkai kotak 1 kolom seperti Kwitansi)
+    if (numCols < 2 || numCols > 4) continue;
 
-    // Pastikan semua baris punya jumlah kolom seragam sebelum digabung
-    let uniformCols = true;
+    // Pastikan semua baris punya jumlah kolom seragam dan TIDAK mengandung tabel bersarang / gambar di dalam sel
+    let safeToCompact = true;
     for (let r = 0; r < numRows; r++) {
-      if (tbl.getRow(r).getNumCells() !== numCols) {
-        uniformCols = false;
+      const row = tbl.getRow(r);
+      if (row.getNumCells() !== numCols) {
+        safeToCompact = false;
         break;
       }
+      for (let c = 0; c < numCols; c++) {
+        const cell = row.getCell(c);
+        for (let ch = 0; ch < cell.getNumChildren(); ch++) {
+          const ct = cell.getChild(ch).getType();
+          if (ct !== DocumentApp.ElementType.PARAGRAPH) {
+            safeToCompact = false;
+            break;
+          }
+        }
+        if (!safeToCompact) break;
+      }
+      if (!safeToCompact) break;
     }
-    if (!uniformCols) continue;
+    if (!safeToCompact) continue;
 
     // Kumpulkan seluruh salinan paragraf per kolom dari baris 0..N-1 (dengan format asli tetap utuh)
     const colParas = [];
