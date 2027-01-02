@@ -1661,17 +1661,7 @@ function generatePDF(type, id, userRole) {
       populateBastDynamicTables(body, dataObj, allData);
     }
 
-    // Rapikan blok tanda tangan agar tidak meluap/terpotong antar halaman
-    try {
-      compactSignatureBlocksInDoc(body);
-    } catch (eCompact) {}
-
     doc.saveAndClose();
-
-    // Terapkan Keep-With-Next & Prevent-Row-Overflow via Docs API (jika layanan Docs API aktif)
-    try {
-      protectSignatureViaDocsApi(tempFile.getId());
-    } catch (eDocsApi) {}
 
     const pdfBlob = tempFile.getAs(MimeType.PDF);
     const pdfFile = pdfFolder.createFile(pdfBlob);
@@ -1787,9 +1777,7 @@ function createDraftDoc(type, id, userRole) {
       populateBastDynamicTables(body, dataObj, allData);
     }
 
-    try { compactSignatureBlocksInDoc(body); } catch (eCompact) {}
     doc.saveAndClose();
-    try { protectSignatureViaDocsApi(draftFile.getId()); } catch (eDocsApi) {}
 
     // Beri akses edit via tautan secara aman (jika dibatasi kebijakan Drive, pemilik file tetap otomatis bisa mengedit)
     try {
