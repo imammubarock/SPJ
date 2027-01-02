@@ -1756,7 +1756,9 @@ function createDraftDoc(type, id, userRole) {
 
     if (!templateId) throw new Error('Format template cetak tidak dikenal.');
 
-    const draftFile = DriveApp.getFileById(templateId).makeCopy(docName, pdfFolder);
+    // Buat file draf sementara di My Drive root milik akun Apps Script agar 100% berhak set publik EDIT
+    // (menghindari pembatasan berbagi folder bersama). File draf otomatis dihapus ke Sampah saat finalisasi/batal.
+    const draftFile = DriveApp.getFileById(templateId).makeCopy(docName, DriveApp.getRootFolder());
     const doc = DocumentApp.openById(draftFile.getId());
     const body = doc.getBody();
 
@@ -1779,19 +1781,37 @@ function createDraftDoc(type, id, userRole) {
 
     doc.saveAndClose();
 
-    // Beri akses edit via tautan secara aman (jika dibatasi kebijakan Drive, pemilik file tetap otomatis bisa mengedit)
+    // Buka akses EDIT publik via tautan (Anyone with the link -> Editor) agar bisa langsung diedit
+    // di akun Google lain maupun browser yang tidak login Google tanpa meminta izin akses.
+    let publicEditOk = false;
     try {
       draftFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.EDIT);
+      publicEditOk = true;
     } catch (eShareEdit) {
+      // Fallback lewat Drive REST API v3
       try {
-        draftFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-      } catch (eShareView) {}
+        const token = ScriptApp.getOAuthToken();
+        const resp = UrlFetchApp.fetch(
+          'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(draftFile.getId()) + '/permissions?supportsAllDrives=true',
+          {
+            method: 'post',
+            contentType: 'application/json',
+            headers: { Authorization: 'Bearer ' + token },
+            payload: JSON.stringify({ role: 'writer', type: 'anyone' }),
+            muteHttpExceptions: true
+          }
+        );
+        if (resp.getResponseCode() >= 200 && resp.getResponseCode() < 300) {
+          publicEditOk = true;
+        }
+      } catch (eDriveApi) {}
     }
 
     return {
       success: true,
       draftId: draftFile.getId(),
-      draftUrl: 'https://docs.google.com/document/d/' + draftFile.getId() + '/edit',
+      draftUrl: 'https://docs.google.com/document/d/' + draftFile.getId() + '/edit?usp=sharing',
+      publicEditOk: publicEditOk,
       docName: docName
     };
   } catch (e) {
