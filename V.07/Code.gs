@@ -2847,33 +2847,71 @@ function populateSpjPekerjaDynamicTables(body, pekerjaList, tglMulai) {
 
 function _getKopBlobForSupplier(folder, supplierObj) {
   if (!supplierObj) return null;
-  // 1. Coba ambil langsung dari link Drive kopSurat yang tersimpan di data supplier
+
+  // 1. Jika kopSurat berupa data:image/...;base64,... langsung decode jadi Blob
+  if (supplierObj.kopSurat && String(supplierObj.kopSurat).indexOf('data:image/') === 0) {
+    try {
+      const parts = String(supplierObj.kopSurat).split(',');
+      const mimeMatch = parts[0].match(/data:(image\/[^;]+);/);
+      const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+      const bytes = Utilities.base64Decode(parts[1]);
+      return Utilities.newBlob(bytes, mime, `KOP_SUPPLIER_${supplierObj.id || 'img'}.png`);
+    } catch (eB64) {}
+  }
+
+  // 2. Ambil langsung dari link Drive kopSurat yang tersimpan di data supplier
   if (supplierObj.kopSurat) {
     try {
-      const fId = getFileIdFromUrl(supplierObj.kopSurat);
+      const fId = getFileIdFromUrl(String(supplierObj.kopSurat));
       if (fId) {
         const f = DriveApp.getFileById(fId);
         if (!f.isTrashed()) return f.getBlob();
       }
     } catch (eUrl) {}
   }
-  // 2. Cadangan: cari berdasarkan nama file KOP_SUPPLIER_<id>.png di FOLDER_KOP_ID
-  if (folder && supplierObj.id) {
+
+  const targetName = supplierObj.id ? `KOP_SUPPLIER_${supplierObj.id}.png` : '';
+  if (!targetName) return null;
+
+  // 3. Cari di FOLDER_KOP_ID
+  if (folder) {
     try {
-      const files = folder.getFilesByName(`KOP_SUPPLIER_${supplierObj.id}.png`);
+      const files = folder.getFilesByName(targetName);
       if (files.hasNext()) return files.next().getBlob();
     } catch (eName) {}
   }
+
+  // 4. Cari di folder cadangan 'SIPAB_KOP_SUPPLIER' (yang dibuat uploadKopSurat jika FOLDER_KOP_ID gagal)
+  try {
+    const fbFolders = DriveApp.getFoldersByName('SIPAB_KOP_SUPPLIER');
+    while (fbFolders.hasNext()) {
+      const ff = fbFolders.next().getFilesByName(targetName);
+      if (ff.hasNext()) return ff.next().getBlob();
+    }
+  } catch (eFb) {}
+
+  // 5. Pencarian global Drive berdasarkan nama file persis (mengabaikan file di Sampah)
+  try {
+    const gFiles = DriveApp.getFilesByName(targetName);
+    while (gFiles.hasNext()) {
+      const gf = gFiles.next();
+      if (!gf.isTrashed()) return gf.getBlob();
+    }
+  } catch (eGlob) {}
+
   return null;
 }
 
-function _injectBlobAtAllTags(body, tag, blob) {
+function _injectBlobAtAllTags(body, tag, blob, fallbackSupplier) {
   if (!blob) {
-    body.replaceText(tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), '');
+    const fallbackText = (fallbackSupplier && fallbackSupplier.nama)
+      ? (fallbackSupplier.nama + (fallbackSupplier.alamatLengkap ? '\n' + fallbackSupplier.alamatLengkap : ''))
+      : '';
+    body.replaceText(tag, fallbackText);
     return;
   }
   let guard = 0;
-  let pos = body.findText(tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  let pos = body.findText(tag);
   while (pos && guard < 10) {
     guard++;
     const elem = pos.getElement();
@@ -2883,7 +2921,7 @@ function _injectBlobAtAllTags(body, tag, blob) {
     img.setWidth(500);
     img.setHeight(80);
     para.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
-    pos = body.findText(tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    pos = body.findText(tag);
   }
 }
 
@@ -2912,11 +2950,11 @@ function injectSupplierKops(body, dataObj, allData) {
 
     const s1 = findSup(sups[0]);
     const blob1 = _getKopBlobForSupplier(folder, s1);
-    _injectBlobAtAllTags(body, '{{KOP_1}}', blob1);
+    _injectBlobAtAllTags(body, '{{KOP_1}}', blob1, s1);
 
     const s2 = findSup(sups[1]);
     const blob2 = _getKopBlobForSupplier(folder, s2);
-    _injectBlobAtAllTags(body, '{{KOP_2}}', blob2);
+    _injectBlobAtAllTags(body, '{{KOP_2}}', blob2, s2);
   } catch (e) {
     Logger.log('Gagal injeksi kop supplier lelang: ' + e.toString());
   }
@@ -2936,8 +2974,8 @@ function injectCustomKop(body, supplierId, allData) {
     }
 
     const imageBlob = _getKopBlobForSupplier(folder, supObj);
-    _injectBlobAtAllTags(body, '{{KOP_SURAT}}', imageBlob);
-    _injectBlobAtAllTags(body, '{{KOP_SURAT_IMAGE}}', imageBlob);
+    _injectBlobAtAllTags(body, '{{KOP_SURAT}}', imageBlob, supObj);
+    _injectBlobAtAllTags(body, '{{KOP_SURAT_IMAGE}}', imageBlob, supObj);
   } catch (e) {
     Logger.log('Gagal injeksi kop surat: ' + e.toString());
   }
